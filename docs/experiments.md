@@ -283,7 +283,7 @@ forced by the fleet results:**
 1. **The bar is restated in fleet terms.** E2b's original bar (beat 14.9% median |error|; do not lose to Chain
    Ladder on the mean) was set on the n=11 spike. Against the fleet it must instead be paired against the
    direct arm **on the same units**, with the effect required to clear the measured noise floor (draw noise
-   ≈1.6% on the median at 300 draws; the "closer than Chain Ladder" rate is 38.8% ± 2.3pp).
+   ≈1.6% on the median at 300 draws; the "closer than Chain Ladder" rate is 38.8%, triangle-cluster bootstrap 95% CI [34.1, 43.4] with binomial [34.4, 43.2] and binomial SE 2.3pp; see #32 below).
 2. **One replication cell is mandatory.** Re-run the direct arm on `abc` inside the same run and require
    **5,211,802** — a known prior result. If it does not land, the harness changed and no other cell in the run
    is interpretable. One arm, free.
@@ -354,6 +354,10 @@ interpolate inside ranges it has been shown, and hand the extrapolation to arith
    **+3.2% per step**, compounding to ×1.33 against a measured ×1.67 (`depth-bias/FINDINGS.md`). Its design
    warning is pre-registered too: the paired null must become **BF's own reserve**, or the comparison flatters it.
    R2's failure points the same way without establishing it: the level, not the support, is what broke.
+   **Inference update (#32).** The 464 fleet units sit in 257 triangles; use the triangle-level cluster
+   bootstrap (B = 10,000, seed 20261214, keeping all units of each resampled triangle) for R1's paired rate
+   and coverage intervals rather than independent-unit binomial SE. The recorded 38.8% has cluster 95% CI
+   [34.1, 43.4] (binomial [34.4, 43.2]); `results/runs/20261214-223000_cluster-inference/FINDINGS.md`.
 2. **More rows, in this order.** First the in-triangle expansion — every intermediate target age, plus the paid
    column as a second view — which is free, leakage-clamped, and **isolates row count from cross-triangle
    information**. Then the fleet as context (§5.4), the only route to the benchmarks' floor (BeyondArena excludes
@@ -372,7 +376,8 @@ interpolate inside ranges it has been shown, and hand the extrapolation to arith
 and failed: **R2** moved the tail the wrong way and its own instrument could not hold the level, and the
 **row expansion** saw 2.6× the rows of its own triangle and gained nothing measurable (both legs of its
 pre-registered falsifier hold). If **R1** — now the only untested lever — does not move 90/95 coverage toward
-nominal **and** the closer-than-Chain-Ladder rate above **38.8% ± 2.3pp**, the remaining honest move is the
+nominal **and** the closer-than-Chain-Ladder rate above **38.8%** with cluster-robust inference (triangle-level
+cluster bootstrap 95% CI [34.1, 43.4]; binomial SE 2.3pp; #32), the remaining honest move is the
 **diagnostic** (**#23**): use the model's own embeddings to flag where its distribution is untrustworthy — the
 one capability it can still contribute, and one the vendor's documentation says is absent.
 

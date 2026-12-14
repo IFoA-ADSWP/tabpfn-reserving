@@ -257,6 +257,10 @@ over-reserve — i.e. *the level the recursion multiplies into* is where the mon
 overriding a stable prior by a factor of ~1.4) and the paired closer-than-CL rate rises above **38.8% ± 2.3pp**
 (`docs/experiments.md` §5.4 noise floor). **Falsifier: if the paired rate stays inside 38.8% ± 2.3pp, the
 level-anchoring family is dead for this model at this n and should be dropped, not re-tuned.**
+**Inference update (#32).** The 464 fleet units cluster in 257 triangles; read this repair with the
+triangle-level cluster bootstrap (B = 10,000, seed 20261214; recorded 38.8% cluster 95% CI [34.1, 43.4],
+binomial [34.4, 43.2], design effect 1.08/ICC 0.070) rather than independent-unit binomial SE —
+`results/runs/20261214-223000_cluster-inference/FINDINGS.md`.
 **Design warning, pre-registered too.** Re-anchoring the target changes the *null*: the paired baseline must
 become BF's own reserve on the same cells, not CL's. Comparing a BF-anchored arm against CL would flatter it
 for a reason that has nothing to do with the model.
@@ -321,7 +325,11 @@ CDF exactly **within the model's bucket grid**… Empirical calibration on held-
 so a ladder we place ourselves gives resolution where the grid may not, and lets the tail be checked level by
 level rather than read off one fixed rescaling.
 **Targets.** `results/fleet/CALIBRATION.md` (the one-sided 14.7%/0.9% tail miss) and `results/fleet/COVERAGE.md`
-(under-coverage at every level, z −4.8…−6.6). It does **not** target the 38.8% point-estimate rate.
+(under-coverage at every level, z −4.4…−6.1 cluster-robust, −4.8…−6.6 binomial). It does **not** target the 38.8% point-estimate rate.
+**Inference update (#32).** Use the triangle-level cluster bootstrap (B = 10,000, seed 20261214) for R3's
+coverage intervals and paired rate, not independent-unit binomial SE; the 464 units sit in 257 triangles and
+cluster intervals widen modestly at every level without changing any conclusion —
+`results/runs/20261214-223000_cluster-inference/FINDINGS.md`.
 **Cost.** Highest of the target-transform family: a different label vector per threshold means the KV cache
 cannot be shared across thresholds, so ≈ 464 units × (number of thresholds) fits. At "the fit is ~5s"
 (`docs/readiness.md` §0) a 9-rung ladder is **≈ 6 h CPU**; unattended, no tokens.

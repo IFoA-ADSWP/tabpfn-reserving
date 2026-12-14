@@ -61,7 +61,7 @@ with a deadline that no further work can move.
 | 2.2 | A valid Prior Labs account; **entries are tied to the account** | ⚠️ Account exists (token works, 3.5 licence accepted), but **the entry is not joined and nothing is submitted**. Only the entrant can do this (**#1**) |
 | 2.4 | Accept the terms | ⚠️ Same step as joining |
 | 3.1 | Built with TabPFN-3.5, as a core part | ✅ `tabpfn` 9.0.0 = the 3.5 family, running locally on CPU |
-| 3.2 | The repository must contain **the code and instructions to run it** | ✅ **Closed (#3, 6ae586b).** `src/tabpfn_reserving` + `pip install -e .`; the README's quickstart is copied from real output, and 61 tests run in about 15 seconds without a token |
+| 3.2 | The repository must contain **the code and instructions to run it** | ✅ **Closed (#3, 6ae586b).** `src/tabpfn_reserving` + `pip install -e .`; the README's quickstart is copied from real output, and 70 tests run in about 15 seconds without a token |
 | 3.2 | Input data included **or available at a public URL** | ✅ Ships inside the pinned `chainladder` package; CAS publishes the source. **Now explicit**: `mcl` carries incurred *and* paid, so the column must be named or the run is refused |
 | 3.3 | Rights to everything published | ⚠️ **Unsupported as written (#27).** The triangles are the CAS Loss Reserve Database, redistributed inside the pinned `chainladder` package. The CAS Terms of Use permit personal noncommercial viewing, printing and temporary storage only; every other use — including transmission to a third party and use for model training — requires prior written permission, which has not been sought. Whether publishing results derived from the data is itself a distribution or derivative-work use is an open legal question. Permission request drafted, not yet sent. |
 | 3.5 | Public repository **under Apache-2.0** | ✅ `IFoA-ADSWP/tabpfn-reserving` |
@@ -74,12 +74,13 @@ with a deadline that no further work can move.
 |---|---|---|
 | **50%** Showcase of TabPFN-3.5 | A working prototype demonstrating the capabilities convincingly | ✅/⚠️ The distribution is now shown, not described: a log-scaled figure read off the model's own bar distribution, with the exact sampling route recorded per run (**#16**). Still missing: the reframing view and the coverage curve (**#4**) |
 | **30%** Creativity and originality | The reframing, plus practical value | ⚠️ The reframing is real, and the **depth-bias finding** is now the strongest originality evidence in the repository (§3.1). `docs/what_it_unlocks.md` still does not exist (**#6**) |
-| **20%** Technical quality and reproducibility | A stranger can run it | ✅/⚠️ Package, CLI, 61 tests, CI on 3.11/3.12, per-run records with fingerprints and the draws themselves. Missing: the notebook (**#5**), pinned requirements (**#12**) |
+| **20%** Technical quality and reproducibility | A stranger can run it | ✅/⚠️ Package, CLI, 70 tests, CI on 3.11/3.12, per-run records with fingerprints and the draws themselves. Missing: the notebook (**#5**), pinned requirements (**#12**) |
 
 ## 3. Scientific — the honest ones
 
 1. **The point estimate is not competitive, and this is now an answer rather than a hope.** 464 paired
-   evaluations over 639 real triangles: closer than Chain Ladder on **38.8%**, median |error| 162.6% against
+   evaluations over 639 real triangles: closer than Chain Ladder on **38.8%** (triangle-cluster 95% CI
+   [34.1, 43.4], binomial [34.4, 43.2]), median |error| 162.6% against
    the incumbent's 121.3%, moving the reserve by a median of 142% of Chain Ladder's, and losing at every
    horizon. The *mechanism* was worth finding — per-step bias is zero where the model has training rows and
    grows **+3.2% per step** as it extrapolates (287 scored steps, intercept +0.0001), and deleting the
@@ -87,7 +88,9 @@ with a deadline that no further work can move.
    → `results/fleet/FINDINGS.md`, `results/runs/20260918-023600_depth-bias/FINDINGS.md`.
 2. **Calibration is poor, and it is the finding that matters most — because the distribution is the claim.**
    Over 464 fleet evaluations the intervals under-cover at **every** nominal level: 39.2% at 50, 59.9% at 75,
-   78.0% at 90, 84.7% at 95 (z −4.8 to −6.6). They are *wide* — the median 90% interval is 4.55× the point
+   78.0% at 90, 84.7% at 95 (z −4.4 to −6.1 with triangle-cluster bootstrap SE, or −4.8 to −6.6 binomial;
+   the units sit in 257 triangles). Whole-triangle resampling widens every interval modestly (design effects
+   1.08–1.20, ICC 0.06–0.28) and changes no conclusion. They are *wide* — the median 90% interval is 4.55× the point
    estimate — and the truth sits above the sampled median in **67.7%** of units, so the misfit is **centring,
    not width**, which is the same failure the point-estimate result shows from the other side.
    **Settled since — this was the entry's largest open question, and the answer is the reverse of what it feared:**
@@ -125,7 +128,7 @@ report a flat line while doing so. This is the intellectual centrepiece of the e
 - **The measurement discipline is real**: the same command twice gives the same reserve to the pound, the point
   estimate does not depend on the seed, and the draw noise floor (~1.6% at 300 draws) is stated beside every
   percentile.
-- **25 tests and CI**, catching three defects of one class that had already shipped once.
+- **70 tests and CI**, catching three defects of one class that had already shipped once.
 - **Provenance**: per-run manifests, fingerprints, logs, the draws themselves, and every figure regenerable
   from a committed command.
 - **The pre-registration**, which is why a mixed result reads as an answer.
