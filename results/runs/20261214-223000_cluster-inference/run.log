@@ -1,0 +1,21 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+coverage file hash 48ced99e64455752, fleet file hash 1804170a0e968ed0
+point estimates reproduced from primitives:
+  coverage 50%: 39.2241% (182/464) -> 39.2%
+  coverage 75%: 59.9138% (278/464) -> 59.9%
+  coverage 90%: 78.0172% (362/464) -> 78.0%
+  coverage 95%: 84.6983% (393/464) -> 84.7%
+  closer than Chain Ladder: 38.7931% (180/464) -> 38.8%
+  median |error| direct 162.6% vs Chain Ladder 121.3%
+
+=== triangle-cluster bootstrap: B=10000, seed=20261214, 257 triangles ===
+statistic                   estimate      binomial 95% CI       cluster 95% CI    deff     ICC
+coverage 50%                   39.2% [ 34.78,  43.67] [ 34.43,  43.92]   1.141   0.060
+coverage 75%                   59.9% [ 55.45,  64.37] [ 54.96,  64.81]   1.200   0.181
+coverage 90%                   78.0% [ 74.25,  81.79] [ 73.96,  81.86]   1.080   0.232
+coverage 95%                   84.7% [ 81.42,  87.97] [ 81.17,  88.00]   1.086   0.275
+closer-than-CL                 38.8% [ 34.36,  43.23] [ 34.10,  43.37]   1.081   0.070
+
+depth-bias slope (recorded, results/runs/20260918-023600_depth-bias/depth_bias.json): +0.03168/step (se 0.00363, n=287); cluster bootstrap not estimable from two triangles
+falsifier hit: False; all cluster intervals wider: True; all design effects > 1: True; verdict: CONFIRMED
+wrote results/runs/20261214-223000_cluster-inference/cluster_inference.json and results/runs/20261214-223000_cluster-inference/manifest.json

@@ -1,0 +1,269 @@
+{
+  "issue": 32,
+  "hypothesis": "The 464 paired fleet evaluations cluster into 257 triangles; the recorded point estimates reproduce from per-unit primitives and triangle-cluster bootstrap intervals quantify the inference change.",
+  "command": ".venv/bin/python scripts/cluster_inference.py",
+  "git": {
+    "revision": "8ec58cea8445a935f2ea74ef88bd925bcdd112d8",
+    "branch": "sandbox",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-117-generic-aarch64-with-glibc2.41",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "matplotlib": "3.11.2"
+    },
+    "pins": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3"
+    }
+  },
+  "cohort": {
+    "n_units": 464,
+    "n_triangles": 257,
+    "cluster_sizes": {
+      "1": 115,
+      "2": 77,
+      "3": 65
+    },
+    "cohort_sha256_16": "caddb03d5f979b9f",
+    "coverage_file": "results/fleet/coverage.jsonl",
+    "coverage_file_sha256_16": "48ced99e64455752",
+    "fleet_file": "results/fleet/clrd-IncurLoss.jsonl",
+    "fleet_file_sha256_16": "1804170a0e968ed0",
+    "unit_set_matches_fleet_file": true,
+    "point_equals_direct": true,
+    "bounds_match_stored_flags": true
+  },
+  "reproduction": {
+    "method": "coverage recomputed from actual and lo_/hi_ bounds per unit; closer-than-CL and median |error| recomputed from joined actual, direct, chainladder primitives, not from the stored derived percentage fields",
+    "matched": true,
+    "exact": {
+      "coverage_pct": {
+        "50": 39.224137931034484,
+        "75": 59.91379310344828,
+        "90": 78.01724137931035,
+        "95": 84.69827586206897
+      },
+      "coverage_counts": {
+        "50": 182,
+        "75": 278,
+        "90": 362,
+        "95": 393
+      },
+      "closer_than_chainladder_pct": 38.793103448275865,
+      "closer_than_chainladder_count": 180,
+      "median_abs_error_direct_pct": 162.6060336354526,
+      "median_abs_error_chainladder_pct": 121.26468422815596,
+      "n_units": 464
+    },
+    "rounded": {
+      "coverage_pct": {
+        "50": 39.2,
+        "75": 59.9,
+        "90": 78.0,
+        "95": 84.7
+      },
+      "closer_than_chainladder_pct": 38.8,
+      "median_abs_error_direct_pct": 162.6,
+      "median_abs_error_chainladder_pct": 121.3
+    },
+    "expected_bar": {
+      "coverage_pct": {
+        "50": 39.2,
+        "75": 59.9,
+        "90": 78.0,
+        "95": 84.7
+      },
+      "closer_than_chainladder_pct": 38.8,
+      "median_abs_error_direct_pct": 162.6,
+      "median_abs_error_chainladder_pct": 121.3
+    }
+  },
+  "inference": {
+    "method": "triangle-level cluster bootstrap, percentile 95% CI",
+    "resampling_unit": "triangle (keep all units of each sampled triangle)",
+    "n_clusters": 257,
+    "n_resamples": 10000,
+    "seed": 20261214,
+    "design_effect_definition": "(cluster bootstrap SE / binomial SE)^2",
+    "icc_definition": "one-way ANOVA ICC on binary unit outcomes with unequal-cluster-size correction m0=(N-sum(n_k^2)/N)/(K-1)",
+    "coverage": {
+      "50": {
+        "estimate_pct": 39.224137931034484,
+        "n_units": 464,
+        "n_clusters": 257,
+        "n_resamples": 10000,
+        "binomial_se_pct": 2.2666438032376566,
+        "binomial_ci95_pct": [
+          34.781516076688675,
+          43.666759785380286
+        ],
+        "bootstrap_se_pct": 2.421571975409725,
+        "cluster_ci95_pct": [
+          34.42982456140351,
+          43.91766865232014
+        ],
+        "binomial_width_pct": 8.885243708691615,
+        "cluster_width_pct": 9.487844090916624,
+        "width_ratio_cluster_over_binomial": 1.0678203549594867,
+        "design_effect": 1.1413746148254162,
+        "icc": 0.059854103852786215,
+        "design_effect_anova": 1.0481235379710778,
+        "m0": 1.8040140086206897,
+        "mean_cluster_size": 1.8054474708171206,
+        "nominal_pct": 50.0,
+        "z_binomial": -4.7541047488685075,
+        "z_cluster": -4.449944985485003
+      },
+      "75": {
+        "estimate_pct": 59.91379310344828,
+        "n_units": 464,
+        "n_clusters": 257,
+        "n_resamples": 10000,
+        "binomial_se_pct": 2.275107380140144,
+        "binomial_ci95_pct": [
+          55.454582638373594,
+          64.37300356852296
+        ],
+        "bootstrap_se_pct": 2.492752165709468,
+        "cluster_ci95_pct": [
+          54.956896551724135,
+          64.81107755931154
+        ],
+        "binomial_width_pct": 8.918420930149363,
+        "cluster_width_pct": 9.854181007587403,
+        "width_ratio_cluster_over_binomial": 1.1049244126025313,
+        "design_effect": 1.2004785540741783,
+        "icc": 0.1808058587391074,
+        "design_effect_anova": 1.1453704432669358,
+        "m0": 1.8040140086206897,
+        "mean_cluster_size": 1.8054474708171206,
+        "nominal_pct": 75.0,
+        "z_binomial": -6.630986751764847,
+        "z_cluster": -6.052028398201393
+      },
+      "90": {
+        "estimate_pct": 78.01724137931035,
+        "n_units": 464,
+        "n_clusters": 257,
+        "n_resamples": 10000,
+        "binomial_se_pct": 1.922548924029667,
+        "binomial_ci95_pct": [
+          74.24904548821219,
+          81.7854372704085
+        ],
+        "bootstrap_se_pct": 1.9983695794916791,
+        "cluster_ci95_pct": [
+          73.96055570751277,
+          81.85654008438819
+        ],
+        "binomial_width_pct": 7.5363917821962945,
+        "cluster_width_pct": 7.89598437687542,
+        "width_ratio_cluster_over_binomial": 1.0477141588536591,
+        "design_effect": 1.0804304594320182,
+        "icc": 0.23218415957634772,
+        "design_effect_anova": 1.1866793168792054,
+        "m0": 1.8040140086206897,
+        "mean_cluster_size": 1.8054474708171206,
+        "nominal_pct": 90.0,
+        "z_binomial": -6.232745742341771,
+        "z_cluster": -5.996267529121258
+      },
+      "95": {
+        "estimate_pct": 84.69827586206897,
+        "n_units": 464,
+        "n_clusters": 257,
+        "n_resamples": 10000,
+        "binomial_se_pct": 1.6712771624954368,
+        "binomial_ci95_pct": [
+          81.4225726235779,
+          87.97397910056002
+        ],
+        "bootstrap_se_pct": 1.7417365291525853,
+        "cluster_ci95_pct": [
+          81.16883116883116,
+          88.0
+        ],
+        "binomial_width_pct": 6.551406476982113,
+        "cluster_width_pct": 6.831168831168832,
+        "width_ratio_cluster_over_binomial": 1.0427026402910038,
+        "design_effect": 1.0860953722560696,
+        "icc": 0.2752143725761289,
+        "design_effect_anova": 1.2212762109249615,
+        "m0": 1.8040140086206897,
+        "mean_cluster_size": 1.8054474708171206,
+        "nominal_pct": 95.0,
+        "z_binomial": -6.163983071813896,
+        "z_cluster": -5.914628283614846
+      }
+    },
+    "closer_than_chainladder": {
+      "estimate_pct": 38.793103448275865,
+      "n_units": 464,
+      "n_clusters": 257,
+      "n_resamples": 10000,
+      "binomial_se_pct": 2.2621346483822613,
+      "binomial_ci95_pct": [
+        34.35931953744663,
+        43.22688735910509
+      ],
+      "bootstrap_se_pct": 2.351687153361117,
+      "cluster_ci95_pct": [
+        34.09526118046298,
+        43.36848018923713
+      ],
+      "binomial_width_pct": 8.867567821658461,
+      "cluster_width_pct": 9.27321900877416,
+      "width_ratio_cluster_over_binomial": 1.0457454845876588,
+      "design_effect": 1.0807423995559664,
+      "icc": 0.06965803114043508,
+      "design_effect_anova": 1.056006032849846,
+      "m0": 1.8040140086206897,
+      "mean_cluster_size": 1.8054474708171206
+    }
+  },
+  "depth_bias": {
+    "source": "results/runs/20260918-023600_depth-bias/depth_bias.json",
+    "source_sha256_16": "82c256b32692c42b",
+    "recorded_fit": {
+      "n": 287,
+      "slope": 0.031684877300037946,
+      "intercept": 0.0001084554886645675,
+      "slope_se": 0.0036286581155849955
+    },
+    "recorded_per_triangle_delta": {
+      "abc": {
+        "n": 168,
+        "slope": 0.019028687553733593,
+        "intercept": -0.00927075842343688,
+        "slope_se": 0.0016139807676246287
+      },
+      "genins": {
+        "n": 119,
+        "slope": 0.06170489842923038,
+        "intercept": 0.0004708422536884721,
+        "slope_se": 0.00784988894178111
+      }
+    },
+    "cluster_bootstrap_estimable": false,
+    "reason": "the depth-bias run has two triangles (abc, genins); a triangle-level cluster bootstrap is not estimable from two clusters and is not claimed"
+  },
+  "falsifier": {
+    "point_estimates_reproduce": true,
+    "all_cluster_intervals_wider_than_binomial": true,
+    "all_design_effects_gt_one": true,
+    "min_width_ratio": 1.0427026402910038,
+    "max_width_ratio": 1.1049244126025313,
+    "falsifier_hit": false
+  },
+  "verdict": "CONFIRMED",
+  "decision_branch": "report cluster-robust intervals alongside binomial and use cluster-robust inference for R1/R3",
+  "seconds": 0.2339003086090088
+}

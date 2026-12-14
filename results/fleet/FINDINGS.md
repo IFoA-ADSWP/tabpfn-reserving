@@ -71,6 +71,13 @@ was worth the fifty minutes.
 All four headline numbers above were recomputed independently from the raw fields (`actual`, `chainladder`,
 `direct`) rather than read from the harness's own summary, and they reproduce exactly.
 
+**Cluster-robust uncertainty.** The 464 evaluations sit in **257 unique triangles** (up to three
+anchor/horizon units each), so they are not independent. A triangle-level cluster bootstrap (B = 10,000,
+seed 20261214, keeping all units of each resampled triangle) gives a 95% CI of **[34.1, 43.4]** for the
+38.8% closer-than-CL rate, beside the binomial [34.4, 43.2] (design effect 1.08, ICC 0.070). The coverage
+intervals widen modestly at every level without changing any conclusion; full run record:
+`results/runs/20261214-223000_cluster-inference/FINDINGS.md`.
+
 The mean (+4,136 percentage points) and the currency-weighted aggregate (3.5 million per cent against Chain
 Ladder's 13,908) are unusable — a handful of near-zero-denominator cases dominate both — so the medians and
 the paired win rate are the reportable statistics, and they are all consistent.
