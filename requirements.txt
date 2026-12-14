@@ -16,6 +16,7 @@ chainladder==0.10.1
 numpy==2.5.3
 pandas==2.3.3
 matplotlib==3.11.2
+scikit-learn==1.6.1
 
 # Only needed for tests/ — 32 tests, ~8 seconds, no token and no model fit.
 pytest==9.1.1

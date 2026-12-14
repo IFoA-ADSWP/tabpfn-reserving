@@ -23,6 +23,9 @@ dependencies = [
     "pandas>=2.3,<3",
     "numpy>=2.0",
     "matplotlib>=3.9",
+    # tabpfn 9.0.0 imports sklearn.utils._dataframe.is_pandas_df, which newer scikit-learn
+    # releases removed; without the pin CI on Python 3.12 resolves a release that fails at import.
+    "scikit-learn==1.6.1",
 ]
 
 [project.scripts]
