@@ -1,0 +1,117 @@
+# Pre-registration — structural extrapolation repairs in loss reserving
+
+**Status:** Proposed protocol, 2026-12-14. Not yet frozen or run; it authorises no spend.
+**Ticket:** [#32](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/32) (H0) is the first protocol ticket; R1/R3 tickets follow after H0 is read.
+**Companion plan:** `docs/plans/tfm-structural-extrapolation.md` in
+[`IFoA-ADSWP/tabular-foundation-model`](https://github.com/IFoA-ADSWP/tabular-foundation-model).
+**Audited source:** this repository at commit `275004e1b35658cce27cd3e0766e438bbd64262c`.
+
+This note turns the paper-audit direction into a sequenced, pre-registerable protocol. It does NOT
+re-run the closed routes: configuration/tuning, paid vs incurred column, bounded target (R2),
+in-triangle row expansion, unconditional widening, or speed. It keeps the repository's existing
+stopping rule and four-verdict vocabulary (`CONFIRMED`, `REFUTED`, `UNRESOLVED`, `UNTESTED`).
+
+## 0. Cohort and inference correction
+
+The 464 fleet coverage units are **464 paired evaluations across 257 unique triangles** (up to three
+anchors per triangle), drawn from 639 usable triangles out of 775 containers scanned in `clrd`
+`IncurLoss`, with the last three diagonals held out. Horizons: 177 one-step, 148 two-step, 139
+three-step. The existing binomial standard errors (±2.3pp on the paired rate) treat the 464 units as
+independent; any new analysis must report **triangle-level cluster bootstrap** intervals and keep the
+original binomial numbers alongside for continuity.
+
+**H0 — cluster-robust recount.** Freeze the 464-row unit list and its hash; reproduce the recorded
+point estimates from `actual`, `direct` and `chainladder` primitives; report cluster-bootstrap 95%
+CIs (10,000 resamples over the 257 triangles, seed 20261214) for coverage at 50/75/90/95 and the
+closer-than-CL rate, with design effect/ICC. No model fit, no new draws. Falsifier: point estimates
+fail to reproduce (instrument bug; stop), or clustering has no measurable effect and cluster
+intervals are not wider. The depth-bias slope is quoted as recorded from two triangles; a cluster
+bootstrap is not estimable there and will not be claimed.
+
+**Decision:** if clustering widens intervals materially, correct the README/manuscript uncertainty
+statements and use cluster-robust inference for H1/H2. If not, record why and keep binomial claims.
+
+## 1. H1 — R1 exposure-anchored level
+
+**Question.** Does re-anchoring the delta target to a Bornhuetter–Ferguson/CapeCod prior (premium ×
+a-priori loss ratio × %developed) stop the model inventing a level where it should correct one?
+
+**Why.** The measured failure is a level failure: per-step bias is zero where trained and +3.2%
+(se 0.36%) per step where the model extrapolates; the fleet point estimate moves the reserve by a
+median 141.8% of Chain Ladder's and is worse than Chain Ladder on 61.2% of evaluations. R1 is the
+only untested lever the repository's stopping rule still covers (`docs/experiments.md` §6).
+
+**Arms.** Keep the direct arm unchanged; replace the prior with premium × a-priori loss ratio ×
+%developed. The paired null is **BF's own reserve on the same cells**, not Chain Ladder's.
+
+**Primary endpoint.** Paired closer-than-baseline rate on the 464 units; baseline is the prior
+itself. **Bar:** rate rises above the recorded noise floor of 38.8% ± 2.3pp (pairing against the
+BF reserve, on the same units); median move off Chain Ladder falls from 141.8%. Report 90/95 coverage
+as secondary, not as the primary claim. **Falsifier:** paired rate stays inside the 38.8% ± 2.3pp
+band → drop the level-anchoring family, do not re-tune. **Cost:** ~0.85h point-only / ~1.7h with
+draws, local CPU, no tokens.
+
+**Inference.** Use triangle-level cluster bootstrap for the paired rate; the original ±2.3pp floor
+stays the pre-registered bar, and both intervals are reported. A moved bar is a new ticket.
+
+## 2. H2 — R3 threshold-ladder distribution
+
+**Question.** Does rebuilding the predictive distribution from a ladder of survival-curve thresholds
+fix the too-short upper tail before any widening?
+
+**Why.** Coverage is 39.2/59.9/78.0/84.7% at nominal 50/75/90/95; 13.8% of units sit above the
+model's own 95% upper bound against 1.5% below. The bucket grid is fixed on the prior and rescaled
+to the training target's mean/sd; placing thresholds ourselves gives resolution where the tail is
+read and lets coverage be checked level by level.
+
+**Arms.** Predict `P(development exceeds threshold)` over a threshold ladder (nine rungs at the
+model's own 95th-percentile scale), rebuild the distribution from the survival curve, and compare
+with the recorded bar-bins route on the same 464 units.
+
+**Primary endpoints.** 90/95 coverage and pinball/CRPS. **Bar:** 90/95 coverage lands within 2
+binomial SE (≈2.2pp at n=464) of nominal before widening. **Falsifier:** 95% coverage stays ≤86%,
+or pinball/CRPS is no better than bar-bins → A4 closed for good, do not re-tune. **Cost:** ≈6h CPU
+for the nine-rung ladder, local, no tokens.
+
+## 3. Later, gated arms (not this pre-registration)
+
+- **H3 / R5 (#10)** — cross-triangle context with the five leakage rules in `docs/experiments.md`
+  §2; only after H0–H2, mandatory `abc` replication cell (5,211,802).
+- **#18** — depth/horizon repair; coordinate with its existing ticket rather than duplicate.
+- **#23** — embedding-based OOD detector; ready-to-build, positive-capability claim.
+- **#15** — joint correlation structure for the tail; p99 risk margin depends on it.
+- **#11** — regime map and adoption rule.
+- **R6** — two-stage level × shape (transfer; weaker evidence than R1).
+- **R7** — Thinking mode (hosted, token-metered; documented grouped/time-ordered mode).
+
+Ordered/clustered conformal is a **new registration**, not an edit to R3. If added after R3, it must
+be pre-registered against R3's result under the same cluster bootstrap.
+
+## 4. Frozen environment and artifact record
+
+- Pins: `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3` (`requirements.txt`).
+- Existing records: `results/fleet/coverage.jsonl`, `results/fleet/FINDINGS.md`,
+  `results/fleet/COVERAGE.md`, `results/fleet/CALIBRATION.md`,
+  `results/runs/20260918-023600_depth-bias/FINDINGS.md`,
+  `results/runs/20260919-three-method-coverage/FINDINGS.md`, `results/remodel/FINDINGS.md`.
+- Each protocol ticket must record the command, revision, environment, artifact path and verdict
+  (`CONFIRMED` / `REFUTED` / `UNRESOLVED` / `UNTESTED`). A number without a command, revision and
+  environment is not evidence.
+- Licence/data boundary: TabPFN-3.5 weights are non-commercial, research-only; CAS data rights are a
+  separate open blocker (#27). No deployment claim follows from this protocol.
+
+## 5. What would change the recommendation
+
+- **H0:** point estimates reproduce; cluster intervals widen materially → correct uncertainty
+  statements and continue. If they do not widen, record that and keep the binomial read.
+- **H1:** rate beats the noise floor and median move off CL falls → level repair is live; otherwise
+  the exposure-anchored level family is dead.
+- **H2:** coverage moves inside 2 SE and pinball/CRPS improves → distribution repair is live;
+  otherwise #10/#18/#23 take priority.
+- No repair moving the failure → negative structural-extrapolation result; move to exposure
+  extrapolation or the #23 detector, not to another fine-tuning campaign.
+
+## 6. Status
+
+UNTESTED. This protocol is proposed, not frozen. The first ticket (#32) covers H0; do not start
+H1/H2 until H0 and the sign-off on these bars are recorded.
