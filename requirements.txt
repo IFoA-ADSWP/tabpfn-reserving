@@ -13,6 +13,10 @@ tabpfn==9.0.0
 # records a fingerprint of the matrices it actually used.
 chainladder==0.10.1
 
+# tabpfn 9.0.0 imports sklearn.utils._dataframe.is_pandas_df, removed in newer scikit-learn;
+# CI installs from the package metadata, so the bound must be here as well as in requirements.txt.
+scikit-learn==1.6.1
+
 numpy==2.5.3
 pandas==2.3.3
 matplotlib==3.11.2
