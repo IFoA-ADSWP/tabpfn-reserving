@@ -143,11 +143,11 @@ The point estimate is not competitive and the table says so rather than leading 
 | **Chain Ladder arithmetic** vs the CAS package's own | exact — ratio 1.000 on `abc`, `genins`, `ukmotor`, and per column on a two-column sample. Pinned by tests, because every comparison depends on it |
 | **The reserve distribution**, drawn from the model's own bar distribution | the earlier 15-level grid clamped the tail: the `abc` p99 was understated by 62% (21.5m → 34.9m) |
 | **Point estimate, one triangle** (`abc`, delta arm, direct) | −1.2% against Chain Ladder, where the recursive arm was **+66.8%** |
-| **Point estimate, the fleet** — 464 paired evaluations over 639 triangles | closer than Chain Ladder on **38.8%**; median \|error\| 162.6% against the incumbent's 121.3%; it moves the reserve by a median of 142% of Chain Ladder's and is wrong more often than right |
-| **Coverage** — do the intervals contain the truth as often as they claim? | **No, at every level**: 39.2% at 50, 59.9% at 75, 78.0% at 90, 84.7% at 95 (z between −4.8 and −6.6, n=464). The intervals are wide (the 90% one is 4.55× the point estimate) and the actual sits above the median in 67.7% of cases, so it is a centring failure rather than a width failure — `results/fleet/COVERAGE.md` |
+| **Point estimate, the fleet** — 464 paired evaluations over 639 triangles | closer than Chain Ladder on **38.8%** (triangle-cluster 95% CI [34.1, 43.4], binomial [34.4, 43.2]); median \|error\| 162.6% against the incumbent's 121.3%; it moves the reserve by a median of 142% of Chain Ladder's and is wrong more often than right |
+| **Coverage** — do the intervals contain the truth as often as they claim? | **No, at every level**: 39.2% at 50, 59.9% at 75, 78.0% at 90, 84.7% at 95 (z between −4.4 and −6.1 with triangle-cluster bootstrap SE, or −4.8 to −6.6 binomial; n=464 in 257 triangles). Cluster intervals widen modestly at every level (design effects 1.08–1.20, ICC 0.06–0.28) and leave the conclusion unchanged. The intervals are wide (the 90% one is 4.55× the point estimate) and the actual sits above the median in 67.7% of cases, so it is a centring failure rather than a width failure — `results/fleet/COVERAGE.md`, `results/runs/20261214-223000_cluster-inference/FINDINGS.md` |
 | **Where the model fails, and why** | per-step bias is zero where the model has training rows and **+3.2% per step** (se 0.36%) where it extrapolates — `results/runs/20260918-023600_depth-bias/FINDINGS.md` |
 | **Determinism** | the same command twice gives the same reserve to the pound; the point estimate is seed-independent; the draw noise floor is ~1.6% on the median at 300 draws |
-| **Tests** | 47, in seconds, with no token and no model fit required |
+| **Tests** | 70, in seconds, with no token and no model fit required |
 
 The honest summary: **the distribution is the deliverable; the point estimate is not.** That was a
 pre-registered possible outcome, and `results/fleet/FINDINGS.md` is where it is documented at fleet scale.
@@ -157,16 +157,20 @@ pre-registered possible outcome, and `results/fleet/FINDINGS.md` is where it is 
 **No.** The point estimate is not competitive and the distribution is not calibrated, and both are measured at
 fleet scale rather than asserted:
 
-- **The point estimate loses.** Closer than Chain Ladder on **38.8%** of 464 paired fleet evaluations, with a
+- **The point estimate loses.** Closer than Chain Ladder on **38.8%** of 464 paired fleet evaluations
+  (triangle-cluster bootstrap 95% CI [34.1, 43.4], binomial [34.4, 43.2]), with a
   median error of 162.6% against the incumbent's 121.3%, losing at every horizon, while moving the reserve by a
   median of 142% of Chain Ladder's. It is not hedging toward the standard method — it overrides it and loses.
   → [`results/fleet/FINDINGS.md`](results/fleet/FINDINGS.md)
 - **The distribution is miscalibrated, and one-sidedly so.** Coverage 39.2% / 59.9% / 78.0% / 84.7% against
-  nominal 50 / 75 / 90 / 95 (z between −4.8 and −6.6), with intervals that are *wide* (the 90% one is 4.55× the
-  point estimate). The miss is not spread across both tails: over all 464 units **13.8%** of truths sit above the
+  nominal 50 / 75 / 90 / 95 (z between −4.4 and −6.1 with triangle-cluster bootstrap SE, or −4.8 to −6.6
+  binomial; the 464 units sit in 257 triangles), with intervals that are *wide* (the 90% one is 4.55× the
+  point estimate). Whole-triangle resampling widens every interval modestly (design effects 1.08–1.20, ICC
+  0.06–0.28) and changes no conclusion. The miss is not spread across both tails: over all 464 units **13.8%** of truths sit above the
   model's own 95% upper bound against a claimed 2.5%, while only **1.5%** fall below it — and the truth exceeds the
   sampled median in **67.7%** of cases. A failed upper tail and a low centre, not general sloppiness.
-  → [`results/fleet/COVERAGE.md`](results/fleet/COVERAGE.md)
+  → [`results/fleet/COVERAGE.md`](results/fleet/COVERAGE.md) and
+  [`results/runs/20261214-223000_cluster-inference/FINDINGS.md`](results/runs/20261214-223000_cluster-inference/FINDINGS.md)
 
 ![Where the truth lands inside the model's own predictive distribution](results/figures/tail_asymmetry.png)
 

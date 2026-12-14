@@ -23,15 +23,23 @@ Nothing was dropped silently and no failure is hidden.
 
 ## The result
 
-| nominal | empirical | gap | 95% binomial CI | z |
-|---|---|---|---|---|
-| 50% | **39.2%** | −10.8pp | [34.8, 43.7] | −4.8 |
-| 75% | **59.9%** | −15.1pp | [55.5, 64.4] | −6.6 |
-| 90% | **78.0%** | −12.0pp | [74.2, 81.8] | −6.2 |
-| 95% | **84.7%** | −10.3pp | [81.4, 88.0] | −6.2 |
+| nominal | empirical | gap | 95% binomial CI | 95% triangle-cluster CI | design effect | ICC | z (cluster) |
+|---|---|---|---|---|---|---|---|
+| 50% | **39.2%** | −10.8pp | [34.8, 43.7] | [34.4, 43.9] | 1.14 | 0.060 | −4.4 |
+| 75% | **59.9%** | −15.1pp | [55.5, 64.4] | [55.0, 64.8] | 1.20 | 0.181 | −6.1 |
+| 90% | **78.0%** | −12.0pp | [74.2, 81.8] | [74.0, 81.9] | 1.08 | 0.232 | −6.0 |
+| 95% | **84.7%** | −10.3pp | [81.4, 88.0] | [81.2, 88.0] | 1.09 | 0.275 | −5.9 |
 
-**Under-coverage at every level, by 10–15 percentage points, at z between −4.8 and −6.6.** This is not noise
-and not a single bad level: a confidently miscalibrated distribution.
+**Under-coverage at every level, by 10–15 percentage points, at z between −4.4 and −6.1 using the
+triangle-cluster bootstrap SE (z −4.8 to −6.6 under the independent binomial SE).** This is not noise and not
+a single bad level: a confidently miscalibrated distribution.
+
+The 464 units are not independent: they sit in **257 triangles** (115 with one unit, 77 with two, 65 with
+three). Whole-triangle resampling (B = 10,000, seed 20261214, percentile 95% CI;
+`results/runs/20261214-223000_cluster-inference/FINDINGS.md`) gives the cluster intervals above. They are
+wider than the binomial intervals at every level — width ratios 1.04–1.10, bootstrap design effects
+1.08–1.20 and ICC 0.060–0.275 — so the independent-unit SE understated uncertainty, but only modestly: the
+conclusion is unchanged. The binomial intervals are kept alongside for continuity.
 
 By horizon it is similar throughout (90% nominal covering 78%, 85%, 71% at one, two and three steps), so it is
 not a horizon artefact either.

@@ -48,7 +48,8 @@ must reproduce the incumbent before any comparison means anything.
   weights); draws are taken from it by inverse-CDF sampling. An earlier version interpolated a 15-level
   quantile grid, which clamped the tail — the 99th percentile was understated by **62%**.
 - **The point estimate is not competitive, and the repository says so first.** Over **464 paired evaluations**
-  across 639 real triangles, the model was closer than Chain Ladder on **38.8%** of them, with a median error
+  across 639 real triangles, the model was closer than Chain Ladder on **38.8%** of them (triangle-cluster
+  95% CI [34.1, 43.4], binomial [34.4, 43.2]), with a median error
   of 162.6% against the incumbent's 121.3%, while moving the reserve by a median of 142% of Chain Ladder's.
   It loses at every horizon measured.
 - **Why it fails is measured, and that is the most useful thing here.** Predicting a triangle is recursive —
@@ -63,9 +64,13 @@ must reproduce the incumbent before any comparison means anything.
   the ultimate cannot see what production does, and it reports a flat line while doing so.
 - **Calibration is poor, and it is measured rather than assumed.** Over 464 fleet evaluations the intervals
   under-cover at **every** nominal level — 39.2% at 50, 59.9% at 75, 78.0% at 90, 84.7% at 95, at z between
-  −4.8 and −6.6 — and not because they are narrow (the median 90% interval is 4.55 times the point estimate).
+  −4.4 and −6.1 using the triangle-cluster bootstrap SE (or −4.8 to −6.6 under the independent binomial SE;
+  the 464 units sit in 257 triangles) — and not because they are narrow (the median 90% interval is 4.55
+  times the point estimate). Whole-triangle resampling (B = 10,000, seed 20261214) widens every interval
+  modestly (design effects 1.08–1.20, ICC 0.06–0.28) and changes no conclusion.
   The actual future exceeds the sampled median in **67.7%** of cases, so this is a systematic low centring, the
-  same failure the point estimate shows from the other side. `results/fleet/COVERAGE.md`.
+  same failure the point estimate shows from the other side. `results/fleet/COVERAGE.md`,
+  `results/runs/20261214-223000_cluster-inference/FINDINGS.md`.
 - **And it is not only this model — which was the entry's largest open question.** Mack's method and the ODP
   bootstrap were measured on the **identical** 464 units. All three under-cover, and at the levels a risk margin
   is actually read **Mack's is the worst of the three**: 74.6% at nominal 90% and 79.3% at nominal 95%, against
