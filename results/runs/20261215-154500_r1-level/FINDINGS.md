@@ -25,7 +25,7 @@
 | field | value |
 |---|---|
 | command | `.venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level` |
-| revision | `c9d577c616f05437c6b9fcb3c987dc4e7875379b` (branch `sandbox`, dirty=true) |
+| revision | `c9d577c616f05437c6b9fcb3c987dc4e7875379b` in the sandbox run (`dirty=true` because results were untracked); landed equivalent code commit `1d13d3c` |
 | environment | Python 3.12.2; `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3` |
 | artifact | `level_repair.json` |
 | manifest | `manifest.json` |
