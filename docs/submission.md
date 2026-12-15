@@ -29,7 +29,7 @@ export TABPFN_TOKEN=...                        # a Prior Labs token; the first r
 python -m tabpfn_reserving abc --distribution   # reserve + its distribution + a figure + a run record
 python -m tabpfn_reserving abc --direct         # the same, without the recursion (see below)
 python -m tabpfn_reserving abc --backtest       # scored against what actually developed
-pytest -q tests/                                # 40 tests, ~10-30 s, no token and no model fit needed
+pytest -q tests/                                # 123 tests, ~10-30 s, no token and no model fit needed
 ```
 
 Data ships inside the pinned `chainladder` package — the CAS Loss Reserve Database is 775 real triangles, so
@@ -103,6 +103,16 @@ must reproduce the incumbent before any comparison means anything.
   changes move the *centre* and never the tail), and not the **target's unit** (amounts, ratios, a
   Chain-Ladder-relative delta and recursive stepping all fail). `results/runs/20260919-column-comparison/`,
   `results/runs/20260919-config-cells/`.
+- **The pre-registered repair programme closed without a repair.** Four routes were tested with bars fixed
+  before the runs: **R1** exposure-anchored BF/CapeCod level repair (#35) is **UNRESOLVED** — paired
+  closer-than-BF 42.0% (binomial 95% CI [37.53, 46.52]; cluster [37.32, 46.69]); median move off Chain Ladder
+  rose to 305.5% and median absolute error was 288.1% vs BF 201.4% and Chain Ladder 121.3%. **R2** bounded
+  target failed: 95% coverage 88.0% → 70.7% and upper-tail miss 12.0% → 29.3% on 75 paired units. **R3**
+  threshold-ladder distribution (#38) is **REFUTED / No-go**: 90/95 coverage 79.5% / 84.3% against bar-bins
+  78.0% / 84.7%, upper-tail miss 13.1% at 95% and 9.3% at 99% (baseline 13.8% / 6.2%), pinball and CRPS worse;
+  A4 is closed and the ladder is not to be re-tuned. The **#23** embedding detector was an **UNRESOLVED null
+  pilot** (100 units, AUCs 0.385–0.499, all cluster CIs include 0.5). Full record:
+  `docs/preregistration-structural-extrapolation.md` and `results/runs/20261215-212211_r3-ladder/FINDINGS.md`.
 - **Where this regime sits relative to the evidence.** A fit sees **6–33 training rows** (median 25) — below the
   floor of *both* benchmarks the vendor's claims rest on: BeyondArena excludes sub-100 rows and TabArena leaves
   sub-500 for future work — and the vendor's documentation states **no row floor**. So this is a regime their
@@ -131,8 +141,8 @@ Stated because a judge should not have to find out:
 Not because the model wins — it does not. Because the project answers *when a tabular foundation model should
 not be trusted on a sequential actuarial problem*, with a diagnostic anyone can re-run on their own triangle
 in one command, a clean zero intercept that shows the measurement works, and the false-negative trap that
-nearly hid it. The distribution mechanism is the deliverable; the honest accounting of where it fails is the
-contribution.
+nearly hid it. The pre-registered repair routes were tested and closed without fixing the distribution: that
+negative measurement, and the honest accounting of where the model fails, is the contribution.
 
 ## Running it on your own triangle
 
@@ -183,6 +193,8 @@ production run on a long triangle is outside the regime the results below descri
 | `results/runs/20260919-column-comparison/FINDINGS.md` | R4: the failure is not column-specific (paid vs incurred, paired) |
 | `results/runs/20260919-config-cells/FINDINGS.md` | #22: the vendor's two documented configuration changes move the centre, never the tail |
 | `results/runs/20260919-pricing/pricing.md` | the classical methods are faster; a pre-registered speed bar, falsified |
-| `docs/experiments.md` §5–§6 | the stage-2 programme and the consolidated strategy, each with decision and stop rules |
+| `docs/experiments.md` §5–§7 | the stage-2 programme, the consolidated strategy, and the closing repair-programme outcomes |
+| `docs/preregistration-structural-extrapolation.md` | the pre-registered H0/R1/R3 protocol and its recorded outcomes |
+| `results/runs/20261215-212211_r3-ladder/FINDINGS.md` | R3 threshold-ladder result: REFUTED / No-go |
 | `scripts/check_figures.py` | a mechanical check that no superseded figure appears unmarked in these documents, with its own control arm |
-| `tests/` | 40 tests: the CAS contract, the reserve conventions, leakage, the sampler, the fleet guards, the document figures |
+| `tests/` | 123 tests: the CAS contract, the reserve conventions, leakage, the sampler, the fleet guards, the document figures |

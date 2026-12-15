@@ -375,7 +375,7 @@ interpolate inside ranges it has been shown, and hand the extrapolation to arith
 **The stopping rule, because a strategy without one is a wish.** Two of the three levers have now been run
 and failed: **R2** moved the tail the wrong way and its own instrument could not hold the level, and the
 **row expansion** saw 2.6× the rows of its own triangle and gained nothing measurable (both legs of its
-pre-registered falsifier hold). If **R1** — now the only untested lever — does not move 90/95 coverage toward
+pre-registered falsifier hold). If **R1** — at that stage the only untested lever — does not move 90/95 coverage toward
 nominal **and** the closer-than-Chain-Ladder rate above **38.8%** with cluster-robust inference (triangle-level
 cluster bootstrap 95% CI [34.1, 43.4]; binomial SE 2.3pp; #32), the remaining honest move is the
 **diagnostic** (**#23**): use the model's own embeddings to flag where its distribution is untrustworthy — the
@@ -390,3 +390,31 @@ any longer chain of the same formulation (each fails the same way).
 estimate* is perhaps a 25–35% proposition. The **distribution** claim has a materially better path — a specific,
 addressable defect with a verified mechanism behind it — and it is the claim the entry rests on.
 
+---
+
+# 7. Stage 4 — the pre-registered repair programme closed (2026-12-15)
+
+> Written after H0 (#32), R1 (#35), R2 (#24) and R3 (#38) finished, plus the #23 embedding pilot. This is the
+> final position; the earlier stages are retained as dated records.
+
+**Outcome.** No tested structural repair moved the distribution failure. The level family is closed for
+planning (R1 UNRESOLVED), the bounded target is closed (R2 failed), the threshold ladder is closed for good
+(R3 REFUTED / No-go), and the embedding detector is an unresolved null pilot (#23). The distribution result
+stands as a negative measurement finding, not a repair.
+
+| arm | verdict | key result |
+|---|---|---|
+| **H0 — cluster recount (#32)** | **CONFIRMED** | 464 units in 257 triangles; cluster-bootstrap design effects 1.08–1.20, ICC 0.06–0.28; conclusions unchanged — `results/runs/20261214-223000_cluster-inference/FINDINGS.md` |
+| **R1 — exposure-anchored level (#35)** | **UNRESOLVED** | paired closer-than-BF 42.03% (cluster 95% CI [37.32, 46.69]) crosses the bar and baseline; median move off Chain Ladder 305.5% vs 141.8%; median \|error\| 288.1% vs BF 201.4% / CL 121.3%; do not re-tune — `results/runs/20261215-154500_r1-level/FINDINGS.md` |
+| **R2 — bounded target (#24)** | **failed / closed** | on 75 paired units 95% coverage 88.0% → 70.7% and upper-tail miss 12.0% → 29.3%; support was not isolated — `results/runs/20260919-bounded-target/FINDINGS.md` |
+| **R3 — threshold ladder (#38)** | **REFUTED / No-go** | 464 units, 8 workers on 1 GPU (23.7 min); 90/95 coverage 79.5% / 84.3% vs bar-bins 78.0% / 84.7%; 95% upper miss 13.1% vs 13.8%, 99% upper miss 9.3% vs 6.2%; pinball/CRPS both worse; both falsifier conditions hit — **A4 closed, do not re-tune** — `results/runs/20261215-212211_r3-ladder/FINDINGS.md` |
+| **#23 — embedding detector** | **UNRESOLVED** | 100-unit/58-triangle pilot; miss 14.0%, above-95 13.0%; AUCs 0.385–0.499; every cluster CI includes 0.5; permutation p 0.18–0.995; not scaled — `results/runs/20260919-embedding-pilot/FINDINGS.md` |
+
+**What remains.** The paper is a negative measurement study of TabPFN-3.5 on loss reserving: point estimate
+loses to Chain Ladder, distribution under-covers one-sidedly, all three methods under-cover, and the
+pre-registered repairs do not fix it. Optional future work is parked, not required for the paper: #10
+fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean
+timing. Human blockers remain #27 data rights and #1 joining/submitting.
+
+**Do not re-open:** R3/A4 (closed by falsifier), the R1 level family (power-boundary; no re-tune), R2, or the
+other closed routes in §6.
