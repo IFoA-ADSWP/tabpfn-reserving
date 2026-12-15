@@ -30,7 +30,7 @@ EXTRAPOLATING_TRANSFORMS = ("quantile_uni_extrapolate",)
 
 
 def make_model(backend: str = "local", categorical_identifiers: bool = False,
-               extrapolating_target: bool = False):
+               extrapolating_target: bool = False, device: str = "cpu"):
     """The single construction point for the model. **Every option defaults to the recorded configuration.**
 
     The two options are opt-in on purpose: every number in `results/` came from the bare constructor, so
@@ -51,6 +51,11 @@ def make_model(backend: str = "local", categorical_identifiers: bool = False,
                 "categorical_identifiers/extrapolating_target are TabPFNRegressor parameters and the client "
                 "backend does not accept them; ignoring them would report an unconfigured cell as a result"
             )
+        if device != "cpu":
+            raise ValueError(
+                "device is a local TabPFNRegressor parameter; the client backend serves on the hosted "
+                "service and does not accept a local device override"
+            )
         from tabpfn_client import TabPFNRegressor as ClientRegressor
         return ClientRegressor()
     options: dict = {}
@@ -58,17 +63,28 @@ def make_model(backend: str = "local", categorical_identifiers: bool = False,
         options["categorical_features_indices"] = list(IDENTIFIER_INDICES)
     if extrapolating_target:
         options["inference_config"] = {"REGRESSION_Y_PREPROCESS_TRANSFORMS": EXTRAPOLATING_TRANSFORMS}
-    return TabPFNRegressor(device="cpu", **options)
+    return TabPFNRegressor(device=device, **options)
+
+
+def _as_float_array(value) -> np.ndarray:
+    """Convert numpy arrays or Torch tensors (on any device) to a float numpy array."""
+    if hasattr(value, "detach"):
+        value = value.detach()
+    if hasattr(value, "cpu"):
+        value = value.cpu()
+    if hasattr(value, "numpy"):
+        value = value.numpy()
+    return np.asarray(value, dtype=float)
 
 
 def _borders_from(full: dict) -> np.ndarray | None:
     """The bin edges of the bar distribution, wherever this backend puts them."""
     if isinstance(full, dict):
         if "borders" in full:
-            return np.asarray(full["borders"], dtype=float)
+            return _as_float_array(full["borders"])
         crit = full.get("criterion")
         if crit is not None and hasattr(crit, "borders"):
-            return np.asarray(crit.borders, dtype=float)
+            return _as_float_array(crit.borders)
     return None
 
 
@@ -112,7 +128,7 @@ def _bar_weights(full: dict) -> tuple[np.ndarray, np.ndarray] | None:
     logits = full.get("logits") if isinstance(full, dict) else None
     if borders is None or logits is None:
         return None
-    w = np.asarray(logits, dtype=float)
+    w = _as_float_array(logits)
     if w.ndim != 2 or len(borders) != w.shape[1] + 1:
         return None
     w = np.exp(w - w.max(axis=1, keepdims=True))

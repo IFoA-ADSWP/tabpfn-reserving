@@ -1,0 +1,64 @@
+{
+  "run_id": "20261215-212211_r3-ladder",
+  "issue": 38,
+  "status": "COMPLETE",
+  "verdict": "REFUTED",
+  "decision": "No-go",
+  "command": ".venv/bin/python scripts/ladder_distribution.py --device cuda --workers 8 --out-dir /workspace/tabpfn-reserving/results/runs/20261215-212211_r3-ladder",
+  "registered_run_command": ".venv/bin/python scripts/ladder_distribution.py --out-dir results/runs/20261215-212211_r3-ladder",
+  "git": {
+    "revision": "3be2ec82965017efe0351258d7530e6a275a4a46",
+    "branch": "HEAD",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.11.0+cu128"
+    },
+    "pins": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1"
+    },
+    "device": "cuda",
+    "workers": 8,
+    "gpu": {
+      "device": "cuda",
+      "torch": "2.11.0+cu128",
+      "torch_cuda": "12.8",
+      "cuda_available": true,
+      "gpu_names": [
+        "NVIDIA RTX PRO 4000 Blackwell"
+      ]
+    }
+  },
+  "inputs": {
+    "coverage": {
+      "path": "results/fleet/coverage.jsonl",
+      "sha256_16": "48ced99e64455752"
+    },
+    "fleet": {
+      "path": "results/fleet/clrd-IncurLoss.jsonl",
+      "sha256_16": "1804170a0e968ed0"
+    },
+    "cohort_canonical_sha256_16": "caddb03d5f979b9f"
+  },
+  "artifact": {
+    "path": "results/runs/20261215-212211_r3-ladder/artifact.json",
+    "sha256_16": "54d171ff4e16be04"
+  },
+  "n_resamples": 10000,
+  "seed": 20261214,
+  "draws": 300,
+  "draw_seed": 0
+}
