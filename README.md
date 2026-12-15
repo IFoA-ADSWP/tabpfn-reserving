@@ -7,14 +7,17 @@ Built with **[TabPFN-3.5](https://priorlabs.ai/technical-reports/tabpfn-3-5)** f
 [TabPFN-3.5 Hackathon](https://platform.priorlabs.ai/hackathon-3.5) — *Formalize a new problem* / *Showcase a
 harness*.
 
-> **Status: working, and the honest result is now the interesting one.** The package runs end to end on CPU;
-> the reserve distribution is drawn from the model's own bar distribution and its arithmetic reproduces the
-> CAS package's Chain Ladder to the pound. The point estimate still over-reserves against Chain Ladder — and
-> *why* is measured rather than guessed: the model is **unbiased where it has training examples and biased
-> +3.2% per step where it extrapolates**, compounding to ×1.33 over the nine steps production asks for
-> ([`results/runs/20260918-023600_depth-bias/FINDINGS.md`](results/runs/20260918-023600_depth-bias/FINDINGS.md)).
-> The bars were pre-registered in [`docs/method.md`](docs/method.md) before any of these numbers existed, and
-> live status is in [`docs/readiness.md`](docs/readiness.md).
+> **Status: complete measurement study — the honest result is negative, and the repair routes are closed.**
+> The package runs end to end; the reserve distribution is drawn from the model's own bar distribution and the
+> arithmetic reproduces the CAS package's Chain Ladder to the pound. The point estimate loses to Chain Ladder
+> (closer on 38.8% of 464 paired units), and the distribution under-covers at every level with a one-sided
+> short upper tail (13.8% above the 95% bound against 1.5% below). Mack and the ODP bootstrap also under-cover
+> on the same units; at 90/95 Mack's is the worst of the three. The pre-registered repair programme is closed:
+> R1 level repair is UNRESOLVED, R2 bounded target failed, the #23 embedding pilot is a null, and R3
+> threshold ladder is **REFUTED / No-go** — A4 is closed and the ladder is not to be re-tuned. The bars were
+> pre-registered before any of these numbers existed ([`docs/method.md`](docs/method.md),
+> [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md)), and
+> current status and next steps are in [`docs/readiness.md`](docs/readiness.md).
 
 ## Five minutes, if that is all you have
 
@@ -22,7 +25,8 @@ harness*.
 2. **`results/figures/tail_asymmetry.png`** — where the truth lands inside the model's own predictive distribution: the miss is one-sided.
 3. **`results/figures/three_method_coverage.png`** — the same measurement for Mack's method and the ODP bootstrap on identical units: **none of the three covers**, and at 90/95 Mack's is the worst.
 4. **One command** — `python -m tabpfn_reserving abc --distribution` prints a reserve, its distribution and its quantiles beside Mack's and the bootstrap's, and writes its own run record.
-5. **The two documents a reviewer needs**: [`docs/submission.md`](docs/submission.md) (the third-party description) and [`results/prior-art/FINDINGS.md`](results/prior-art/FINDINGS.md) (**what is new here, and what is attributed**).
+5. **The repair programme is closed** — [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md) records the pre-registered bars and outcomes; R3 is **REFUTED / No-go** in [`results/runs/20261215-212211_r3-ladder/FINDINGS.md`](results/runs/20261215-212211_r3-ladder/FINDINGS.md).
+6. **The two documents a reviewer needs**: [`docs/submission.md`](docs/submission.md) (the third-party description) and [`results/prior-art/FINDINGS.md`](results/prior-art/FINDINGS.md) (**what is new here, and what is attributed**).
 
 ## In plain terms
 
@@ -96,6 +100,9 @@ was designed with its expectation written down **before** the run, so that the r
 | a bounded target | the distribution's support is the problem; predict a share in [0,1) instead of an unbounded factor | **falsified, and it does not isolate support** — it moves the tail the wrong way and cannot hold the level |
 | more rows, same triangle | 6–33 training rows is below every benchmark's floor, so rows are the binding constraint | 2.6× the rows (median 25 → 65) gains **+2.2pp** (se 5.3pp, McNemar p = 0.774) against the 2.3pp floor → **row count is not the binding constraint** |
 | it will be faster | one forward pass replaces a thousand refits | the classical methods are **25–35× faster** (0.38 s and 0.13 s against 13.4 s) |
+| R1 — exposure-anchored level (#35) | the failure is in the level, so re-anchor the delta target to a Bornhuetter–Ferguson/CapeCod prior | **UNRESOLVED (power boundary)**: paired closer-than-BF **42.0%** (binomial [37.53, 46.52], cluster [37.32, 46.69]) sits just above the 41.1% bar but both intervals include it and the 38.8% baseline; median move off Chain Ladder rose to **305.5%** from 141.8%, median \|error\| **288.1%** vs BF 201.4% and CL 121.3%; do not re-tune the level family |
+| R3 — threshold-ladder distribution (#38) | place nine thresholds ourselves and rebuild the distribution from the survival curve | **REFUTED / No-go**: 90/95 coverage **79.5% / 84.3%** against bar-bins **78.0% / 84.7%** (pre-registered bands [87.8, 92.2] and [92.8, 97.2]); upper-tail miss at 95% **13.1%** vs 13.8% and at 99% **9.3%** vs 6.2%; pinball and CRPS both worse; A4 closed |
+| embedding detector (#23) | the model's own representations can flag where its distribution is untrustworthy | **UNRESOLVED null pilot**: 100 units in 58 triangles; AUCs **0.385–0.499**, every cluster CI includes 0.5, permutation p 0.18–0.995; not scaled |
 
 Route by route with the numbers and their standard errors, and the stopping rule that governs what is left:
 [`docs/experiments.md`](docs/experiments.md) §6.
@@ -147,10 +154,12 @@ The point estimate is not competitive and the table says so rather than leading 
 | **Coverage** — do the intervals contain the truth as often as they claim? | **No, at every level**: 39.2% at 50, 59.9% at 75, 78.0% at 90, 84.7% at 95 (z between −4.4 and −6.1 with triangle-cluster bootstrap SE, or −4.8 to −6.6 binomial; n=464 in 257 triangles). Cluster intervals widen modestly at every level (design effects 1.08–1.20, ICC 0.06–0.28) and leave the conclusion unchanged. The intervals are wide (the 90% one is 4.55× the point estimate) and the actual sits above the median in 67.7% of cases, so it is a centring failure rather than a width failure — `results/fleet/COVERAGE.md`, `results/runs/20261214-223000_cluster-inference/FINDINGS.md` |
 | **Where the model fails, and why** | per-step bias is zero where the model has training rows and **+3.2% per step** (se 0.36%) where it extrapolates — `results/runs/20260918-023600_depth-bias/FINDINGS.md` |
 | **Determinism** | the same command twice gives the same reserve to the pound; the point estimate is seed-independent; the draw noise floor is ~1.6% on the median at 300 draws |
-| **Tests** | 70, in seconds, with no token and no model fit required |
+| **Pre-registered repair programme** | four tested routes, **no repair**: R1 UNRESOLVED, R2 failed, R3 REFUTED / No-go, #23 null pilot — `docs/preregistration-structural-extrapolation.md`, `results/runs/20261215-212211_r3-ladder/FINDINGS.md` |
+| **Tests** | 123, in seconds, with no token and no model fit required |
 
-The honest summary: **the distribution is the deliverable; the point estimate is not.** That was a
-pre-registered possible outcome, and `results/fleet/FINDINGS.md` is where it is documented at fleet scale.
+The honest summary: **the reframing and measurement are the deliverable; neither the point estimate nor the
+distribution is fit for use.** That was a pre-registered possible outcome, and `results/fleet/FINDINGS.md` is
+where it is documented at fleet scale.
 
 ## Did it work?
 
@@ -224,6 +233,30 @@ is now measured rather than assumed: on the identical 464 units, at 90% and 95% 
 of the two** (74.6% and 79.3% against 78.0% and 84.7%). And it is not evidence that foundation models cannot help
 with reserving: it is evidence about *this* approach, in *this* small-n regime, with the failure mode
 characterised well enough to know what would have to change.
+
+**The repair routes were tested and closed.** The pre-registered structural-extrapolation protocol
+(`docs/preregistration-structural-extrapolation.md`) produced no distribution repair:
+
+- **H0 cluster recount (#32) — CONFIRMED.** The 464 units sit in 257 triangles; triangle-cluster bootstrap
+  design effects are 1.08–1.20 (ICC 0.06–0.28) and leave every conclusion unchanged.
+- **R1 exposure-anchored BF/CapeCod level (#35) — UNRESOLVED.** The paired closer-than-BF rate is **42.0%**
+  (binomial 95% CI [37.53, 46.52]; cluster [37.32, 46.69]), just above the 41.1% bar; both intervals include
+  the bar and the 38.8% baseline. Median move off Chain Ladder rose to **305.5%** (recorded 141.8%) and median
+  absolute error is **288.1%** vs BF 201.4% and Chain Ladder 121.3%. Do not re-tune the level family.
+- **R2 bounded-support target (#24) — failed.** On 75 paired units 95% coverage moved from 88.0% to 70.7%
+  (McNemar p = 0.0023) and the upper-tail miss doubled (12.0% → 29.3%); the reconstruction was negative on 72%
+  of units. The route is closed and did not isolate support.
+- **R3 threshold-ladder distribution (#38) — REFUTED / No-go.** On the frozen 464 units the nine-rung ladder
+  gave 90/95 coverage **79.5% / 84.3%** against bar-bins **78.0% / 84.7%**; the 95% upper-tail miss stayed
+  **13.1%** (baseline 13.8%) and the 99% upper miss worsened to **9.3%** vs 6.2%. Pinball and CRPS were both
+  worse (paired differences positive). Both pre-registered falsifier conditions fired: **A4 is closed for good;
+  do not re-tune the ladder.**
+- **#23 embedding detector — UNRESOLVED null pilot.** 100 units in 58 triangles; miss 14.0% / above-95 13.0%;
+  AUCs **0.385–0.499**, every cluster CI includes 0.5 and permutation p 0.18–0.995. It rules out a very strong
+  detector, not a modest one; do not scale it on this evidence.
+
+The pre-registered repair programme therefore ends with no repair to the distribution: a negative measurement
+result, recorded with the same evidence discipline as the rest of the repository.
 
 ## Why a triangle is a different problem from claims modelling
 

@@ -1,7 +1,7 @@
 # Pre-registration — structural extrapolation repairs in loss reserving
 
-**Status:** Proposed protocol, 2026-12-14. Not yet frozen or run; it authorises no spend.
-**Ticket:** [#32](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/32) (H0) is the first protocol ticket; R1/R3 tickets follow after H0 is read.
+**Status:** Executed 2026-12-14/15. Protocol retained as pre-registered; outcomes in §7. H0 **CONFIRMED**; R1 **UNRESOLVED**; R3 **REFUTED / No-go**.
+**Ticket:** [#32](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/32) (H0), [#35](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/35) (R1), [#38](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/38) (R3).
 **Companion plan:** `docs/plans/tfm-structural-extrapolation.md` in
 [`IFoA-ADSWP/tabular-foundation-model`](https://github.com/IFoA-ADSWP/tabular-foundation-model).
 **Audited source:** this repository at commit `275004e1b35658cce27cd3e0766e438bbd64262c`.
@@ -38,8 +38,8 @@ a-priori loss ratio × %developed) stop the model inventing a level where it sho
 
 **Why.** The measured failure is a level failure: per-step bias is zero where trained and +3.2%
 (se 0.36%) per step where the model extrapolates; the fleet point estimate moves the reserve by a
-median 141.8% of Chain Ladder's and is worse than Chain Ladder on 61.2% of evaluations. R1 is the
-only untested lever the repository's stopping rule still covers (`docs/experiments.md` §6).
+median 141.8% of Chain Ladder's and is worse than Chain Ladder on 61.2% of evaluations. At registration, R1 was the
+only untested lever the repository's stopping rule still covered (`docs/experiments.md` §6; see §7 for the outcome).
 
 **Arms.** Keep the direct arm unchanged; replace the prior with premium × a-priori loss ratio ×
 %developed. The paired null is **BF's own reserve on the same cells**, not Chain Ladder's.
@@ -113,5 +113,19 @@ be pre-registered against R3's result under the same cluster bootstrap.
 
 ## 6. Status
 
-UNTESTED. This protocol is proposed, not frozen. The first ticket (#32) covers H0; do not start
-H1/H2 until H0 and the sign-off on these bars are recorded.
+Executed 2026-12-14/15. H0 (#32) is **CONFIRMED**; R1 (#35) is **UNRESOLVED**; R3 (#38) is **REFUTED / No-go**.
+The bars and falsifiers above are unchanged from the pre-registration; outcomes are in §7.
+
+## 7. Outcomes (2026-12-15)
+
+| arm | verdict | outcome | record |
+|---|---|---|---|
+| **H0 — cluster recount (#32)** | **CONFIRMED** | 464 units in 257 triangles; triangle-cluster bootstrap design effects 1.08–1.20, ICC 0.06–0.28; all point estimates reproduced and cluster intervals widen modestly without changing any conclusion | `results/runs/20261214-223000_cluster-inference/FINDINGS.md` |
+| **R1 — exposure-anchored level (#35)** | **UNRESOLVED** | paired closer-than-BF **42.03%** (binomial 95% CI [37.53, 46.52]; cluster [37.32, 46.69]) sits just above the 41.1% bar but both intervals include it and the 38.8% baseline; median move off Chain Ladder rose to **305.5%** vs 141.8%; median \|error\| **288.1%** vs BF 201.4% and Chain Ladder 121.3%; secondary coverage 34.1/62.5/81.9/87.7% at 50/75/90/95; power boundary — do not re-tune the level family | `results/runs/20261215-154500_r1-level/FINDINGS.md` |
+| **R3 — threshold-ladder distribution (#38)** | **REFUTED / No-go** | 464/464 units, 8 parallel workers on 1x RTX PRO 4000 (23.7 min); baseline reproduction matched 39.2/59.9/78.0/84.7%; ladder 90/95 coverage **79.5% / 84.3%** (bands [87.8, 92.2] and [92.8, 97.2]); 95% upper miss **13.1%** vs 13.8% and 99% upper miss **9.3%** vs 6.2%; pinball **+2.888e5** [+408, +7.747e5] and CRPS **+9.65e5** [+1193, +2.576e6] (ladder − bar-bins, cluster 95% CI); both falsifier conditions hit — **A4 closed for good; do not re-tune the ladder** | `results/runs/20261215-212211_r3-ladder/FINDINGS.md` |
+
+R2 (#24, bounded-support target) was a previously closed route, not re-run here: it failed on 75 paired units
+(95% coverage 88.0% → 70.7%; upper-tail miss 12.0% → 29.3%) and did not isolate support. Outside this
+protocol, the #23 embedding pilot was also **UNRESOLVED** (100 units in 58 triangles; AUCs 0.385–0.499; all
+cluster CIs include 0.5). No repair moved the distribution failure; the next deliverable is the negative
+measurement paper, with #10/#11/#15/#17 left as future work rather than re-tuning these closed routes.
