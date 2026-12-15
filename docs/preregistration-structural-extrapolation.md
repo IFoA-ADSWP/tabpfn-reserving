@@ -97,8 +97,10 @@ be pre-registered against R3's result under the same cluster bootstrap.
 - Each protocol ticket must record the command, revision, environment, artifact path and verdict
   (`CONFIRMED` / `REFUTED` / `UNRESOLVED` / `UNTESTED`). A number without a command, revision and
   environment is not evidence.
-- Licence/data boundary: TabPFN-3.5 weights are non-commercial, research-only; CAS data rights are a
-  separate open blocker (#27). No deployment claim follows from this protocol.
+- Licence/data boundary: TabPFN-3.5 weights are non-commercial, research-only. The CAS data-rights
+  question was tracked in #27 and closed as not planned for this research-only scope (no CAS permission
+  request is being pursued); do not assert external publication clearance without revisiting it. No
+  deployment claim follows from this protocol.
 
 ## 5. What would change the recommendation
 

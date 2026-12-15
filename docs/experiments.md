@@ -152,7 +152,7 @@ could meet this task, scored on whether it shows the model off *and* is defensib
 | 6 | **KV-cache as the fleet engine** — fit once per triangle, evaluate every query cell, diagonal and re-valuation cheaply | The workbench claim ("re-reserve the book every quarter") stops being rhetorical | **In** (E5) |
 | 7 | **The fleet as context** — give the model other triangles' summaries, so cross-insurer information informs this insurer's development | In-context meta-learning is the model's defining mechanism, and reserving has never had a way to borrow strength across a book of triangles | **Park** — highest ceiling, highest leakage risk. Revisit as an explicitly controlled experiment if E1–E3 land early |
 | 8 | **Triangle embeddings** — embed and cluster the fleet by development pattern | A map of the fleet is both a demo asset and a defensible basis for E4's regime slices, better than slicing on size alone | **Stretch** — cheap to try on the fleet, and visually strong |
-| 9 | **Anomaly detection as an audit tool** — unsupervised flagging of odd cells and diagonals | Shows a capability nobody brings to a hackathon; a real actuarial workflow (someone eyeballs every triangle today) | **Stretch** |
+| 9 | **Anomaly detection as an audit tool** — unsupervised flagging of odd cells and diagonals | Shows a capability nobody brings to a reserving project; a real actuarial workflow (someone eyeballs every triangle today) | **Stretch** |
 | 10 | **Calendar-year trend as a time series** — forecast the diagonal (inflation, court awards) and feed it back as a feature | Uses a *different* model in the TabPFN family to attack the gap every classical method has: calendar-year effects | **Park** — one arm, easy to bolt on if E2 shows calendar effects matter |
 | 11 | **Synthetic tail generation** — use the generative capability to stress-test methods where real data is thinnest | Attractive, but risks reading as method-for-method's-sake | **Park** |
 | 12 | **Model blending** — let TabPFN learn to weight Chain Ladder, Mack and the bootstrap | Practical, and a likely accuracy win — but it makes the model a meta-learner rather than the subject, which the rubric punishes at 50% weight | **Park** |
@@ -318,7 +318,7 @@ forced by the fleet results:**
 | 5.4 | Cross-triangle context does / does not make the deviation learnable — the last arm the diagnosis implies |
 
 **The recommendation, and the ask.** Run **5.1 then 5.2**. Together they are about a day, they need no new
-model code, and between them they decide which entry we are submitting — a comparative result, or a finding
+model code, and between them they decide which result we report — a comparative result, or a finding
 about the field. 5.3 is minutes after 5.2 and is the only arm that could hand the model a win. 5.4 is the
 biggest build and the only path to a competitive point estimate, and it is better run *after* 5.1 has said
 whether the vendor's own documentation predicts our negative.
@@ -414,7 +414,8 @@ stands as a negative measurement finding, not a repair.
 loses to Chain Ladder, distribution under-covers one-sidedly, all three methods under-cover, and the
 pre-registered repairs do not fix it. Optional future work is parked, not required for the paper: #10
 fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean
-timing. Human blockers remain #27 data rights and #1 joining/submitting.
+timing. The earlier hackathon gates (#1 joining/submitting and #27 CAS permission) are closed as not planned:
+there is no hackathon submission and no CAS permission request for this research-only scope.
 
 **Do not re-open:** R3/A4 (closed by falsifier), the R1 level family (power-boundary; no re-tune), R2, or the
 other closed routes in §6.
