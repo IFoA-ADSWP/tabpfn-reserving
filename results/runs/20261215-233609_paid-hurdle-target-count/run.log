@@ -1,0 +1,29 @@
+P2a (#43) paid-development target count — 464/464 units, failures 0
+read-only: no model fitted, no API calls, no GPU; elapsed 2.1s
+
+POOLED cell_known: cells=12351 finite=12225 missing=126 pos=10308 (0.843) zero=1547 (0.127) nonpos=1917 (0.157) neg=370 (0.030)
+  positive severity n=10308 mean=944.3 p0=1 p1=1 p5=2 p10=5 p25=24 p50=123 p75=515 p90=2087 p95=4287 p99=11808 p100=85334
+
+POOLED cell_future: cells=6610 finite=6595 missing=15 pos=4653 (0.706) zero=1645 (0.249) nonpos=1942 (0.294) neg=297 (0.045)
+  positive severity n=4653 mean=648.5 p0=1 p1=1 p5=2 p10=3 p25=18 p50=89 p75=373 p90=1472 p95=2633 p99=8994 p100=77480
+
+POOLED origin_future: cells=3586 finite=3574 missing=12 pos=2702 (0.756) zero=737 (0.206) nonpos=872 (0.244) neg=135 (0.038)
+  positive severity n=2702 mean=1112.3 p0=1 p1=1 p5=2 p10=5 p25=26 p50=140 p75=610 p90=2488 p95=4772 p99=16098 p100=77480
+
+POOLED origin_train: cells=10959 finite=10868 missing=91 pos=9232 (0.849) zero=1300 (0.120) nonpos=1636 (0.151) neg=336 (0.031)
+  positive severity n=9232 mean=1782.8 p0=1 p1=1 p5=3 p10=9 p25=40 p50=188 p75=871 p90=3407 p95=7592 p99=25334 p100=201104
+
+PER-UNIT USABILITY
+cell_known: finite min/median/max=8/28/36; pos min/median/max=1/21/36; units pos>=1/464 pos>=3/462 pos>=5/460 pos>=10/430; both pos&zero=276 both pos&nonpos=344 all-nonpos=0 no-finite=0 fully-observed=406/464
+cell_future: finite min/median/max=4/16/21; pos min/median/max=0/9/21; units pos>=1/463 pos>=3/449 pos>=5/411 pos>=10/205; both pos&zero=342 both pos&nonpos=382 all-nonpos=1 no-finite=0 fully-observed=455/464
+origin_future: finite min/median/max=4/8/9; pos min/median/max=0/6/9; units pos>=1/463 pos>=3/442 pos>=5/350 pos>=10/0; both pos&zero=280 both pos&nonpos=319 all-nonpos=1 no-finite=0 fully-observed=455/464
+origin_train: finite min/median/max=4/25/33; pos min/median/max=0/18/33; units pos>=1/463 pos>=3/462 pos>=5/458 pos>=10/415; both pos&zero=256 both pos&nonpos=314 all-nonpos=1 no-finite=0 fully-observed=421/464
+
+BY ANCHOR
+anchor 4: units=24 | cell_known: finite=236/240 missing=4 zero=42 neg=10 nonpos=52 pos=184 u(pos>=1)=24 u(pos>=5)=21 u(both0)=15 u(bothNP)=18 | cell_future: finite=243/245 missing=2 zero=42 neg=13 nonpos=55 pos=188 u(pos>=1)=24 u(pos>=5)=17 u(both0)=21 u(bothNP)=21 | origin_future: finite=118/120 missing=2 zero=20 neg=6 nonpos=26 pos=92 u(pos>=1)=24 u(pos>=5)=8 u(both0)=12 u(bothNP)=16 | origin_train: finite=164/168 missing=4 zero=30 neg=9 nonpos=39 pos=125 u(pos>=1)=23 u(pos>=5)=18 u(both0)=11 u(bothNP)=16
+anchor 5: units=27 | cell_known: finite=397/405 missing=8 zero=72 neg=7 nonpos=79 pos=318 u(pos>=1)=27 u(pos>=5)=27 u(both0)=17 u(bothNP)=20 | cell_future: finite=318/318 missing=0 zero=84 neg=17 nonpos=101 pos=217 u(pos>=1)=27 u(pos>=5)=21 u(both0)=23 u(bothNP)=23 | origin_future: finite=162/162 missing=0 zero=36 neg=8 nonpos=44 pos=118 u(pos>=1)=27 u(pos>=5)=15 u(both0)=16 u(bothNP)=18 | origin_train: finite=320/324 missing=4 zero=54 neg=6 nonpos=60 pos=260 u(pos>=1)=27 u(pos>=5)=27 u(both0)=17 u(bothNP)=19
+anchor 6: units=142 | cell_known: finite=2945/2982 missing=37 zero=276 neg=82 nonpos=358 pos=2587 u(pos>=1)=142 u(pos>=5)=142 u(both0)=73 u(bothNP)=93 | cell_future: finite=2785/2793 missing=8 zero=681 neg=133 nonpos=814 pos=1971 u(pos>=1)=142 u(pos>=5)=135 u(both0)=108 u(bothNP)=123 | origin_future: finite=989/994 missing=5 zero=159 neg=30 nonpos=189 pos=800 u(pos>=1)=142 u(pos>=5)=109 u(both0)=75 u(bothNP)=85 | origin_train: finite=2531/2556 missing=25 zero=230 neg=76 nonpos=306 pos=2225 u(pos>=1)=142 u(pos>=5)=142 u(both0)=66 u(bothNP)=84
+anchor 7: units=129 | cell_known: finite=3577/3612 missing=35 zero=489 neg=114 nonpos=603 pos=2974 u(pos>=1)=129 u(pos>=5)=129 u(both0)=78 u(bothNP)=100 | cell_future: finite=1973/1976 missing=3 zero=538 neg=88 nonpos=626 pos=1347 u(pos>=1)=129 u(pos>=5)=119 u(both0)=98 u(bothNP)=109 | origin_future: finite=1029/1032 missing=3 zero=222 neg=45 nonpos=267 pos=762 u(pos>=1)=129 u(pos>=5)=99 u(both0)=85 u(bothNP)=94 | origin_train: finite=3203/3225 missing=22 zero=414 neg=103 nonpos=517 pos=2686 u(pos>=1)=129 u(pos>=5)=129 u(both0)=72 u(bothNP)=91
+anchor 8: units=142 | cell_known: finite=5070/5112 missing=42 zero=668 neg=157 nonpos=825 pos=4245 u(pos>=1)=142 u(pos>=5)=141 u(both0)=93 u(bothNP)=113 | cell_future: finite=1276/1278 missing=2 zero=300 neg=46 nonpos=346 pos=930 u(pos>=1)=141 u(pos>=5)=119 u(both0)=92 u(bothNP)=106 | origin_future: finite=1276/1278 missing=2 zero=300 neg=46 nonpos=346 pos=930 u(pos>=1)=141 u(pos>=5)=119 u(both0)=92 u(bothNP)=106 | origin_train: finite=4650/4686 missing=36 zero=572 neg=142 nonpos=714 pos=3936 u(pos>=1)=142 u(pos>=5)=142 u(both0)=90 u(bothNP)=104
+
+wrote /Users/Scott/projects/tabpfn-reserving-worktrees/issue43-paid-target-count/results/runs/20261215-233609_paid-hurdle-target-count/count.json, run.log, manifest.json
