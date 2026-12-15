@@ -16,7 +16,8 @@ from __future__ import annotations
 import numpy as np
 from tabpfn import TabPFNRegressor
 
-from .triangle import (IDENTIFIER_INDICES, Triangle, direct_predict_rows, features_for, gf_used,
+from .triangle import (BF_MATURE_AGE, BF_TARGETS, IDENTIFIER_INDICES, Triangle, bf_prior,
+                       bf_prior_level, direct_predict_rows, features_for, gf_used, is_bf_target,
                        target_ages)
 
 QUANTILE_LEVELS = [0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.975, 0.99]
@@ -177,6 +178,8 @@ def reserve_direct(
     rng: np.random.Generator,
     target: str = "delta",
     targets: list[int] | None = None,
+    mature_age: int = BF_MATURE_AGE,
+    premium: np.ndarray | None = None,
 ) -> dict:
     """One prediction per origin, straight to the target age. No recursion, nothing fed back (#18).
 
@@ -208,9 +211,16 @@ def reserve_direct(
     quantity changes. For the two targets the same property holds by the same argument: a model that
     reproduces Chain Ladder's own share (`1 - 1/cl`) reproduces Chain Ladder's reserve, so the arm's value
     is again in the correction it predicts rather than in the arithmetic it wraps.
+
+    `target="bf"` (#35, aliases `"bf_delta"`, `"delta_bf"`) re-anchors the same delta target to the
+    exposure-anchored BF/CapeCod prior `premium * a-priori loss ratio * %developed`. A prediction of 1.0
+    reproduces **the BF prior's own reserve**, which is the paired null for R1.
     """
-    if target not in ("ratio", "delta", "unrevealed"):
-        raise ValueError(f"unknown target {target!r}: expected 'ratio', 'delta' or 'unrevealed'")
+    if target not in ("ratio", "delta", "unrevealed", *BF_TARGETS):
+        raise ValueError(
+            f"unknown target {target!r}: expected 'ratio', 'delta', 'unrevealed' or one of {BF_TARGETS}"
+        )
+    bf_target = is_bf_target(target)
     n = tri.n
     tgt = targets if targets is not None else target_ages(n, "production")
     gf = tri.global_factors(tri.known(anchor))
@@ -225,12 +235,27 @@ def reserve_direct(
     cl = np.where(np.isfinite(X[:, -1]), np.exp(X[:, -1]), 1.0)
     base = np.array([tri.values[a, anchor - a] for a in origins], dtype=float)
     point = np.atleast_1d(np.asarray(model.predict(X), dtype=float))
+    bf_terms = None
+    prior_level = None
+    if bf_target:
+        bf_terms = bf_prior(tri, anchor, gf=gf, mature_age=mature_age, premium=premium)
+        prior_level = np.array(
+            [bf_prior_level(bf_terms, float(bf_terms["premium"][a]), tgt[a], n) for a in origins],
+            dtype=float,
+        )
+        if not np.isfinite(prior_level).all():
+            raise ValueError(
+                f"{tri.name!r} at anchor {anchor}: BF/CapeCod prior level is not finite for every origin"
+            )
     if target == "unrevealed":
         # The share is of the *ultimate*, and the ultimate is Chain Ladder's: the level is held fixed on
         # purpose, so any movement in the coverage is the support change and nothing else.
         ultimate = base * cl
         factors = point
         reserve = float(np.sum(point * ultimate))
+    elif bf_target:
+        # point is the target level relative to the BF/CapeCod prior, so 1.0 reproduces the BF reserve.
+        reserve = float(np.sum(point * prior_level - base))
     else:
         factors = point * (cl if target == "delta" else 1.0)
         reserve = float(np.sum(base * (factors - 1.0)))
@@ -249,11 +274,14 @@ def reserve_direct(
                 # so it does *not* inherit a hard bound from them -- this is the measured size of that gap,
                 # and the reason the draws are not clipped to [0, 1) behind the reader's back.
                 shares_over_one = float(np.mean(d_draws > 1.0))
+            elif bf_target:
+                samples = (np.sum(d_draws * prior_level[None, :], axis=1)
+                           - float(np.sum(base)))
             else:
                 factors_draw = d_draws * (cl[None, :] if target == "delta" else 1.0)
                 samples = np.sum(factors_draw * base[None, :], axis=1) - float(np.sum(base))
 
-    return {
+    out = {
         "triangle": tri.name,
         "anchor": int(anchor),
         "target": target,
@@ -269,6 +297,13 @@ def reserve_direct(
         "horizons": [int(tgt[a] - (anchor - a)) for a in origins],
         "shares_over_one": shares_over_one,
     }
+    if bf_target:
+        out["bf_prior_reserve"] = float(np.sum(prior_level - base))
+        out["apriori_loss_ratio"] = float(bf_terms["apriori_loss_ratio"])
+        out["mature_origins"] = [int(a) for a in bf_terms["mature_origins"]]
+        out["prior_levels"] = [float(v) for v in prior_level]
+        out["prior_origin_order"] = [int(a) for a in origins]
+    return out
 
 
 def reserve(

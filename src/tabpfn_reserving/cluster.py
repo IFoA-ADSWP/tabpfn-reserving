@@ -193,6 +193,37 @@ def unit_outcomes(
     return {"coverage": coverage, "closer_than_chainladder": closer}, clusters
 
 
+def closer_than_baseline_outcomes(
+    actual: Sequence[float], arm: Sequence[float], baseline: Sequence[float]
+) -> np.ndarray:
+    """Per-unit indicator: is the arm strictly closer to the realised future than the baseline?
+
+    Generic version of the fleet's closer-than-Chain-Ladder outcome, so a re-anchored arm (R1: baseline is
+    the BF prior's own reserve) is scored in the same direction and with the same strict tie rule.
+    """
+    a = np.asarray(actual, dtype=float)
+    x = np.asarray(arm, dtype=float)
+    b = np.asarray(baseline, dtype=float)
+    if not (a.shape == x.shape == b.shape):
+        raise ValueError(f"actual/arm/baseline shapes differ: {a.shape}, {x.shape}, {b.shape}")
+    if not (np.isfinite(a).all() and np.isfinite(x).all() and np.isfinite(b).all()):
+        raise ValueError("actual/arm/baseline must all be finite")
+    return (np.abs(x - a) < np.abs(b - a)).astype(float)
+
+
+def median_move_off_reference_pct(reserve: Sequence[float], reference: Sequence[float]) -> float:
+    """Median |reserve - reference| / max(|reference|, 1e-9), in per cent (the fleet's 141.8% metric)."""
+    r = np.asarray(reserve, dtype=float)
+    ref = np.asarray(reference, dtype=float)
+    if not (r.shape == ref.shape):
+        raise ValueError(f"reserve/reference shapes differ: {r.shape}, {ref.shape}")
+    if not (np.isfinite(r).all() and np.isfinite(ref).all()):
+        raise ValueError("reserve/reference must both be finite")
+    moved = np.abs(r - ref)
+    denom = np.maximum(np.abs(ref), 1e-9)
+    return float(100.0 * np.median(moved / denom))
+
+
 def point_estimates_from_primitives(
     coverage_rows: Sequence[dict],
     fleet_rows: Sequence[dict],

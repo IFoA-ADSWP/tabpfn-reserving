@@ -27,6 +27,7 @@ class Triangle:
     raw: object = None                      # the chainladder object, for the CAS baselines
     column_index: int = 0                   # which column of a multi-column sample this is
     column: str | None = None
+    premium: np.ndarray | None = None       # (N,) earned premium per origin, anchor-observable exposure
 
     @property
     def n(self) -> int:
@@ -107,7 +108,7 @@ class Triangle:
                    origin=origin, ages=ages)
 
     @classmethod
-    def load(cls, name, column=None) -> "Triangle":
+    def load(cls, name, column=None, premium_column: str = "EarnedPremDIR") -> "Triangle":
         """Load a bundled sample by name, or wrap a chainladder triangle object directly.
 
         Two ways a sample can be more than one triangle, and they are treated differently:
@@ -135,6 +136,7 @@ class Triangle:
         else:
             tri = cl.load_sample(name)
         vals = np.asarray(tri.values, dtype=float)
+        full_vals = vals
         shape = vals.shape
         n_keys = int(np.prod(shape[:-3])) if vals.ndim > 3 else 1
         n_columns = int(shape[-3]) if vals.ndim >= 3 else 1
@@ -161,6 +163,16 @@ class Triangle:
             vals = vals[..., col_idx, :, :]
         while vals.ndim > 2:
             vals = vals[0]
+        # Exposure is carried per origin, never used as a target divisor. The CAS database stores
+        # EarnedPremDIR repeated across development for each origin; age 0 is the anchor-observable cell.
+        premium = None
+        if n_columns > 1 and premium_column in columns:
+            p_idx = columns.index(premium_column)
+            pv = full_vals[..., p_idx, :, :] if full_vals.ndim >= 3 else full_vals
+            while pv.ndim > 2:
+                pv = pv[0]
+            if pv.ndim == 2:
+                premium = pv[:, 0].astype(float).copy()
         return cls(
             name=name,
             values=vals,
@@ -170,7 +182,24 @@ class Triangle:
             raw=tri,
             column_index=col_idx,
             column=columns[col_idx],
+            premium=premium,
         )
+
+    def premium_per_origin(self) -> np.ndarray:
+        """Earned premium per origin, refusing loudly when the triangle does not carry exposure."""
+        if self.premium is None:
+            raise ValueError(
+                f"{self.name!r}: no premium/exposure column is attached; the BF/CapeCod prior needs "
+                "premium per origin (EarnedPremDIR) and will not invent one"
+            )
+        prem = np.asarray(self.premium, dtype=float)
+        if prem.ndim == 2:
+            prem = prem[:, 0]
+        if prem.shape != (self.n,):
+            raise ValueError(
+                f"{self.name!r}: premium has shape {prem.shape}, expected ({self.n},) for {self.n} origins"
+            )
+        return prem
 
     def fingerprint(self) -> dict:
         """A hash of the numbers a result was computed from -- not of 'the database'."""
@@ -230,6 +259,13 @@ class Triangle:
         if block is None:
             raise ValueError(f"{self.name!r}: no gapless triangular block of at least 3 origins")
         start, size = block
+        premium = None
+        if self.premium is not None:
+            prem = np.asarray(self.premium, dtype=float)
+            if prem.ndim == 2:
+                prem = prem[:, 0]
+            if prem.shape == (self.n,):
+                premium = prem[start:start + size].copy()
         return Triangle(
             name=self.name,
             values=self.values[start:start + size, :size].copy(),
@@ -239,6 +275,7 @@ class Triangle:
             raw=self.raw,
             column_index=self.column_index,
             column=self.column,
+            premium=premium,
         )
 
     def known(self, anchor: int) -> np.ndarray:
@@ -410,6 +447,236 @@ def chainladder_factor(gf: np.ndarray, from_age: int, to_age: int) -> float:
         factor *= float(gf[j]) if j < len(gf) and np.isfinite(gf[j]) else 1.0
     return factor
 
+# ---------------------------------------------------------------------------------------------
+# Exposure-anchored BF/CapeCod prior (#35, R1)
+# ---------------------------------------------------------------------------------------------
+
+BF_MATURE_AGE = 2
+BF_TARGETS = ("bf", "bf_delta", "delta_bf")
+
+
+def is_bf_target(target: str) -> bool:
+    return target in BF_TARGETS
+
+
+def premium_per_origin(tri: Triangle) -> np.ndarray:
+    """Per-origin earned premium attached to a triangle (anchor-observable exposure)."""
+    return tri.premium_per_origin()
+
+
+def percent_developed(gf: np.ndarray, age: int, ultimate_age: int | None = None) -> float:
+    """Fraction of ultimate developed by `age`, from the anchor's own factors.
+
+    With age-to-age factors `gf[j] = C[j+1]/C[j]`, the remaining factor from `age` to `ultimate_age`
+    is the product of `gf[age:ultimate_age]`; the developed fraction is its reciprocal.  At or beyond the
+    ultimate age the fraction is 1.0.
+    """
+    if ultimate_age is None:
+        ultimate_age = len(gf) - 1
+    if age >= ultimate_age:
+        return 1.0
+    factor = chainladder_factor(gf, int(age), int(ultimate_age))
+    if not (np.isfinite(factor) and factor > 0):
+        raise ValueError(
+            f"cannot compute %developed for age {age} to ultimate {ultimate_age}: "
+            f"anchor factor {factor!r} is not positive and finite"
+        )
+    return float(1.0 / factor)
+
+
+def mature_origins(anchor: int, mature_age: int = BF_MATURE_AGE) -> list[int]:
+    """Origins observed for at least `mature_age` development periods at the anchor.
+
+    The cut is anchor-time information only: an origin `a` has age `anchor - a` on the anchor diagonal.
+    When the anchor is too short to satisfy the requested maturity, the threshold is reduced to the
+    anchor's own maximum age so the oldest observed origin is still usable rather than returning an
+    empty set.
+    """
+    anchor = int(anchor)
+    if anchor < 0:
+        return []
+    threshold = min(max(int(mature_age), 0), anchor)
+    origins = [a for a in range(anchor + 1) if anchor - a >= threshold]
+    return origins or [0]
+
+
+def assert_anchor_observable(known: np.ndarray, anchor: int, a: int, d: int, what: str) -> None:
+    """Explicit anchor-time assertion for every cell the BF/CapeCod prior reads.
+
+    A prior built from a future cell would look plausible and be wrong silently.  This raises instead.
+    """
+    if a < 0 or d < 0 or a + d > anchor or not bool(known[a, d]):
+        raise ValueError(
+            f"anchor-time violation: {what} would read cell (origin {a}, dev {d}) with "
+            f"origin+dev={a + d} at anchor {anchor} (known={bool(known[a, d])})"
+        )
+
+
+def bf_prior(
+    tri: Triangle,
+    anchor: int,
+    gf: np.ndarray | None = None,
+    mature_age: int = BF_MATURE_AGE,
+    premium: np.ndarray | None = None,
+) -> dict:
+    """The BF/CapeCod prior terms from anchor-observable cells only.
+
+    The prior is `premium * a-priori loss ratio * %developed`:
+
+    * premium per origin comes from `EarnedPremDIR` (age-0 cell; repeated across development in clrd);
+    * the a-priori loss ratio is the CapeCod aggregate over the anchor's mature origins,
+      `sum(loss_i) / sum(premium_i * %developed_i)`;
+    * `%developed` is `1 / factor(age -> ultimate)` from the anchor's own volume-weighted factors.
+
+    No cell beyond the anchor diagonal, and no realised future, enters this computation.  The assertion
+    is made explicitly for every mature origin's loss cell and for the oldest cell used (age 0) of every
+    origin.
+    """
+    anchor = int(anchor)
+    known = tri.known(anchor)
+    anchor_gf = tri.global_factors(known)
+    if gf is not None:
+        gf_arr = np.asarray(gf, dtype=float)
+        if gf_arr.shape != anchor_gf.shape or not np.allclose(gf_arr, anchor_gf, rtol=1e-12,
+                                                               atol=1e-12, equal_nan=True):
+            raise ValueError(
+                "the supplied factors are not the anchor's own factors -- anchor-time violation"
+            )
+    gf = anchor_gf
+
+    prem = tri.premium_per_origin() if premium is None else np.asarray(premium, dtype=float)
+    if prem.ndim == 2:
+        prem = prem[:, 0]
+    if prem.shape != (tri.n,):
+        raise ValueError(f"{tri.name!r}: premium must have shape ({tri.n},), got {prem.shape}")
+
+    origins = mature_origins(anchor, mature_age)
+    records = []
+    for a in origins:
+        age = anchor - a
+        assert_anchor_observable(known, anchor, a, age, "mature-origin loss")
+        assert_anchor_observable(known, anchor, a, 0, "premium origin")
+        loss = float(tri.values[a, age])
+        p = float(prem[a])
+        if not np.isfinite(loss) or not np.isfinite(p):
+            continue
+        try:
+            pct = percent_developed(gf, age, tri.n - 1)
+        except ValueError:
+            continue
+        records.append({"origin": int(a), "age": int(age), "loss": loss, "premium": p,
+                        "percent_developed": pct, "reported_exposure": p * pct})
+
+    if not records:
+        raise ValueError(
+            f"{tri.name!r} at anchor {anchor}: no mature origin has finite loss and premium for a "
+            "BF/CapeCod a-priori loss ratio"
+        )
+
+    denominator = float(sum(r["reported_exposure"] for r in records))
+    numerator = float(sum(r["loss"] for r in records))
+    used_records = records
+    # A rare negative earned-premium correction can make the aggregate denominator non-positive; fall
+    # back to positive-premium mature origins rather than emitting a negative prior level silently.
+    if not (np.isfinite(denominator) and denominator > 0 and denominator != 0):
+        positive = [r for r in records if r["premium"] > 0]
+        if positive:
+            used_records = positive
+            denominator = float(sum(r["reported_exposure"] for r in used_records))
+            numerator = float(sum(r["loss"] for r in used_records))
+
+    if not (np.isfinite(denominator) and denominator > 0):
+        raise ValueError(
+            f"{tri.name!r} at anchor {anchor}: BF/CapeCod mature-origin reported exposure is "
+            f"{denominator!r}; refusing to return a prior"
+        )
+    apriori_lr = numerator / denominator
+    if not np.isfinite(apriori_lr):
+        raise ValueError(
+            f"{tri.name!r} at anchor {anchor}: BF/CapeCod a-priori loss ratio is {apriori_lr!r}"
+        )
+
+    return {
+        "anchor": anchor,
+        "apriori_loss_ratio": float(apriori_lr),
+        "mature_age": int(mature_age),
+        "mature_origins": [int(r["origin"]) for r in used_records],
+        "mature_losses": [float(r["loss"]) for r in used_records],
+        "premium": prem,
+        "gf": gf,
+        "records": used_records,
+        "numerator": float(numerator),
+        "denominator": float(denominator),
+    }
+
+
+def cape_cod_apriori_loss_ratio(
+    tri: Triangle,
+    anchor: int,
+    gf: np.ndarray | None = None,
+    mature_age: int = BF_MATURE_AGE,
+    premium: np.ndarray | None = None,
+) -> float:
+    """The CapeCod a-priori loss ratio from the anchor's mature origins (anchor-observable only)."""
+    return float(bf_prior(tri, anchor, gf=gf, mature_age=mature_age,
+                          premium=premium)["apriori_loss_ratio"])
+
+
+def bf_prior_level(terms: dict, premium_a: float, target_age: int, n: int) -> float:
+    """Prior cumulative level at `target_age`: premium * a-priori LR * %developed(target_age)."""
+    pct = percent_developed(terms["gf"], int(target_age), int(n) - 1)
+    return float(float(premium_a) * float(terms["apriori_loss_ratio"]) * pct)
+
+
+def bf_prior_reserve(
+    tri: Triangle,
+    anchor: int,
+    gf: np.ndarray | None = None,
+    targets: list[int] | None = None,
+    mature_age: int = BF_MATURE_AGE,
+    premium: np.ndarray | None = None,
+    return_terms: bool = False,
+):
+    """The BF/CapeCod prior's own reserve on exactly the cells the direct arm is scored on.
+
+    `sum(prior_level(a, targets[a]) - C[a, anchor-a])`.  This is the paired baseline for R1: an arm whose
+    model predicts 1.0 relative to this prior reproduces this reserve exactly.
+    """
+    terms = bf_prior(tri, anchor, gf=gf, mature_age=mature_age, premium=premium)
+    n = tri.n
+    tgt = targets if targets is not None else target_ages(n, "production")
+    prem = np.asarray(terms["premium"], dtype=float)
+    total = 0.0
+    origins: list[int] = []
+    levels: list[float] = []
+    for a in range(anchor + 1):
+        age = anchor - a
+        if tgt[a] <= age:
+            continue
+        base = tri.values[a, age]
+        if not np.isfinite(base):
+            raise ValueError(
+                f"{tri.name!r} at anchor {anchor}: origin {a} has no observable anchor cell for the "
+                "BF/CapeCod reserve"
+            )
+        level = bf_prior_level(terms, prem[a], tgt[a], n)
+        if not np.isfinite(level):
+            raise ValueError(
+                f"{tri.name!r} at anchor {anchor}: BF/CapeCod prior level for origin {a} is {level!r}"
+            )
+        total += level - float(base)
+        origins.append(int(a))
+        levels.append(float(level))
+    terms = {k: v for k, v in terms.items() if k not in ("premium", "gf")}
+    out = {
+        **terms,
+        "reserve": float(total),
+        "origins": origins,
+        "levels": levels,
+        "targets": [int(t) for t in tgt[: anchor + 1]],
+    }
+    return out if return_terms else float(total)
+
 
 def direct_features(tri: Triangle, a: int, anchor: int, gf: np.ndarray, target_age: int) -> list:
     """Features for the *whole remaining development* of one origin, from the anchor to `target_age`.
@@ -427,7 +694,8 @@ def direct_features(tri: Triangle, a: int, anchor: int, gf: np.ndarray, target_a
 
 
 def direct_training_rows(tri: Triangle, anchors, target: str = "delta", known_until: int | None = None,
-                         intermediate_ages: bool = False):
+                         intermediate_ages: bool = False, mature_age: int = BF_MATURE_AGE,
+                         premium: np.ndarray | None = None):
     """Rows for the direct arm: one per (anchor, origin) pair across every training anchor.
 
     The horizon is what varies here, and it only varies *across* anchors -- at a fixed anchor every origin
@@ -442,10 +710,12 @@ def direct_training_rows(tri: Triangle, anchors, target: str = "delta", known_un
     already see, and the training horizon becomes the interval between the two valuation dates rather than
     the full run to the ultimate.
 
-    Three targets, and the third is opt-in (#24):
+    Targets:
 
     * `"ratio"` -- the raw development factor `C[a, target_age] / C[a, age]`.
     * `"delta"` -- that factor divided by Chain Ladder's own, so 1.0 *is* Chain Ladder.
+    * `"bf"` (aliases `"bf_delta"`, `"delta_bf"`) -- the target level divided by the exposure-anchored
+      BF/CapeCod prior `premium * a-priori LR * %developed` (#35). 1.0 *is* the BF prior on the same cells.
     * `"unrevealed"` -- the **share of the target level still to emerge**, `1 - C[a, age] / C[a, target_age]`,
       a number in `[0, 1)` whenever the cumulative has not fallen. Both cells are observed, so it is
       computable on real data with no simulation. This exists because the model's regression distribution is
@@ -470,12 +740,17 @@ def direct_training_rows(tri: Triangle, anchors, target: str = "delta", known_un
       `C[a, target_age] / C[a, k-a]` from the anchor cell, so the added rows are shorter versions of the same
       run, not a different estimand.
     """
-    if target not in ("ratio", "delta", "unrevealed"):
-        raise ValueError(f"unknown target {target!r}: expected 'ratio', 'delta' or 'unrevealed'")
+    if target not in ("ratio", "delta", "unrevealed", *BF_TARGETS):
+        raise ValueError(
+            f"unknown target {target!r}: expected 'ratio', 'delta', 'unrevealed' or one of {BF_TARGETS}"
+        )
     ceiling = (tri.n - 1) if known_until is None else int(known_until)
     X, y = [], []
     for k in anchors:
         gf = tri.global_factors(tri.known(k))
+        bf_terms = None
+        if is_bf_target(target):
+            bf_terms = bf_prior(tri, k, gf=gf, mature_age=mature_age, premium=premium)
         for a in range(k + 1):
             age = k - a
             top = min(tri.n - 1 - a, ceiling - a)
@@ -496,6 +771,18 @@ def direct_training_rows(tri: Triangle, anchors, target: str = "delta", known_un
                     if not (cl > 0):
                         continue
                     label = factor / cl
+                elif is_bf_target(target):
+                    premium_a = float(bf_terms["premium"][a])
+                    try:
+                        prior_level = bf_prior_level(bf_terms, premium_a, target_age, tri.n)
+                    except ValueError:
+                        # The triangle's anchor factors include a non-positive step (e.g. a negative
+                        # cumulative cell); the BF prior has no level for this row, so skip it rather
+                        # than invent one (the same rule as a non-finite prior level below).
+                        continue
+                    if not (np.isfinite(prior_level) and prior_level != 0):
+                        continue
+                    label = end / prior_level
                 elif target == "unrevealed":
                     # The share of the target level still to emerge. `end` is observed (the finiteness of both
                     # cells is checked above) and must be positive for the ratio to be a share at all; a negative

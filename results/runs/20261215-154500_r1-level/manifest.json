@@ -1,0 +1,48 @@
+{
+  "run_id": "20261215-154500_r1-level",
+  "issue": 35,
+  "status": "COMPLETE",
+  "command": ".venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level",
+  "registered_run_command": ".venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level",
+  "git": {
+    "revision": "c9d577c616f05437c6b9fcb3c987dc4e7875379b",
+    "branch": "sandbox",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.12.2",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "matplotlib": "3.11.2"
+    },
+    "pins": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3"
+    }
+  },
+  "inputs": {
+    "coverage": {
+      "path": "results/fleet/coverage.jsonl",
+      "sha256_16": "48ced99e64455752"
+    },
+    "fleet": {
+      "path": "results/fleet/clrd-IncurLoss.jsonl",
+      "sha256_16": "1804170a0e968ed0"
+    },
+    "cohort_canonical_sha256_16": "caddb03d5f979b9f"
+  },
+  "artifact": {
+    "path": "results/runs/20261215-154500_r1-level/level_repair.json",
+    "sha256_16": "b8efed3a2b331593"
+  },
+  "n_resamples": 10000,
+  "seed": 20261214,
+  "draws": 300,
+  "draw_seed": 0
+}
