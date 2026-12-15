@@ -773,7 +773,13 @@ def direct_training_rows(tri: Triangle, anchors, target: str = "delta", known_un
                     label = factor / cl
                 elif is_bf_target(target):
                     premium_a = float(bf_terms["premium"][a])
-                    prior_level = bf_prior_level(bf_terms, premium_a, target_age, tri.n)
+                    try:
+                        prior_level = bf_prior_level(bf_terms, premium_a, target_age, tri.n)
+                    except ValueError:
+                        # The triangle's anchor factors include a non-positive step (e.g. a negative
+                        # cumulative cell); the BF prior has no level for this row, so skip it rather
+                        # than invent one (the same rule as a non-finite prior level below).
+                        continue
                     if not (np.isfinite(prior_level) and prior_level != 0):
                         continue
                     label = end / prior_level
