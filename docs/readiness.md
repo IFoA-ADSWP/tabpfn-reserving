@@ -119,15 +119,33 @@ parallel worker processes; the code default remains `device="cpu"` and the froze
 - Provenance: per-run manifests, commands, revisions, environments, logs, fingerprints, and draws; every
   figure regenerable from a committed command.
 
-## 5. What is next
+## 5. What is next — solution workstream
 
-| step | state / action |
-|---|---|
-| **Land R3** | done — PR #39 squash-merged to `main` as `b85be85`; #38 closed with the finding recorded |
-| **Update project story** | README, readiness, submission, experiments §7 and pre-registration outcomes updated in this documentation pass |
-| **Negative measurement paper** | draft at [`paper/negative-measurement-study.md`](paper/negative-measurement-study.md): base fleet comparison, calibration vs Mack/ODP, one-sided tail, depth-bias mechanism, closed repair programme, evidence map and references; no new modelling run |
-| **Hackathon / CAS gates** | closed as not planned (#1 and #27): no hackathon submission; no CAS permission request for the current research-only scope |
-| **Future work (parked)** | #10 fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean timing — optional, not prerequisites for the paper |
+The negative paper is landed and stands as the record. The next workstream tries to **overcome the measured regression/zero-inflation failure** with new pre-registered protocols — not by re-running closed arms. Success means a protocol clears its pre-registered bar on the frozen cohort with shared folds, leakage guards and cluster inference; if none does, the negative record stands.
+
+### 5.1 Current evidence guiding the order
+
+A free read-only count on the frozen 464-unit cohort (per-cell incremental `CumPaidLoss`, same `regular_block()` window as `IncurLoss`) found:
+
+- **Positive severity is available on every unit:** known positives min 1, median 21, max 36; units with ≥1/≥5/≥10 known positives = **464 / 460 / 430**; positive severity is heavy-tailed (known median 123, p90 2,087, p99 11,808).
+- **The zero/positive classifier is sparse per unit:** known both positive and zero in **276/464** units (344/464 if negative increments count as non-positive); future zero rate **24.9%**, positive rate **70.6%**.
+- **Negative increments exist:** **3.0%** known and **4.5%** future increments are negative, so a hurdle on “positive vs zero” is not literally valid without an explicit handling rule.
+- **Completeness:** 460/464 have all future cells finite; **455/464** have every future increment computable; 9 units have partial future increments.
+
+### 5.2 Priority order
+
+| order | task | why / target | cost | state |
+|---:|---|---|---|---|
+| **1** | **P2a — free target-choice count** ([#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43)) | compare origin-level paid development vs per-cell positive/non-positive; lock the P2 target, negative-increment rule, fallback and missing-unit rule | minutes, read-only; no tokens/GPU | next; needs go-ahead |
+| **2** | **P2 — paid-development hurdle protocol** ([#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44)) | pre-register the two-stage classification + positive-severity design with a paired paid baseline, bar and falsifier | writing only | needs maintainer sign-off on bar |
+| **3** | **P2 local pilot** | run the signed-off hurdle protocol on the frozen cohort | local CPU, no tokens/GPU (~1–3.4 h depending on target) | blocked on P2a + P2 sign-off |
+| **4** | **P3 — ordered / cluster-blocked conformal** ([#45](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/45)) | interval-only remedy on recorded draws; compare against the widening placebo and depth/horizon; can run in parallel if approved | ~2–3 h arithmetic, no model calls | needs maintainer sign-off |
+| **deferred** | **R7 — hosted Thinking-mode 232-unit pilot** ([#46](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/46)) | vendor-checkpoint diagnostic only; API-only quantiles, no full distribution; ~2.32M tokens for 232 units | tokens; no GPU | needs spend decision; not first |
+| **parked** | **#10 fleet-as-context, #11 regime map, #15 correlated draws, #17 mechanism, #9 timing, proper fine-tuning** | larger / longer-horizon routes; fine-tuning prior evidence only bounds small 3-pass runs | varied | not prerequisites for the next step |
+
+### 5.3 What not to re-open
+
+R1 exposure-anchored level (UNRESOLVED), R2 bounded target (failed), R3 threshold ladder / A4 (REFUTED / No-go), #22 configuration cells, paid delta column, #25 row expansion, widening placebo, #23 embedding pilot, speed, and transfer of TabICL numbers. These are closed by recorded outcomes or are not evidence about TabPFN-3.5.
 
 ## 6. Scope notes
 
