@@ -1,51 +1,54 @@
-# H1 / R1 (#35) — exposure-anchored level repair with a BF/CapeCod prior — **UNTESTED**
+# H1 / R1 (#35) — exposure-anchored level repair with a BF/CapeCod prior — **UNRESOLVED**
 
-> **Status: UNTESTED.** This run record registers the design and pre-registered bar for H1 / R1; no model
-> was fitted and no result is claimed. The registered 464-unit run has not been executed in this sandbox.
+## Registered result
 
-## Design (pre-registered)
+| endpoint | value |
+|---|---|
+| paired closer-than-BF rate | **42.0%** (binomial 95% CI [37.53, 46.52]; cluster 95% CI [37.32, 46.69]) |
+| pre-registered bar | > 41.1% (recorded 38.8% ± 2.3pp); clears=True, falsifier_hit=False |
+| median move off Chain Ladder | **305.5%** (recorded 141.8%; falls=False) |
+| paired error difference vs BF | median +36.7pp, mean +4264.7pp |
+| median abs error | arm 288.1% · BF 201.4% · CL 121.3% |
+| verdict | **UNRESOLVED** |
 
-- **Question.** Does re-anchoring the direct arm's delta target to a Bornhuetter-Ferguson/CapeCod prior
-  stop the model inventing a level where it should make a correction?
-- **Prior.** `premium × a-priori loss ratio × %developed`:
-  - premium per origin from `EarnedPremDIR` (age-0 cell, anchor-observable);
-  - a-priori loss ratio = CapeCod aggregate over the anchor's mature origins
-    (`age = anchor - origin >= 2`), `sum(loss) / sum(premium × %developed)`;
-  - `%developed = 1 / anchor factor(age -> ultimate)`, from the anchor's own volume-weighted factors.
-- **Arms.** The direct arm, features, anchors and frozen 464 units are unchanged; only the delta target is
-  re-anchored so a prediction of `1.0` reproduces the BF prior's reserve.
-- **Paired null.** The BF prior's own reserve on the same cells, **not** Chain Ladder.
-- **Primary endpoint.** Paired closer-than-BF rate over the frozen 464 units; bar: above the recorded
-  noise floor **38.8% ± 2.3pp** (upper threshold 41.1%).
-- **Secondary endpoints.** Median move off Chain Ladder (recorded 141.8%);
-  90/95 coverage; paired error differences. Secondary, not primary.
-- **Inference.** Triangle-level cluster bootstrap (B = 10000, seed 20261214, all units of
-  each resampled triangle) with binomial intervals reported alongside for continuity.
-- **Falsifier.** If the paired rate stays inside the 38.8% ± 2.3pp band, the
-  exposure-anchored level family is dropped — do not re-tune.
+## Secondary coverage (paired, same units/anchors)
 
-## Frozen cohort (validated before recording)
-
-```
-units                     464
-unique triangles          257
-cluster sizes             {1: 115, 2: 77, 3: 65}
-canonical cohort sha256   caddb03d5f979b9f
-```
+| level | empirical | binomial 95% CI | cluster 95% CI | design effect |
+|---|---|---|---|---|
+| 50% | 34.1% | [29.74, 38.36] | [29.87, 38.30] | 0.972 |
+| 75% | 62.5% | [58.09, 66.91] | [57.93, 66.81] | 1.031 |
+| 90% | 81.9% | [78.39, 85.40] | [78.03, 85.44] | 1.097 |
+| 95% | 87.7% | [84.73, 90.70] | [84.55, 90.73] | 1.055 |
 
 ## Run record
 
 | field | value |
 |---|---|
-| status | **UNTESTED** |
-| command | `.venv/bin/python scripts/level_repair.py --register-only --out-dir results/runs/20261215-154500_r1-level` |
-| registered run command | `.venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level` |
-| revision | `5a3ce73d540e86b4c2af7de7c8f3e3e5d36f11ce` (branch `sandbox`, dirty=true) |
-| environment | Python 3.12.16; `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3` |
-| run directory | `results/runs/20261215-154500_r1-level` |
-| artifact | expected `level_repair.json` (status UNTESTED; no result) |
+| command | `.venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level` |
+| revision | `c9d577c616f05437c6b9fcb3c987dc4e7875379b` (branch `sandbox`, dirty=true) |
+| environment | Python 3.12.2; `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3` |
+| artifact | `level_repair.json` |
 | manifest | `manifest.json` |
+| units | 464 paired units in 257 triangles; draws/unit 300 |
 
-The real registered run writes its fitted result to the same directory (`--out-dir`), replacing the
-UNTESTED artifact with the paired inference and the per-unit `units.jsonl`. Nothing in this record is a
-result.
+## Interpretation
+
+**Verdict: UNRESOLVED (power boundary; not CONFIRMED, not REFUTED).**
+
+- The primary paired closer-than-BF rate is **42.03%**. Its point estimate sits 0.9pp above the
+  pre-registered upper threshold of 41.1% (38.8% ± 2.3pp), but both intervals — binomial
+  [37.53, 46.52] and triangle-cluster [37.32, 46.69] — include 41.1% and the recorded 38.8% baseline.
+  The run cannot separate the arm from the baseline at this n.
+- The secondary expectation failed: the median move off Chain Ladder **rose to 305.5%** from the
+  recorded 141.8% (the BF baseline itself moves 201.9%). The arm's median absolute error is 288.1%
+  against 201.4% for BF and 121.3% for Chain Ladder. This is not evidence that the level repair works.
+- Secondary coverage is 34.1 / 62.5 / 81.9 / 87.7% at nominal 50 / 75 / 90 / 95%; the 95% level is
+  higher than the recorded 84.7%, but coverage remains under nominal and this is not the primary bar.
+- The pre-registered falsifier is not hit by the point-estimate rule (>41.1%), so the level family is
+  not declared dead; per the issue decision, this is an **inconclusive/power-boundary** result and the
+  arm should not be re-tuned.
+
+Design notes: `mature_age=2` was used for the a-priori loss-ratio mature-origin cut (the issue did not
+fix a threshold; the CapeCod formula is pinned to `chainladder.CapeCod` at `mature_age=0`). One
+triangle (`#255`) has negative cumulative cells; training rows whose BF prior level was undefined were
+skipped rather than given an invented level, while its anchor-evaluation priors were finite.

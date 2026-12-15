@@ -1,18 +1,16 @@
 {
   "issue": 35,
   "hypothesis": "Re-anchoring the direct-arm delta target to a BF/CapeCod prior stops the model inventing a level where it should make a correction.",
-  "status": "UNTESTED",
-  "verdict": "UNTESTED",
-  "command": ".venv/bin/python scripts/level_repair.py --register-only --out-dir results/runs/20261215-154500_r1-level",
-  "registered_run_command": ".venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level",
+  "status": "RUN",
+  "command": ".venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level",
   "git": {
-    "revision": "5a3ce73d540e86b4c2af7de7c8f3e3e5d36f11ce",
+    "revision": "c9d577c616f05437c6b9fcb3c987dc4e7875379b",
     "branch": "sandbox",
     "dirty": true
   },
   "environment": {
-    "python": "3.12.16",
-    "platform": "Linux-6.8.0-117-generic-aarch64-with-glibc2.41",
+    "python": "3.12.2",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
     "packages": {
       "tabpfn": "9.0.0",
       "chainladder": "0.10.1",
@@ -88,12 +86,171 @@
     "bootstrap_seed": 20261214,
     "resamples": 10000
   },
-  "bar": {
-    "primary": "paired closer-than-BF rate over the frozen 464 units",
-    "rate_pct": 38.8,
-    "noise_floor_pp": 2.3,
-    "secondary_median_move_off_chainladder_pct": 141.8,
-    "falsifier": "if the paired rate stays inside 38.8% \u00b1 2.3pp, drop the level-anchoring family; do not re-tune"
+  "inference": {
+    "method": "triangle-level cluster bootstrap, percentile 95% CI, binomial interval alongside",
+    "resampling_unit": "triangle (keep all units of each sampled triangle)",
+    "n_resamples": 10000,
+    "seed": 20261214
   },
-  "result": null
+  "n_units": 464,
+  "n_clusters": 257,
+  "primary_closer_than_bf": {
+    "estimate_pct": 42.025862068965516,
+    "n_units": 464,
+    "n_clusters": 257,
+    "n_resamples": 10000,
+    "binomial_se_pct": 2.2914821304129354,
+    "binomial_ci95_pct": [
+      37.53455709335617,
+      46.51716704457487
+    ],
+    "bootstrap_se_pct": 2.392018530769569,
+    "cluster_ci95_pct": [
+      37.31640267943629,
+      46.69345298526569
+    ],
+    "binomial_width_pct": 8.9826099512187,
+    "cluster_width_pct": 9.377050305829403,
+    "width_ratio_cluster_over_binomial": 1.0439115531847387,
+    "design_effect": 1.0896728489453888,
+    "icc": 0.07686764223279335,
+    "design_effect_anova": 1.0618026611648093,
+    "m0": 1.8040140086206897,
+    "mean_cluster_size": 1.8054474708171206
+  },
+  "falsifier": {
+    "bar_rate_pct": 38.8,
+    "noise_floor_pp": 2.3,
+    "bar_low_pct": 36.5,
+    "bar_high_pct": 41.099999999999994,
+    "clears_bar_above_high": true,
+    "inside_noise_floor_band": false,
+    "below_band": false,
+    "falsifier_hit": false
+  },
+  "secondary": {
+    "median_move_off_chainladder_pct": 305.5466934113664,
+    "median_move_bf_baseline_off_chainladder_pct": 201.9361991663496,
+    "recorded_median_move_off_chainladder_pct": 141.8,
+    "median_move_falls": false,
+    "paired_error_diff_vs_bf_median_pp": 36.71175507930427,
+    "paired_error_diff_vs_bf_mean_pp": 4264.72697186099,
+    "paired_error_diff_vs_chainladder_median_pp": 120.33571934193156,
+    "paired_error_diff_vs_chainladder_mean_pp": 4931.845989450722,
+    "median_abs_error_arm_pct": 288.14971023954627,
+    "median_abs_error_bf_pct": 201.38412875644977,
+    "median_abs_error_chainladder_pct": 121.26468422815596
+  },
+  "coverage": {
+    "50": {
+      "estimate_pct": 34.05172413793103,
+      "n_units": 464,
+      "n_clusters": 257,
+      "n_resamples": 10000,
+      "binomial_se_pct": 2.199947343133226,
+      "binomial_ci95_pct": [
+        29.73982734538991,
+        38.36362093047216
+      ],
+      "bootstrap_se_pct": 2.1688084783810715,
+      "cluster_ci95_pct": [
+        29.870058039305825,
+        38.298109273563
+      ],
+      "binomial_width_pct": 8.62379358508225,
+      "cluster_width_pct": 8.428051234257172,
+      "width_ratio_cluster_over_binomial": 0.9773020598308753,
+      "design_effect": 0.9718916097061274,
+      "icc": -0.03403235878512608,
+      "design_effect_anova": 0.9726375067903532,
+      "m0": 1.8040140086206897,
+      "mean_cluster_size": 1.8054474708171206,
+      "nominal_pct": 50.0,
+      "z_binomial": -7.249389814646649,
+      "z_cluster": -7.353473587475882
+    },
+    "75": {
+      "estimate_pct": 62.5,
+      "n_units": 464,
+      "n_clusters": 257,
+      "n_resamples": 10000,
+      "binomial_se_pct": 2.2474842257127383,
+      "binomial_ci95_pct": [
+        58.09493091760303,
+        66.90506908239698
+      ],
+      "bootstrap_se_pct": 2.281899807556068,
+      "cluster_ci95_pct": [
+        57.928086165111125,
+        66.8141839288882
+      ],
+      "binomial_width_pct": 8.810138164793946,
+      "cluster_width_pct": 8.886097763777068,
+      "width_ratio_cluster_over_binomial": 1.0086218396990256,
+      "design_effect": 1.0308603577685889,
+      "icc": 0.0952485317548203,
+      "design_effect_anova": 1.076581153831428,
+      "m0": 1.8040140086206897,
+      "mean_cluster_size": 1.8054474708171206,
+      "nominal_pct": 75.0,
+      "z_binomial": -5.561774297230455,
+      "z_cluster": -5.477891692969463
+    },
+    "90": {
+      "estimate_pct": 81.89655172413794,
+      "n_units": 464,
+      "n_clusters": 257,
+      "n_resamples": 10000,
+      "binomial_se_pct": 1.787534656108095,
+      "binomial_ci95_pct": [
+        78.39298379816607,
+        85.4001196501098
+      ],
+      "bootstrap_se_pct": 1.8719956048453397,
+      "cluster_ci95_pct": [
+        78.03318543381305,
+        85.44303797468355
+      ],
+      "binomial_width_pct": 7.007135851943724,
+      "cluster_width_pct": 7.4098525408704985,
+      "width_ratio_cluster_over_binomial": 1.057472367802754,
+      "design_effect": 1.0967324877862552,
+      "icc": 0.18754473872584096,
+      "design_effect_anova": 1.1507885971786833,
+      "m0": 1.8040140086206897,
+      "mean_cluster_size": 1.8054474708171206,
+      "nominal_pct": 90.0,
+      "z_binomial": -4.533309744889243,
+      "z_cluster": -4.328775267894691
+    },
+    "95": {
+      "estimate_pct": 87.71551724137932,
+      "n_units": 464,
+      "n_clusters": 257,
+      "n_resamples": 10000,
+      "binomial_se_pct": 1.5239041845949188,
+      "binomial_ci95_pct": [
+        84.72866503957327,
+        90.70236944318536
+      ],
+      "bootstrap_se_pct": 1.5650892257484421,
+      "cluster_ci95_pct": [
+        84.54925868123293,
+        90.72847682119205
+      ],
+      "binomial_width_pct": 5.97370440361209,
+      "cluster_width_pct": 6.1792181399591195,
+      "width_ratio_cluster_over_binomial": 1.0344030642397977,
+      "design_effect": 1.0547824136538249,
+      "icc": 0.23248018595460485,
+      "design_effect_anova": 1.1869173262342452,
+      "m0": 1.8040140086206897,
+      "mean_cluster_size": 1.8054474708171206,
+      "nominal_pct": 95.0,
+      "z_binomial": -4.780144862294625,
+      "z_cluster": -4.654356210993123
+    }
+  },
+  "verdict": "UNRESOLVED",
+  "seconds": 3036.2575578689575
 }

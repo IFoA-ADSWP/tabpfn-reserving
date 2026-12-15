@@ -1,5 +1,23 @@
 cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
 point estimates reproduce from primitives: True
 paired baseline: BF/CapeCod prior reserve on the same cells (not Chain Ladder)
-registered UNTESTED run record (no model fitted)
-wrote /workspace/results/runs/20261215-154500_r1-level/FINDINGS.md, manifest.json, level_repair.json
+units already on disk: 181; draws/unit: 300; draw seed: 0
+  20 new units | 3.4 min | GRNAME / LOB#354 k=7
+  40 new units | 6.6 min | GRNAME / LOB#388 k=6
+  60 new units | 10.9 min | GRNAME / LOB#416 k=6
+  80 new units | 12.5 min | GRNAME / LOB#468 k=8
+  100 new units | 14.4 min | GRNAME / LOB#496 k=7
+  120 new units | 16.5 min | GRNAME / LOB#517 k=6
+  140 new units | 18.2 min | GRNAME / LOB#546 k=7
+  160 new units | 34.2 min | GRNAME / LOB#588 k=7
+  180 new units | 35.6 min | GRNAME / LOB#619 k=5
+  200 new units | 37.2 min | GRNAME / LOB#644 k=7
+  220 new units | 39.0 min | GRNAME / LOB#658 k=7
+  240 new units | 41.4 min | GRNAME / LOB#693 k=4
+  260 new units | 45.3 min | GRNAME / LOB#740 k=8
+  280 new units | 49.7 min | GRNAME / LOB#763 k=7
+wrote 283 new units (464 total) in 50.4 min
+
+paired closer-than-BF: 42.03% (binomial [37.53, 46.52], cluster [37.32, 46.69])
+falsifier hit: False; median move off CL: 305.5%; verdict: UNRESOLVED
+wrote /Users/Scott/projects/tabular-foundation-model-worktrees/openhands-sandbox/tabpfn-reserving-35/repo/results/runs/20261215-154500_r1-level/FINDINGS.md, manifest.json, level_repair.json, units.jsonl
