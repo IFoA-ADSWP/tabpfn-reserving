@@ -1,0 +1,5 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce from primitives: True
+paired baseline: BF/CapeCod prior reserve on the same cells (not Chain Ladder)
+registered UNTESTED run record (no model fitted)
+wrote /workspace/results/runs/20261215-154500_r1-level/FINDINGS.md, manifest.json, level_repair.json

@@ -1,0 +1,99 @@
+{
+  "issue": 35,
+  "hypothesis": "Re-anchoring the direct-arm delta target to a BF/CapeCod prior stops the model inventing a level where it should make a correction.",
+  "status": "UNTESTED",
+  "verdict": "UNTESTED",
+  "command": ".venv/bin/python scripts/level_repair.py --register-only --out-dir results/runs/20261215-154500_r1-level",
+  "registered_run_command": ".venv/bin/python scripts/level_repair.py --out-dir results/runs/20261215-154500_r1-level",
+  "git": {
+    "revision": "5a3ce73d540e86b4c2af7de7c8f3e3e5d36f11ce",
+    "branch": "sandbox",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-117-generic-aarch64-with-glibc2.41",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "matplotlib": "3.11.2"
+    },
+    "pins": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3"
+    }
+  },
+  "inputs": {
+    "coverage": {
+      "path": "results/fleet/coverage.jsonl",
+      "sha256_16": "48ced99e64455752"
+    },
+    "fleet": {
+      "path": "results/fleet/clrd-IncurLoss.jsonl",
+      "sha256_16": "1804170a0e968ed0"
+    },
+    "cohort_canonical_sha256_16": "caddb03d5f979b9f"
+  },
+  "cohort": {
+    "n_units": 464,
+    "n_triangles": 257,
+    "cluster_sizes": {
+      "1": 115,
+      "2": 77,
+      "3": 65
+    },
+    "cohort_sha256_16": "caddb03d5f979b9f"
+  },
+  "reproduction": {
+    "matched": true,
+    "rounded": {
+      "coverage_pct": {
+        "50": 39.2,
+        "75": 59.9,
+        "90": 78.0,
+        "95": 84.7
+      },
+      "closer_than_chainladder_pct": 38.8,
+      "median_abs_error_direct_pct": 162.6,
+      "median_abs_error_chainladder_pct": 121.3
+    },
+    "expected": {
+      "coverage_pct": {
+        "50": 39.2,
+        "75": 59.9,
+        "90": 78.0,
+        "95": 84.7
+      },
+      "closer_than_chainladder_pct": 38.8,
+      "median_abs_error_direct_pct": 162.6,
+      "median_abs_error_chainladder_pct": 121.3
+    }
+  },
+  "design": {
+    "model": "arm.make_model('local') = TabPFNRegressor(device='cpu')",
+    "column": "IncurLoss",
+    "target": "bf",
+    "paired_baseline": "BF/CapeCod prior reserve on the same cells",
+    "features": "direct, unchanged",
+    "anchors": "frozen cohort anchors, last three diagonals held out",
+    "training_anchors": "range(2, max(3, anchor))",
+    "known_until": "anchor",
+    "mature_age": 2,
+    "draws": 300,
+    "draw_seed": 0,
+    "bootstrap_seed": 20261214,
+    "resamples": 10000
+  },
+  "bar": {
+    "primary": "paired closer-than-BF rate over the frozen 464 units",
+    "rate_pct": 38.8,
+    "noise_floor_pp": 2.3,
+    "secondary_median_move_off_chainladder_pct": 141.8,
+    "falsifier": "if the paired rate stays inside 38.8% \u00b1 2.3pp, drop the level-anchoring family; do not re-tune"
+  },
+  "result": null
+}
