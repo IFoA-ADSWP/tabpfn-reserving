@@ -1,0 +1,22 @@
+{
+  "run_id": "20261215-233609_paid-hurdle-target-count",
+  "issue": 43,
+  "command": "scripts/paid_hurdle_target_count.py --out-dir results/runs/20261215-233609_paid-hurdle-target-count",
+  "revision": "efe3c801d352ac59857af2927c817d36810f6b6b",
+  "environment": {
+    "python": "3.12.2",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3"
+    }
+  },
+  "cohort": {
+    "coverage": "results/fleet/coverage.jsonl",
+    "units": 464,
+    "rows": 464,
+    "failures": 0
+  }
+}
