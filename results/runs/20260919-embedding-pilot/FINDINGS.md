@@ -10,7 +10,7 @@ only 13–14 miss events, and every cluster CI contains 0.5. It cannot separate 
 |---|---|
 | collection command | `.venv/bin/python scripts/embedding_pilot.py --limit 96` (4 existing pilot rows + 96 new = 100) |
 | analysis command | `.venv/bin/python scripts/embedding_pilot.py --analyse --json results/runs/20260919-embedding-pilot/analysis.json --findings results/runs/20260919-embedding-pilot/FINDINGS.md` |
-| revision | `319661d` (lazy triangle loading; analysis path from `a9b5827`) |
+| revision | `caa659b` (lazy triangle loading; analysis path from `5b21010`) |
 | environment | Python 3.12.16; `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3`; TabPFN 3.5 weights from the local cache, CPU only |
 | artifacts | `results/runs/20260919-embedding-pilot/{scores.jsonl,pooled_vectors.npz,analysis.json,FINDINGS.md}` |
 | sample | 100 units in 58 triangles; 50/75/90/95 coverage rows joined from `results/fleet/coverage.jsonl`; no model refit beyond the 100 units |
