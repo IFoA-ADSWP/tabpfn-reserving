@@ -342,3 +342,19 @@ def test_analyze_units_refuses_a_partial_cohort() -> None:
 
     with pytest.raises(ValueError, match="expected 464"):
         level_repair.analyze_units(_rows(10, 20), expected_n=464, resamples=50, seed=1)
+
+
+def test_fit_unit_checks_prior_not_model_reserve(monkeypatch) -> None:
+    """Regression (#35): a real model's reserve is not the BF prior reserve."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import level_repair
+
+    class StubTwo(StubOne):
+        def predict(self, X, output_type: str = "mean", quantiles=None):  # noqa: ANN001, ANN201
+            return 2.0 * np.asarray(super().predict(X, output_type, quantiles), dtype=float)
+
+    monkeypatch.setattr(level_repair.arm, "make_model", lambda backend="local": StubTwo())
+    tri = _synthetic_triangle()
+    fitted = level_repair._fit_unit(tri, 4, draws=0, draw_seed=0)
+    assert fitted["out"]["bf_prior_reserve"] == pytest.approx(fitted["bf_reserve"], rel=1e-12)
+    assert fitted["out"]["reserve"] != pytest.approx(fitted["bf_reserve"], rel=1e-6)

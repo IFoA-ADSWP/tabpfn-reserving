@@ -174,39 +174,44 @@ def _preflight_units(coverage_rows, fleet_rows):
     return cohort, reproduction, checks
 
 
+def _verify_triangle(tri: Triangle, row) -> Triangle:
+    if tri.n != int(row["n"]):
+        raise ReproductionError(
+            f"unit {row['unit']!r}: loaded triangle has n={tri.n}, frozen cohort has n={row['n']}"
+        )
+    anchor = int(row["anchor"])
+    actual = tri.actual_future(anchor)
+    if not np.isclose(actual, float(row["actual"]), rtol=1e-9, atol=1e-9):
+        raise ReproductionError(
+            f"unit {row['unit']!r}: actual future {actual} != recorded {row['actual']}"
+        )
+    ga = tri.global_factors(tri.known(anchor))
+    cl_reserve = factor_reserve(tri, anchor, ga, targets=target_ages(tri.n, "backtest"))
+    if not np.isclose(cl_reserve, float(row["chainladder"]), rtol=1e-9, atol=1e-9):
+        raise ReproductionError(
+            f"unit {row['unit']!r}: Chain Ladder reserve {cl_reserve} != recorded "
+            f"{row['chainladder']}"
+        )
+    return tri
+
+
+def _load_unit_triangle(sample, row) -> Triangle:
+    """Load and verify one frozen unit's triangle from an already-loaded clrd sample."""
+    label = str(row["triangle"])
+    idx = int(label.rsplit("#", 1)[1])
+    tri = Triangle.load(sample.iloc[idx], column=COLUMN).trim()
+    tri.name = label
+    return _verify_triangle(tri, row)
+
+
 def _load_cohort_triangles(coverage_rows) -> dict[str, Triangle]:
     """Load the trimmed triangles for the frozen cohort and verify unit observables reproduce."""
     import chainladder as cl
 
     sample = cl.load_sample("clrd")
-    triangles: dict[int, Triangle] = {}
     out: dict[str, Triangle] = {}
     for row in coverage_rows:
-        label = str(row["triangle"])
-        idx = int(label.rsplit("#", 1)[1])
-        if idx not in triangles:
-            tri = Triangle.load(sample.iloc[idx], column=COLUMN).trim()
-            tri.name = label
-            triangles[idx] = tri
-        tri = triangles[idx]
-        if tri.n != int(row["n"]):
-            raise ReproductionError(
-                f"unit {row['unit']!r}: loaded triangle has n={tri.n}, frozen cohort has n={row['n']}"
-            )
-        anchor = int(row["anchor"])
-        actual = tri.actual_future(anchor)
-        if not np.isclose(actual, float(row["actual"]), rtol=1e-9, atol=1e-9):
-            raise ReproductionError(
-                f"unit {row['unit']!r}: actual future {actual} != recorded {row['actual']}"
-            )
-        ga = tri.global_factors(tri.known(anchor))
-        cl_reserve = factor_reserve(tri, anchor, ga, targets=target_ages(tri.n, "backtest"))
-        if not np.isclose(cl_reserve, float(row["chainladder"]), rtol=1e-9, atol=1e-9):
-            raise ReproductionError(
-                f"unit {row['unit']!r}: Chain Ladder reserve {cl_reserve} != recorded "
-                f"{row['chainladder']}"
-            )
-        out[row["unit"]] = tri
+        out[row["unit"]] = _load_unit_triangle(sample, row)
     return out
 
 
@@ -223,9 +228,12 @@ def _fit_unit(tri: Triangle, anchor: int, draws: int, draw_seed: int) -> dict:
     model.fit(X, y)
     rng = np.random.default_rng(draw_seed)
     out = arm.reserve_direct(model, tri, anchor, draws, rng, target="bf", targets=tgt)
-    if not np.isclose(float(out["reserve"]), bf_reserve, rtol=1e-9, atol=1e-9):
+    # The model's own reserve is NOT the prior reserve: it is the fitted correction to it.
+    # Check the prior that the arm reconstructed internally (the value a 1.0 correction maps to).
+    prior_in_arm = float(out["bf_prior_reserve"])
+    if not np.isclose(prior_in_arm, bf_reserve, rtol=1e-9, atol=1e-9):
         raise RuntimeError(
-            f"BF prior reserve inside arm {out['reserve']} != standalone prior {bf_reserve}"
+            f"BF prior reserve inside arm {prior_in_arm} != standalone prior {bf_reserve}"
         )
     return {"out": out, "bf_reserve": bf_reserve, "prior": prior, "n_rows": int(len(y))}
 
@@ -597,17 +605,16 @@ def main() -> int:
         (out_dir / "run.log").write_text("\n".join(lines) + "\n")
         return 0
 
-    # Refuse a mismatch between the frozen file and the data before any expensive fit.
-    try:
-        triangles = _load_cohort_triangles(coverage_rows)
-    except ReproductionError as exc:
-        say(f"REFUSED: {exc}")
-        return 2
+    # Lazy fleet access: holding all 257 triangles plus the TabPFN model exceeded the 2 GB
+    # sandbox container on 2026-12-15. Load only the triangle a unit names, by its #i index.
+    import chainladder as cl
+
+    sample = cl.load_sample("clrd")
 
     # Preflight the prior itself on every frozen unit so a bad input stops before the first fit.
     try:
         for row in coverage_rows:
-            tri = triangles[row["unit"]]
+            tri = _load_unit_triangle(sample, row)
             anchor = int(row["anchor"])
             ga = tri.global_factors(tri.known(anchor))
             prior = bf_prior_reserve(
@@ -615,6 +622,7 @@ def main() -> int:
             )
             if not np.isfinite(float(prior["reserve"])):
                 raise ReproductionError(f"unit {row['unit']!r}: BF prior reserve is not finite")
+            del tri
     except (ValueError, ReproductionError) as exc:
         say(f"REFUSED: {exc}")
         return 2
@@ -649,9 +657,9 @@ def main() -> int:
                 unit = row["unit"]
                 if unit in done:
                     continue
-                tri = triangles[unit]
-                anchor = int(row["anchor"])
                 try:
+                    tri = _load_unit_triangle(sample, row)
+                    anchor = int(row["anchor"])
                     fitted = _fit_unit(tri, anchor, args.draws, args.draw_seed)
                 except Exception as exc:  # noqa: BLE001
                     record = {
