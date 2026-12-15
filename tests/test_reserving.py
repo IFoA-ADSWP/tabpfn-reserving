@@ -108,6 +108,8 @@ def test_the_client_backend_refuses_the_configuration_options() -> None:
         arm.make_model("client", categorical_identifiers=True)
     with pytest.raises(ValueError, match="client"):
         arm.make_model("client", extrapolating_target=True)
+    with pytest.raises(ValueError, match="device"):
+        arm.make_model("client", device="cuda")
 
 
 # ---------------------------------------------------------------------------------------------

@@ -30,7 +30,7 @@ EXTRAPOLATING_TRANSFORMS = ("quantile_uni_extrapolate",)
 
 
 def make_model(backend: str = "local", categorical_identifiers: bool = False,
-               extrapolating_target: bool = False):
+               extrapolating_target: bool = False, device: str = "cpu"):
     """The single construction point for the model. **Every option defaults to the recorded configuration.**
 
     The two options are opt-in on purpose: every number in `results/` came from the bare constructor, so
@@ -51,6 +51,11 @@ def make_model(backend: str = "local", categorical_identifiers: bool = False,
                 "categorical_identifiers/extrapolating_target are TabPFNRegressor parameters and the client "
                 "backend does not accept them; ignoring them would report an unconfigured cell as a result"
             )
+        if device != "cpu":
+            raise ValueError(
+                "device is a local TabPFNRegressor parameter; the client backend serves on the hosted "
+                "service and does not accept a local device override"
+            )
         from tabpfn_client import TabPFNRegressor as ClientRegressor
         return ClientRegressor()
     options: dict = {}
@@ -58,7 +63,7 @@ def make_model(backend: str = "local", categorical_identifiers: bool = False,
         options["categorical_features_indices"] = list(IDENTIFIER_INDICES)
     if extrapolating_target:
         options["inference_config"] = {"REGRESSION_Y_PREPROCESS_TRANSFORMS": EXTRAPOLATING_TRANSFORMS}
-    return TabPFNRegressor(device="cpu", **options)
+    return TabPFNRegressor(device=device, **options)
 
 
 def _borders_from(full: dict) -> np.ndarray | None:
