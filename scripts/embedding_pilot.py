@@ -232,8 +232,6 @@ def collect(limit: int) -> int:
         direct_training_rows,
         target_ages,
     )
-    from fleet_eval import load_fleet
-
     OUT.mkdir(parents=True, exist_ok=True)
     outcomes = {}
     for line in COVERAGE.read_text().splitlines():
@@ -247,7 +245,12 @@ def collect(limit: int) -> int:
                 done.add(json.loads(line)["unit"])
     print(f"embedding pilot: {len(outcomes)} recorded coverage units, {len(done)} already scored")
 
-    by_name = {name: sub for name, sub in load_fleet(0)}
+    # Lazy fleet access: the 775-triangle clrd sample is large. Materialising every triangle
+    # sub-object at collection start doubles peak memory and killed the 2 GB pilot container on
+    # 2026-12-15 before the first unit. Load only the triangle a unit names, by its #i index.
+    import chainladder as cl
+
+    sample = cl.load_sample("clrd")
     vectors: dict[str, np.ndarray] = {}
     if VECTORS.exists():
         with np.load(VECTORS, allow_pickle=False) as archive:
@@ -267,7 +270,8 @@ def collect(limit: int) -> int:
             try:
                 column, k, name = unit.split("|")
                 anchor = int(k.split("=")[1])
-                tri = Triangle.load(by_name[name], column=column).trim()
+                sub = sample.iloc[int(name.rsplit("#", 1)[1])]
+                tri = Triangle.load(sub, column=column).trim()
                 train = list(range(2, max(3, anchor)))
                 X, y = direct_training_rows(tri, train, target="delta", known_until=anchor)
                 if len(y) < 5:
