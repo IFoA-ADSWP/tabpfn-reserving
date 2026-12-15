@@ -1,7 +1,8 @@
-# Submission description
+# Project description
 
-*Written to satisfy clause 3.5: "a description of what your project does sufficiently detailed to allow a
-third-party developer to comprehend the project." Everything here is verifiable from the repository.*
+*A description of what this project does, detailed enough for a third-party developer to follow it.
+Everything here is verifiable from the repository. (The filename is historical; there is no hackathon
+submission.)*
 
 ## What it is
 
@@ -17,7 +18,7 @@ the complete predictive distribution of the reserve in a single forward pass, on
 API calls. The comparison is against the Casualty Actuarial Society's own `chainladder` package: Chain Ladder,
 Mack's method, and the ODP bootstrap.
 
-**Track:** *Formalize a new problem* / *Showcase a harness*. Built with TabPFN-3.5 (`tabpfn` 9.0.0).
+Built with TabPFN-3.5 (`tabpfn` 9.0.0).
 
 ## What a third-party developer can run
 
@@ -136,7 +137,7 @@ Stated because a judge should not have to find out:
 - 136 of the 775 fleet containers are not proper triangles (companies with short histories, or gaps) and are
   refused visibly rather than silently reduced.
 
-## Why it is worth submitting
+## Why it is worth reading
 
 Not because the model wins — it does not. Because the project answers *when a tabular foundation model should
 not be trusted on a sequential actuarial problem*, with a diagnostic anyone can re-run on their own triangle

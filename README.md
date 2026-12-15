@@ -3,9 +3,8 @@
 **Loss reserving as a prediction problem: a reserve with its full predictive distribution, from a single
 forward pass.**
 
-Built with **[TabPFN-3.5](https://priorlabs.ai/technical-reports/tabpfn-3-5)** for the Prior Labs
-[TabPFN-3.5 Hackathon](https://platform.priorlabs.ai/hackathon-3.5) — *Formalize a new problem* / *Showcase a
-harness*.
+An independent research project built with **[TabPFN-3.5](https://priorlabs.ai/technical-reports/tabpfn-3-5)**
+on loss reserving.
 
 > **Status: complete measurement study — the honest result is negative, and the repair routes are closed.**
 > The package runs end to end; the reserve distribution is drawn from the model's own bar distribution and the
@@ -336,7 +335,7 @@ Current state, honestly: [`docs/readiness.md`](docs/readiness.md).
 ## Reproducibility
 
 Every figure quoted in this README is produced by a command in it and stored in `results/`. No number is
-quoted that the repository cannot regenerate from public data, which is what the hackathon terms require.
+quoted that the repository cannot regenerate from public data.
 
 ## Licence
 
@@ -350,4 +349,4 @@ open evidence base on tabular foundation models in insurance —
 the decision rules and the prior-negative results this project tests against. This repository is a separate,
 self-contained artefact and does not redistribute that work.
 
-TabPFN is developed by [Prior Labs](https://priorlabs.ai). This is an independent entry to their hackathon.
+TabPFN is developed by [Prior Labs](https://priorlabs.ai). This is an independent research project.

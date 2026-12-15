@@ -1,5 +1,9 @@
 # Project brief — `tabpfn-reserving`
 
+> **Historical document:** this initiating brief predates the work and describes the earlier Prior Labs
+> hackathon plan. The hackathon submission is not being pursued (#1 closed as not planned); the document is
+> retained as a record of the original plan.
+>
 > **Status:** initiating document, 2026-09-17 (day 3 of 19). `README.md` says what the project *is*,
 > `docs/method.md` fixes the claims and the bars, and this brief says who does what, by when, and what counts
 > as done. Where this brief and `method.md` disagree about a number, `method.md` wins.

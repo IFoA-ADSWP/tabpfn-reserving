@@ -1,12 +1,13 @@
-# Are we ready? — status and gap ledger
+# Project status — where the work stands
 
 > **Status:** updated 2026-12-15, after H0 (#32), R1 (#35), R2 (#24), R3 (#38) and the #23 embedding pilot.
 >
-> **Verdict now: the measurement work is complete enough for the negative paper; the remaining gaps are the
-> artefact a judge opens, the paper itself, and two human gates.** The point estimate loses to Chain Ladder;
-> the distribution under-covers one-sidedly; Mack and the ODP bootstrap also under-cover; and the
-> pre-registered repair programme closed without fixing the distribution (R1 UNRESOLVED, R2 failed, R3
-> **REFUTED / No-go**, #23 null pilot). Do not re-tune the closed routes.
+> **Verdict now: the measurement work is complete for the negative paper; the remaining deliverable is the
+> paper itself.** There is no hackathon submission to make (#1 closed as not planned) and no CAS permission
+> request is being pursued for this research-only scope (#27 closed as not planned). The point estimate loses
+> to Chain Ladder; the distribution under-covers one-sidedly; Mack and the ODP bootstrap also under-cover;
+> and the pre-registered repair programme closed without fixing the distribution (R1 UNRESOLVED, R2 failed,
+> R3 **REFUTED / No-go**, #23 null pilot). Do not re-tune the closed routes.
 
 ## 0. Resuming this project
 
@@ -41,21 +42,18 @@ The pre-registered R3 run record is committed at
 `results/runs/20261215-212211_r3-ladder/` (main commit `b85be85`). It ran on one rented CUDA GPU with 8
 parallel worker processes; the code default remains `device="cpu"` and the frozen 464-unit cohort is unchanged.
 
-## 1. Compliance — the terms, clause by clause
+## 1. Scope decisions and constraints
 
-| Clause | Requirement | State |
-|---|---|---|
-| 2.2 | A valid Prior Labs account; entries are tied to the account | ⚠️ Account exists (`TABPFN_TOKEN` works, 3.5 licence accepted); **#1 remains open — the entry is not joined or submitted** |
-| 2.4 | Accept the terms | ⚠️ Same step as #1 |
-| 3.1 | Built with TabPFN-3.5, as a core part | ✅ `tabpfn` 9.0.0 = the 3.5 family; local CPU and GPU runs recorded |
-| 3.2 | Repository contains the code and instructions to run it | ✅ Package, CLI, README, notebook, **123 tests**, CI on Python 3.11/3.12 |
-| 3.2 | Input data included or available at a public URL | ⚠️ Ships inside the pinned `chainladder` package; CAS data rights remain an open blocker (**#27**) |
-| 3.3 | Rights to everything published | ⚠️ **Unsupported as written (#27).** CAS Terms of Use permit personal noncommercial viewing/printing/temporary storage only; permission request drafted, not sent. Resolve before publishing derived results |
-| 3.5 | Public repository under Apache-2.0 | ✅ `IFoA-ADSWP/tabpfn-reserving` |
-| 3.5 | Description a third-party developer can comprehend | ✅ [`submission.md`](submission.md) exists and covers the current results |
-| 3.7 | Submit before the deadline | ⚠️ Nothing submitted; #1 remains human-only |
+| item | state |
+|---|---|
+| Hackathon submission | **Not pursued** — #1 closed as not planned; there is no entry to join or submit |
+| CAS data request | **Not pursued** — #27 closed as not planned for the current research-only scope; no permission request is being sent |
+| External-publication caveat | This page makes **no claim of CAS data clearance**. The CAS Terms of Use permit personal noncommercial viewing, printing and temporary storage; revisit data rights before any external publication of derived `clrd` results |
+| Software licence | Apache-2.0 |
+| Data | Ships inside the pinned `chainladder` package; no raw data is redistributed here |
+| Model licence | TabPFN-3.5 weights are non-commercial, research-only |
 
-## 2. Judge-facing / artefact
+## 2. Artefact status
 
 - **Showcase:** working package and CLI; reserve distribution drawn from the model's own bar distribution;
   figures and a stored-output notebook; depth-bias diagnostic; 464-unit coverage comparison.
@@ -128,13 +126,11 @@ parallel worker processes; the code default remains `device="cpu"` and the froze
 | **Land R3** | done — PR #39 squash-merged to `main` as `b85be85`; #38 closed with the finding recorded |
 | **Update project story** | README, readiness, submission, experiments §7 and pre-registration outcomes updated in this documentation pass |
 | **Write the negative measurement paper** | next deliverable: use the base fleet comparison, calibration vs Mack/ODP, one-sided tail, depth-bias mechanism, and closed repair programme. No new modelling run is required |
-| **#27 data rights** | human/legal blocker before publishing derived CAS `clrd` results; permission request drafted, not sent |
-| **#1 join/submit** | human-only; entry not joined or submitted |
+| **Hackathon / CAS gates** | closed as not planned (#1 and #27): no hackathon submission; no CAS permission request for the current research-only scope |
 | **Future work (parked)** | #10 fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean timing — optional, not prerequisites for the paper |
 
-## 6. The things that are not mine to do
+## 6. Scope notes
 
-- **Data rights (#27)** — the CAS Terms of Use and the "no third-party restricted data" claim need a human
-  decision/legal check before publication.
-- **Joining and submitting (#1)** — only the entrant can do it, and it is the one item no further code or
-  analysis can move.
+- No hackathon entry is being prepared or submitted (#1 closed).
+- No CAS permission request is being sent (#27 closed). The ledger no longer asserts data clearance; if an
+  external publication of derived CAS results is planned later, reopen that question first.
