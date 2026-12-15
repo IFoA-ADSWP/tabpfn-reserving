@@ -66,14 +66,25 @@ def make_model(backend: str = "local", categorical_identifiers: bool = False,
     return TabPFNRegressor(device=device, **options)
 
 
+def _as_float_array(value) -> np.ndarray:
+    """Convert numpy arrays or Torch tensors (on any device) to a float numpy array."""
+    if hasattr(value, "detach"):
+        value = value.detach()
+    if hasattr(value, "cpu"):
+        value = value.cpu()
+    if hasattr(value, "numpy"):
+        value = value.numpy()
+    return np.asarray(value, dtype=float)
+
+
 def _borders_from(full: dict) -> np.ndarray | None:
     """The bin edges of the bar distribution, wherever this backend puts them."""
     if isinstance(full, dict):
         if "borders" in full:
-            return np.asarray(full["borders"], dtype=float)
+            return _as_float_array(full["borders"])
         crit = full.get("criterion")
         if crit is not None and hasattr(crit, "borders"):
-            return np.asarray(crit.borders, dtype=float)
+            return _as_float_array(crit.borders)
     return None
 
 
@@ -117,7 +128,7 @@ def _bar_weights(full: dict) -> tuple[np.ndarray, np.ndarray] | None:
     logits = full.get("logits") if isinstance(full, dict) else None
     if borders is None or logits is None:
         return None
-    w = np.asarray(logits, dtype=float)
+    w = _as_float_array(logits)
     if w.ndim != 2 or len(borders) != w.shape[1] + 1:
         return None
     w = np.exp(w - w.max(axis=1, keepdims=True))

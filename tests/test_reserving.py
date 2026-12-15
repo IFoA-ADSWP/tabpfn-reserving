@@ -101,6 +101,21 @@ def test_the_declared_categorical_columns_really_are_the_identifiers() -> None:
     assert identifiers[:, 2].max() <= 2 * (tri.n - 1), "calendar index outside the triangle's own range"
 
 
+def test_bar_distribution_accepts_device_tensors() -> None:
+    """CUDA/MPS full output carries torch tensors; sampling must not fall back to the coarse grid."""
+    import torch
+
+    class Crit:
+        borders = torch.arange(5, dtype=torch.float64)
+
+    full = {"criterion": Crit(), "logits": torch.zeros((2, 4), dtype=torch.float64)}
+    bars = arm._bar_weights(full)
+    assert bars is not None
+    borders, weights = bars
+    assert np.allclose(borders, np.arange(5, dtype=float))
+    assert np.allclose(weights, np.full((2, 4), 0.25))
+
+
 def test_the_client_backend_refuses_the_configuration_options() -> None:
     """The options are `TabPFNRegressor` parameters. Dropping them quietly on the client would report an
     unconfigured cell as a configured one -- which is the failure mode this whole run is built to avoid."""
