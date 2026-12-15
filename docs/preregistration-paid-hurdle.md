@@ -1,0 +1,167 @@
+# Pre-registration — P2: per-cell paid-increment hurdle
+
+**Status:** Draft protocol, 2026-12-15. The **target and binary event are fixed by maintainer decision**:
+per-cell incremental `CumPaidLoss`, binary event `increment > 0` vs `increment <= 0`. The **bar and
+falsifier are proposed and await maintainer sign-off**; no model run is authorised until that sign-off is
+recorded on #44.
+**Ticket:** [#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44) (P2); depends on the landed P2a
+count [#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43) (`0945e95`, PR #48).
+
+## 1. Question and hypothesis
+
+**Question.** On the frozen cohort, does a two-stage hurdle on per-cell incremental paid amounts — a binary
+classifier for `increment > 0` vs `increment <= 0` plus a positive-severity regressor for `increment > 0` —
+produce a better-calibrated reserve distribution than the paired bar-bins paid-development baseline?
+
+**Hypothesis.** The hurdle decomposition repairs the distributional failure that zero-shot Delta-arm
+regression on `IncurLoss` could not: on the 455 increment-complete units of the frozen cohort, its reserve
+distribution lands its 90/95 coverage near nominal before widening and improves pinball/CRPS over the paired
+paid-development bar-bins baseline.
+
+**Why this target.** P2a (#43) counted the frozen units on the same `regular_block()` window as `IncurLoss`:
+per-cell known increments (12,225 finite; 84.3% positive, 12.7% zero, 3.0% negative) give positive labels on
+all 464 units and both positive/non-positive classes on 344/464 units, more than origin-level rows
+(314/464). Exact zero is not the only non-positive value; the positive/non-positive event is the honest
+binary target.
+
+**Closed-route check.** This is a new target/decomposition. It is not R1 (BF/CapeCod level prior), R2
+(bounded share of incurred), R3 (threshold ladder), the paid **Delta** column (#24 was incurred bounded
+target; R4 was the paid delta column), #25 row expansion, the widening placebo, #23 embeddings, or speed.
+Do not re-tune the closed routes. TabICL hurdle numbers are not evidence about TabPFN-3.5.
+
+## 2. Analysis sample and frozen cohort
+
+- Frozen cohort: the 464 units in `results/fleet/coverage.jsonl`, sha256_16 `48ced99e64455752`, canonical
+  cohort hash `caddb03d5f979b9f`.
+- Load `CumPaidLoss` on the **same `regular_block()` window** as `IncurLoss`; never trim paid separately
+  (that changes triangle size for 69 units).
+- **Analysis sample: 455 units** with all future increments computable (both endpoints finite). Pre-declare
+  and exclude these 9 partial-future units from all fits and scores, before any model is fitted:
+  - `IncurLoss|k=7|GRNAME / LOB#8`
+  - `IncurLoss|k=6|GRNAME / LOB#106`
+  - `IncurLoss|k=7|GRNAME / LOB#141`
+  - `IncurLoss|k=8|GRNAME / LOB#337`
+  - `IncurLoss|k=4|GRNAME / LOB#390`
+  - `IncurLoss|k=6|GRNAME / LOB#455`
+  - `IncurLoss|k=4|GRNAME / LOB#460`
+  - `IncurLoss|k=7|GRNAME / LOB#480`
+  - `IncurLoss|k=6|GRNAME / LOB#622`
+- Available finite training increments only; no imputation. P2a recorded 126 missing known transitions
+  across the 464 units and 15 missing future transitions; the 455-unit sample removes the future missingness,
+  training rows with a missing endpoint are skipped.
+
+## 3. Target, features and model
+
+### Target
+
+For each origin `a <= anchor` and development transition `d >= 1`:
+
+```text
+increment[a,d] = CumPaidLoss[a,d] - CumPaidLoss[a,d-1]
+binary label    = 1 if increment[a,d] > 0 else 0
+positive label  = increment[a,d] if increment[a,d] > 0
+```
+
+**Negative-increment rule (fixed).** Negative increments stay in the non-positive class (`binary label = 0`);
+do not clip or alter actual data. On reconstruction, a non-positive prediction contributes **zero**. This
+models positive paid development only and cannot represent negative paid releases; that is an explicit
+limitation and a pre-stated diagnostic (report the actual future negative-increment share).
+
+### Features and training rows
+
+- Use the recorded direct-arm anchor-time features at each target cell: `direct_features(tri, a, k', gf_k',
+  d)` for training anchor `k'`, with the existing anchor-time leakage guard; features use only cells
+  observable at `k'`.
+- For an evaluation unit at anchor `k`: training anchors are `k' in range(2, max(3, k))`; for each origin
+  `a <= k'` and each target cell age `d` with `k'-a < d <= k-a` (so the label cell is observed at the
+  evaluation anchor but is strictly future relative to `k'`), emit a row when the two paid levels are finite.
+  This reuses the direct arm's `known_until=anchor` clamp applied to per-cell increments.
+- Prediction rows at anchor `k`: for every origin `a <= k` and future cell age `d = k-a+1 ... n-1-a`, emit
+  one row per cell. All are finite in the 455-unit analysis sample.
+
+### Model and fitting
+
+- Model pin: **TabPFN-3.5**, `tabpfn==9.0.0`, local open weights, `device="cpu"`, default inference
+  configuration; no tuning, no Thinking mode, no fine-tuning, no API calls, no GPU.
+- Fit **one binary `TabPFNClassifier`** per unit on the per-cell training labels and **one positive-severity
+  `TabPFNRegressor`** on the subset with `increment > 0`, using the same anchor-time features.
+- **One-class fallback (fixed):** if a unit has only one class in its training labels, skip the classifier fit
+  and use the smoothed positive probability `(n_pos + 0.5) / (n + 1)` for every query row. This is required
+  for roughly 120 of 464 units under the positive/non-positive event.
+- **Severity scale:** fit the positive-severity regressor on `log1p(amount)` and invert with `expm1` when
+  sampling; amounts are heavy-tailed (known positive p99 11,808, max 85,334). The scale is fixed here before
+  any result; no alternate transform is searched.
+- **Sampling:** 300 draws per unit, draw seed 0 (`np.random.default_rng(0)` per unit); for each future cell,
+  draw Bernoulli(`p_positive`) and, when positive, draw a positive severity from the regressor's bar
+  distribution; set non-positive cells to zero; sum the sampled future cell increments over origins/cells to
+  obtain the reserve sample. Cells are sampled independently (existing #15 limitation; do not change it in
+  this protocol).
+
+## 4. Paired baseline and paired comparison
+
+**Primary paired baseline.** Fit the recorded bar-bins `TabPFNRegressor` direct Delta arm on the **paid**
+column, on the same 455 units/anchors/frozen window, 300 draws per unit, draw seed 0, target `"delta"`,
+using the recorded harness. This is a fresh paid coverage baseline (no paid coverage baseline exists on
+disk); it is fitted alongside P2 on exactly the same units and realised paid futures. Record the baseline's
+distribution route (`exact`/`bar-bins` expected) and verify it is `exact`/`bar-bins` on every unit before
+analysis; if not, stop and report the harness issue rather than comparing a changed route.
+
+**Secondary diagnostic.** Chain Ladder paid point reserve on the same cells is reported as a reference, not
+used for distribution coverage.
+
+**Scores.** For both arms, compute the empirical reserve distribution quantiles from the 300 draws and score
+against the realised future paid reserve (sum over origins of `P[a,n-1-a] - P[a,anchor-a]` on the 455 units):
+central coverage at 50/75/90/95, tail diagnostics at 95/99, mean pinball loss over the nine ladder levels
+`[0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99]`, and empirical CRPS. All inference uses
+triangle-level cluster bootstrap (B = 10,000, seed 20261214) with binomial intervals alongside. Both arms
+are paired on the identical units, anchors, cells and realised futures.
+
+## 5. Proposed bar and falsifier (PENDING maintainer sign-off)
+
+**Proposed primary endpoints.** Reserve-distribution coverage at 90% and 95%, and pinball/CRPS loss of the
+hurdle versus the paired bar-bins paid baseline on the same 455 units.
+
+**Proposed bar.** The bar is met if **both**:
+1. 90% coverage is within ±2.2pp of nominal ([87.8, 92.2]) **and** 95% coverage is within ±2.2pp of nominal
+   ([92.8, 97.2]) before widening; and
+2. both pinball and CRPS are lower (better) than the paired bar-bins baseline, with the paired
+   hurdle-minus-baseline cluster 95% CI entirely below zero.
+
+**Proposed falsifier.** The hypothesis is refuted if **either**:
+1. 95% coverage is ≤86%; or
+2. pinball or CRPS is no better than the paired bar-bins baseline (paired difference ≥ 0 or its cluster 95%
+   CI includes 0).
+
+If neither bar nor falsifier is hit (borderline coverage or mixed scoring), record **UNRESOLVED** and do not
+re-tune. No re-tuning of thresholds, severity scale, fallback or target after seeing outcomes; a moved bar is
+a new ticket.
+
+## 6. Analysis plan and decision rule
+
+1. Validate frozen cohort and the 455-unit exclusion list; record hashes and unit ids before fitting.
+2. Fit the paired paid bar-bins baseline and verify its route on every unit.
+3. Fit the per-cell hurdle; record the rung/rung statuses, one-class fallback counts, missing-label counts,
+   negative-increment diagnostics, and per-unit draws.
+4. Compute coverage, tail diagnostics, pinball/CRPS, paired cluster bootstrap intervals, and the
+   pre-registered verdict.
+5. Record the run directory (`results/runs/<timestamp>_paid-hurdle/`) with command, revision, environment,
+   manifest, per-unit `units.jsonl`, `FINDINGS.md`; link it from #44.
+
+**Decision.** `CONFIRMED` → the paid-increment hurdle is a live distribution repair arm. `REFUTED` → close
+the route without re-tuning. `UNRESOLVED` → report the power boundary; do not re-tune. No other experiment is
+authorised by this protocol.
+
+## 7. Cost
+
+Local CPU only, no tokens or GPU. Per unit: one classifier + one positive-severity regressor (two fits) plus
+one paid bar-bins baseline fit; at the recorded scale roughly two–three fits per unit on 455 units, expected
+roughly **1–4 h CPU** depending on baseline and severity fits (P2a/DeerFlow estimate; confirm by one-unit
+smoke before the full run). No API or GPU spend.
+
+## 8. What would change the recommendation
+
+- A confirmed bar would support a paid-increment hurdle as a distribution repair; a refuted bar closes P2
+  without re-tuning. A missing baseline route or a broken frozen cohort refuses the run before fitting.
+- If the one-class fallback count is materially different from the P2a estimate (~120/464), stop and report
+  the discrepancy before fitting.
+- This protocol does not authorise the deferred hosted Thinking-mode pilot (#46) or any other route.
