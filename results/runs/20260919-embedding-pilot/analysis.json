@@ -1,0 +1,250 @@
+{
+  "issue": 23,
+  "status": "ANALYSED",
+  "level": 95,
+  "n_units": 100,
+  "n_clusters": 58,
+  "min_units": 100,
+  "n_resamples": 10000,
+  "n_perm": 2000,
+  "seed": 20261214,
+  "alpha": 0.05,
+  "outcomes": {
+    "miss": {
+      "outcome": "miss",
+      "definition": "not (lo_95 <= actual <= hi_95), computed from bounds",
+      "count": 14,
+      "n_units": 100,
+      "n_clusters": 58,
+      "rate": 0.14,
+      "cluster_ci95": [
+        0.0707070707070707,
+        0.2178307830783077
+      ],
+      "bootstrap_se": 0.0379565782207327,
+      "icc": 0.28446488383220797,
+      "design_effect": 1.196596204507143,
+      "design_effect_anova": 1.2040162184396608,
+      "m0": 1.7171929824561403
+    },
+    "above": {
+      "outcome": "above",
+      "definition": "actual > hi_95, computed from bounds",
+      "count": 13,
+      "n_units": 100,
+      "n_clusters": 58,
+      "rate": 0.13,
+      "cluster_ci95": [
+        0.06248617256637169,
+        0.20834478021978006
+      ],
+      "bootstrap_se": 0.0375703202805693,
+      "icc": 0.3774328965780435,
+      "design_effect": 1.24803622102967,
+      "design_effect_anova": 1.270692224773867,
+      "m0": 1.7171929824561403
+    },
+    "below_count": 1,
+    "below_rate": 0.01
+  },
+  "scores": {
+    "knn": {
+      "miss": {
+        "auc": 0.42940199335548174,
+        "cluster_ci95": [
+          0.2510656130268199,
+          0.6465831787260357
+        ],
+        "bootstrap_se": 0.10086408159016254,
+        "cluster_width": 0.39551756569921576,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.408295852073963,
+          "null_mean": 0.5007308970099668,
+          "null_sd": 0.08347074676786571,
+          "null_ci95": [
+            0.3405107973421927,
+            0.659468438538206
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.07059800664451826,
+          "delta_cluster_ci95": [
+            -0.24893438697318007,
+            0.14658317872603566
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      },
+      "above": {
+        "auc": 0.4394341290893015,
+        "cluster_ci95": [
+          0.25,
+          0.6721553423897558
+        ],
+        "bootstrap_se": 0.1080857821272681,
+        "cluster_width": 0.4221553423897558,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.5047476261869065,
+          "null_mean": 0.5011719717064544,
+          "null_sd": 0.08650555247277347,
+          "null_ci95": [
+            0.3341954022988506,
+            0.6667108753315647
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.06056587091069848,
+          "delta_cluster_ci95": [
+            -0.25,
+            0.17215534238975588
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      }
+    },
+    "centroid": {
+      "miss": {
+        "auc": 0.49916943521594687,
+        "cluster_ci95": [
+          0.3291947827518104,
+          0.7002756469096948
+        ],
+        "bootstrap_se": 0.09512039690893517,
+        "cluster_width": 0.3710808641578844,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.9950024987506247,
+          "null_mean": 0.4989563953488372,
+          "null_sd": 0.0842310474155414,
+          "null_ci95": [
+            0.33222591362126247,
+            0.6636420265780729
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.0008305647840531338,
+          "delta_cluster_ci95": [
+            -0.1708052172481896,
+            0.20027564690969485
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      },
+      "above": {
+        "auc": 0.48894783377542,
+        "cluster_ci95": [
+          0.31105651938194634,
+          0.7046856852497094
+        ],
+        "bootstrap_se": 0.1009242131626947,
+        "cluster_width": 0.3936291658677631,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.9005497251374313,
+          "null_mean": 0.49967197170645444,
+          "null_sd": 0.08736085707304037,
+          "null_ci95": [
+            0.3253757736516357,
+            0.669341290893015
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.011052166224579996,
+          "delta_cluster_ci95": [
+            -0.1889434806180537,
+            0.20468568524970945
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      }
+    },
+    "member": {
+      "miss": {
+        "auc": 0.4152823920265781,
+        "cluster_ci95": [
+          0.24888232600732602,
+          0.5807526789785681
+        ],
+        "bootstrap_se": 0.08519335855470161,
+        "cluster_width": 0.33187035297124207,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.31334332833583206,
+          "null_mean": 0.5010813953488372,
+          "null_sd": 0.08360780634261936,
+          "null_ci95": [
+            0.33884966777408637,
+            0.6710963455149501
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.08471760797342193,
+          "delta_cluster_ci95": [
+            -0.251117673992674,
+            0.08075267897856808
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      },
+      "above": {
+        "auc": 0.385499557913351,
+        "cluster_ci95": [
+          0.21630132850241546,
+          0.5549575671852898
+        ],
+        "bootstrap_se": 0.08760983827349018,
+        "cluster_width": 0.3386562386828743,
+        "n_valid_resamples": 10000,
+        "permutation": {
+          "p_value": 0.18190904547726136,
+          "null_mean": 0.501763483642794,
+          "null_sd": 0.08560865835476866,
+          "null_ci95": [
+            0.33421750663129973,
+            0.6702033598585323
+          ],
+          "n_perm": 2000,
+          "seed": 20261214
+        },
+        "uniform_baseline": {
+          "baseline_auc": 0.5,
+          "delta": -0.114500442086649,
+          "delta_cluster_ci95": [
+            -0.2836986714975845,
+            0.0549575671852898
+          ],
+          "paired": true,
+          "excludes_zero": false,
+          "n_valid_resamples": 10000
+        }
+      }
+    }
+  }
+}
