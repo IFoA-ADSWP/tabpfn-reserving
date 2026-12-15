@@ -268,7 +268,7 @@ def test_committed_pilot_archive_matches_the_vector_contract() -> None:
     scores_path = ROOT / "results" / "runs" / "20260919-embedding-pilot" / "scores.jsonl"
     vectors_path = ROOT / "results" / "runs" / "20260919-embedding-pilot" / "pooled_vectors.npz"
     rows = [json.loads(line) for line in scores_path.read_text().splitlines() if line.strip()]
-    assert len(rows) == 3
+    assert len(rows) >= 3
     with np.load(vectors_path, allow_pickle=False) as archive:
         for row in rows:
             train_key, query_key = ep.vector_keys(row["unit"])
@@ -277,24 +277,34 @@ def test_committed_pilot_archive_matches_the_vector_contract() -> None:
             assert train.shape == (row["n_train_rows"], train.shape[1])
             assert query.shape == (row["n_query_rows"], train.shape[1])
             assert np.isfinite(train).all() and np.isfinite(query).all()
-            # The legacy bare key is preserved and decodes to the same arrays.
-            legacy_train, legacy_query = ep.unpack_unit_vectors(
-                {row["unit"]: archive[row["unit"]]},
-                row["unit"], row["n_train_rows"], row["n_query_rows"],
-            )
-            assert np.array_equal(train, legacy_train)
-            assert np.array_equal(query, legacy_query)
+            # The original three pilot rows also keep the legacy bare key, which must decode
+            # to the same arrays. Rows collected later only need the split-key contract.
+            if row["unit"] in archive.files:
+                legacy_train, legacy_query = ep.unpack_unit_vectors(
+                    {row["unit"]: archive[row["unit"]]},
+                    row["unit"], row["n_train_rows"], row["n_query_rows"],
+                )
+                assert np.array_equal(train, legacy_train)
+                assert np.array_equal(query, legacy_query)
 
 
-def test_script_help_and_refusal_bootstrap_without_weights() -> None:
+def test_script_help_and_refusal_bootstrap_without_weights(tmp_path) -> None:
     help_run = subprocess.run(
         [sys.executable, str(SCRIPT), "--help"], capture_output=True, text=True, cwd=ROOT
     )
     assert help_run.returncode == 0, help_run.stderr
     assert "--analyse" in help_run.stdout
 
+    # The committed run now has 100 units, so exercise the refusal gate with an explicit
+    # three-row input rather than the live score file.
+    scores_path = ROOT / "results" / "runs" / "20260919-embedding-pilot" / "scores.jsonl"
+    coverage_path = ROOT / "results" / "fleet" / "coverage.jsonl"
+    small_scores = tmp_path / "scores.jsonl"
+    small_scores.write_text("\n".join(scores_path.read_text().splitlines()[:3]) + "\n")
     refusal = subprocess.run(
-        [sys.executable, str(SCRIPT), "--analyse"], capture_output=True, text=True, cwd=ROOT
+        [sys.executable, str(SCRIPT), "--analyse",
+         "--scores", str(small_scores), "--coverage", str(coverage_path)],
+        capture_output=True, text=True, cwd=ROOT,
     )
     assert refusal.returncode == 2
     assert "REFUSED" in refusal.stdout
