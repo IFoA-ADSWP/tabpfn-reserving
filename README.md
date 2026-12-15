@@ -18,6 +18,8 @@ on loss reserving.
 > [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md)), and
 > current status and next steps are in [`docs/readiness.md`](docs/readiness.md).
 
+**Paper:** [`docs/paper/negative-measurement-study.md`](docs/paper/negative-measurement-study.md) — the negative measurement study, with evidence map and references.
+
 ## Five minutes, if that is all you have
 
 1. **[Did it work?](#did-it-work)** — the result, stated once, with what it does and does not mean.

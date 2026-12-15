@@ -184,6 +184,7 @@ production run on a long triangle is outside the regime the results below descri
 | `src/tabpfn_reserving/` | the package: `triangle.py` (cells, factors, CAS baselines), `arm.py` (the recursive and direct arms, distribution sampling), `cli.py` |
 | `docs/method.md` | the method and the **pre-registered** success criteria, written before any result existed |
 | `docs/what_it_unlocks.md` | the practitioner's page: what a reserving actuary can and cannot use this for |
+| `docs/paper/negative-measurement-study.md` | the negative measurement paper, with evidence map and references |
 | `docs/readiness.md` | the live gap ledger, with a resumption protocol for a cold reader |
 | `results/fleet/FINDINGS.md` | 464 paired fleet evaluations and the negative verdict |
 | `results/runs/20260918-023600_depth-bias/FINDINGS.md` | the depth-bias measurement |

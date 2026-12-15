@@ -125,7 +125,7 @@ parallel worker processes; the code default remains `device="cpu"` and the froze
 |---|---|
 | **Land R3** | done — PR #39 squash-merged to `main` as `b85be85`; #38 closed with the finding recorded |
 | **Update project story** | README, readiness, submission, experiments §7 and pre-registration outcomes updated in this documentation pass |
-| **Write the negative measurement paper** | next deliverable: use the base fleet comparison, calibration vs Mack/ODP, one-sided tail, depth-bias mechanism, and closed repair programme. No new modelling run is required |
+| **Negative measurement paper** | draft at [`paper/negative-measurement-study.md`](paper/negative-measurement-study.md): base fleet comparison, calibration vs Mack/ODP, one-sided tail, depth-bias mechanism, closed repair programme, evidence map and references; no new modelling run |
 | **Hackathon / CAS gates** | closed as not planned (#1 and #27): no hackathon submission; no CAS permission request for the current research-only scope |
 | **Future work (parked)** | #10 fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean timing — optional, not prerequisites for the paper |
 
