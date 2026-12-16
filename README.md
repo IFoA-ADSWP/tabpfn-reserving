@@ -12,11 +12,14 @@ on loss reserving.
 > (closer on 38.8% of 464 paired units), and the distribution under-covers at every level with a one-sided
 > short upper tail (13.8% above the 95% bound against 1.5% below). Mack and the ODP bootstrap also under-cover
 > on the same units; at 90/95 Mack's is the worst of the three. The pre-registered repair programme is closed:
-> R1 level repair is UNRESOLVED, R2 bounded target failed, the #23 embedding pilot is a null, and R3
-> threshold ladder is **REFUTED / No-go** — A4 is closed and the ladder is not to be re-tuned. The bars were
-> pre-registered before any of these numbers existed ([`docs/method.md`](docs/method.md),
-> [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md)), and
-> current status and next steps are in [`docs/readiness.md`](docs/readiness.md).
+> R1 level repair is UNRESOLVED, R2 bounded target failed, the #23 embedding pilot is a null, R3
+> threshold ladder is **REFUTED / No-go** — A4 is closed and the ladder is not to be re-tuned — and the P2
+> paid-increment hurdle is **REFUTED / No-go** (90/95 coverage 79.3% / 85.7% vs paid bar-bins 81.8% / 88.8%;
+> proper scores worse; route closed). The bars were pre-registered before any of these numbers existed
+> ([`docs/method.md`](docs/method.md),
+> [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md),
+> [`docs/preregistration-paid-hurdle.md`](docs/preregistration-paid-hurdle.md)), and current status and next
+> steps are in [`docs/readiness.md`](docs/readiness.md).
 
 **Paper:** [`docs/paper/negative-measurement-study.md`](docs/paper/negative-measurement-study.md) — the negative measurement study, with evidence map and references.
 
@@ -103,6 +106,7 @@ was designed with its expectation written down **before** the run, so that the r
 | it will be faster | one forward pass replaces a thousand refits | the classical methods are **25–35× faster** (0.38 s and 0.13 s against 13.4 s) |
 | R1 — exposure-anchored level (#35) | the failure is in the level, so re-anchor the delta target to a Bornhuetter–Ferguson/CapeCod prior | **UNRESOLVED (power boundary)**: paired closer-than-BF **42.0%** (binomial [37.53, 46.52], cluster [37.32, 46.69]) sits just above the 41.1% bar but both intervals include it and the 38.8% baseline; median move off Chain Ladder rose to **305.5%** from 141.8%, median \|error\| **288.1%** vs BF 201.4% and CL 121.3%; do not re-tune the level family |
 | R3 — threshold-ladder distribution (#38) | place nine thresholds ourselves and rebuild the distribution from the survival curve | **REFUTED / No-go**: 90/95 coverage **79.5% / 84.3%** against bar-bins **78.0% / 84.7%** (pre-registered bands [87.8, 92.2] and [92.8, 97.2]); upper-tail miss at 95% **13.1%** vs 13.8% and at 99% **9.3%** vs 6.2%; pinball and CRPS both worse; A4 closed |
+| P2 — paid-increment hurdle (#44) | zero-inflated paid development needs a binary positive/non-positive stage plus a positive-severity regressor | **REFUTED / No-go**: on 455 increment-complete units, 90/95 coverage **79.3% / 85.7%** vs paired paid bar-bins **81.8% / 88.8%** (bands [87.8, 92.2] and [92.8, 97.2]); tail miss flipped to lower 11.9% vs upper 2.4% at 95%; median pinball **195.8** vs 105.4 and median CRPS **305,391** vs 300, means dominated by extreme log1p severity draws; both falsifiers hit; P2 closed |
 | embedding detector (#23) | the model's own representations can flag where its distribution is untrustworthy | **UNRESOLVED null pilot**: 100 units in 58 triangles; AUCs **0.385–0.499**, every cluster CI includes 0.5, permutation p 0.18–0.995; not scaled |
 
 Route by route with the numbers and their standard errors, and the stopping rule that governs what is left:

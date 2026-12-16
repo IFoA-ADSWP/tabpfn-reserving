@@ -1,0 +1,9 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce from primitives: True
+paid analysis sample: 455/464 units; 9 pre-declared partial-future units excluded; future increments verified on all included units
+  worker 2: 10 new units | 2.0 min | GRNAME / LOB#135 k=7
+  worker 2: 20 new units | 3.8 min | GRNAME / LOB#270 k=6
+  worker 2: 30 new units | 5.5 min | GRNAME / LOB#416 k=7
+  worker 2: 40 new units | 7.4 min | GRNAME / LOB#551 k=7
+  worker 2: 50 new units | 9.3 min | GRNAME / LOB#668 k=8
+worker 2/8: wrote 57 new units in 10.5 min (57 assigned, 0 already on disk)

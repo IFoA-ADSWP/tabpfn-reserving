@@ -1,0 +1,100 @@
+{
+  "run_id": "20261216-005328_paid-hurdle",
+  "issue": 44,
+  "status": "COMPLETE",
+  "verdict": "REFUTED",
+  "decision": "No-go",
+  "command": ".venv/bin/python scripts/paid_hurdle.py --device cuda --workers 8 --out-dir /workspace/tabpfn-reserving/results/runs/20261216-005328_paid-hurdle",
+  "registered_run_command": ".venv/bin/python scripts/paid_hurdle.py --out-dir results/runs/20261216-005328_paid-hurdle",
+  "git": {
+    "revision": "de00114410b7442c47706b2d1247b151706e6543",
+    "branch": "HEAD",
+    "dirty": true
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "packages": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.11.0+cu128"
+    },
+    "pins": {
+      "tabpfn": "9.0.0",
+      "chainladder": "0.10.1",
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1"
+    },
+    "device": "cuda",
+    "workers": 8,
+    "model_cache_dir": "/workspace/tabpfn-reserving/.tabpfn-cache",
+    "compute": {
+      "device": "cuda",
+      "torch": "2.11.0+cu128",
+      "torch_cuda": "12.8",
+      "cuda_available": true,
+      "mps_available": false,
+      "gpu_names": [
+        "NVIDIA RTX PRO 4000 Blackwell"
+      ]
+    },
+    "gpu": {
+      "device": "cuda",
+      "torch": "2.11.0+cu128",
+      "torch_cuda": "12.8",
+      "cuda_available": true,
+      "mps_available": false,
+      "gpu_names": [
+        "NVIDIA RTX PRO 4000 Blackwell"
+      ]
+    }
+  },
+  "inputs": {
+    "coverage": {
+      "path": "results/fleet/coverage.jsonl",
+      "sha256_16": "48ced99e64455752"
+    },
+    "fleet": {
+      "path": "results/fleet/clrd-IncurLoss.jsonl",
+      "sha256_16": "1804170a0e968ed0"
+    },
+    "cohort_canonical_sha256_16": "caddb03d5f979b9f",
+    "excluded_units": [
+      "IncurLoss|k=4|GRNAME / LOB#390",
+      "IncurLoss|k=4|GRNAME / LOB#460",
+      "IncurLoss|k=6|GRNAME / LOB#106",
+      "IncurLoss|k=6|GRNAME / LOB#455",
+      "IncurLoss|k=6|GRNAME / LOB#622",
+      "IncurLoss|k=7|GRNAME / LOB#141",
+      "IncurLoss|k=7|GRNAME / LOB#480",
+      "IncurLoss|k=7|GRNAME / LOB#8",
+      "IncurLoss|k=8|GRNAME / LOB#337"
+    ],
+    "n_frozen_units": 464,
+    "n_paid_sample_units": 455
+  },
+  "artifact": {
+    "path": "results/runs/20261216-005328_paid-hurdle/artifact.json",
+    "sha256_16": "9685b02476c7e2c4"
+  },
+  "n_resamples": 10000,
+  "seed": 20261214,
+  "draws": 300,
+  "draw_seed": 0,
+  "excluded_units": [
+    "IncurLoss|k=4|GRNAME / LOB#390",
+    "IncurLoss|k=4|GRNAME / LOB#460",
+    "IncurLoss|k=6|GRNAME / LOB#106",
+    "IncurLoss|k=6|GRNAME / LOB#455",
+    "IncurLoss|k=6|GRNAME / LOB#622",
+    "IncurLoss|k=7|GRNAME / LOB#141",
+    "IncurLoss|k=7|GRNAME / LOB#480",
+    "IncurLoss|k=7|GRNAME / LOB#8",
+    "IncurLoss|k=8|GRNAME / LOB#337"
+  ]
+}

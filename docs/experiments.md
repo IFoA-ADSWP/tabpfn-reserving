@@ -392,15 +392,16 @@ addressable defect with a verified mechanism behind it — and it is the claim t
 
 ---
 
-# 7. Stage 4 — the pre-registered repair programme closed (2026-12-15)
+# 7. Stage 4 — the pre-registered repair programme closed (2026-12-15; P2 added 2026-12-16)
 
-> Written after H0 (#32), R1 (#35), R2 (#24) and R3 (#38) finished, plus the #23 embedding pilot. This is the
-> final position; the earlier stages are retained as dated records.
+> Written after H0 (#32), R1 (#35), R2 (#24) and R3 (#38) finished, plus the #23 embedding pilot; updated
+> after the P2 paid-increment hurdle (#44) was executed and refuted on 2026-12-16. This is the final
+> position; the earlier stages are retained as dated records.
 
 **Outcome.** No tested structural repair moved the distribution failure. The level family is closed for
 planning (R1 UNRESOLVED), the bounded target is closed (R2 failed), the threshold ladder is closed for good
-(R3 REFUTED / No-go), and the embedding detector is an unresolved null pilot (#23). The distribution result
-stands as a negative measurement finding, not a repair.
+(R3 REFUTED / No-go), the embedding detector is an unresolved null pilot (#23), and the paid-increment hurdle
+(P2) is refuted and closed. The distribution result stands as a negative measurement finding, not a repair.
 
 | arm | verdict | key result |
 |---|---|---|
@@ -409,6 +410,7 @@ stands as a negative measurement finding, not a repair.
 | **R2 — bounded target (#24)** | **failed / closed** | on 75 paired units 95% coverage 88.0% → 70.7% and upper-tail miss 12.0% → 29.3%; support was not isolated — `results/runs/20260919-bounded-target/FINDINGS.md` |
 | **R3 — threshold ladder (#38)** | **REFUTED / No-go** | 464 units, 8 workers on 1 GPU (23.7 min); 90/95 coverage 79.5% / 84.3% vs bar-bins 78.0% / 84.7%; 95% upper miss 13.1% vs 13.8%, 99% upper miss 9.3% vs 6.2%; pinball/CRPS both worse; both falsifier conditions hit — **A4 closed, do not re-tune** — `results/runs/20261215-212211_r3-ladder/FINDINGS.md` |
 | **#23 — embedding detector** | **UNRESOLVED** | 100-unit/58-triangle pilot; miss 14.0%, above-95 13.0%; AUCs 0.385–0.499; every cluster CI includes 0.5; permutation p 0.18–0.995; not scaled — `results/runs/20260919-embedding-pilot/FINDINGS.md` |
+| **P2 — paid-increment hurdle (#44)** | **REFUTED / No-go** | 455/455 increment-complete units, 1 GPU, 8 workers (10.8 min); 90/95 coverage 79.3% / 85.7% vs paid bar-bins 81.8% / 88.8%; 95% tail miss lower 11.9% / upper 2.4% vs baseline lower 2.4% / upper 8.8%; median pinball 195.8 vs 105.4, median CRPS 305,391 vs 300, means dominated by extreme log1p severity draws; both falsifier conditions hit — **P2 closed, do not re-tune** — `results/runs/20261216-005328_paid-hurdle/FINDINGS.md` |
 
 **What remains.** The paper is a negative measurement study of TabPFN-3.5 on loss reserving: point estimate
 loses to Chain Ladder, distribution under-covers one-sidedly, all three methods under-cover, and the
@@ -417,5 +419,5 @@ fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-r
 timing. The earlier hackathon gates (#1 joining/submitting and #27 CAS permission) are closed as not planned:
 there is no hackathon submission and no CAS permission request for this research-only scope.
 
-**Do not re-open:** R3/A4 (closed by falsifier), the R1 level family (power-boundary; no re-tune), R2, or the
-other closed routes in §6.
+**Do not re-open:** R3/A4 (closed by falsifier), the R1 level family (power-boundary; no re-tune), R2, P2
+(closed by falsifier; no re-tune of the hurdle/target/severity/fallback), or the other closed routes in §6.
