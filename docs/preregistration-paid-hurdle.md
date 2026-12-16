@@ -1,9 +1,9 @@
 # Pre-registration — P2: per-cell paid-increment hurdle
 
-**Status:** Draft protocol, 2026-12-15. The **target and binary event are fixed by maintainer decision**:
+**Status:** Approved protocol, 2026-12-16. The **target and binary event are fixed by maintainer decision**:
 per-cell incremental `CumPaidLoss`, binary event `increment > 0` vs `increment <= 0`. The **bar and
-falsifier are proposed and await maintainer sign-off**; no model run is authorised until that sign-off is
-recorded on #44.
+falsifier were approved by the maintainer on 2026-12-16**; the run is recorded on #44 with no re-tuning after
+outcomes.
 **Ticket:** [#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44) (P2); depends on the landed P2a
 count [#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43) (`0945e95`, PR #48).
 
@@ -87,7 +87,11 @@ limitation and a pre-stated diagnostic (report the actual future negative-increm
   `TabPFNRegressor`** on the subset with `increment > 0`, using the same anchor-time features.
 - **One-class fallback (fixed):** if a unit has only one class in its training labels, skip the classifier fit
   and use the smoothed positive probability `(n_pos + 0.5) / (n + 1)` for every query row. This is required
-  for roughly 120 of 464 units under the positive/non-positive event.
+  for roughly 120 of 464 units under the positive/non-positive event. **Boundary case fixed before fitting:**
+  if `n_pos == 0` under the anchor-clamped training rows, there are no positive severity labels to fit; skip
+  the severity fit too and reconstruct positive severity as zero (recorded as `degenerate-zero`). A pre-fit
+  read-only check of the 455 units found 128 one-class units (127 all-positive, 1 zero-positive:
+  `IncurLoss|k=4|GRNAME / LOB#693`), consistent with the P2a estimate (~120/464), so the run continues.
 - **Severity scale:** fit the positive-severity regressor on `log1p(amount)` and invert with `expm1` when
   sampling; amounts are heavy-tailed (known positive p99 11,808, max 85,334). The scale is fixed here before
   any result; no alternate transform is searched.
@@ -95,7 +99,9 @@ limitation and a pre-stated diagnostic (report the actual future negative-increm
   draw Bernoulli(`p_positive`) and, when positive, draw a positive severity from the regressor's bar
   distribution; set non-positive cells to zero; sum the sampled future cell increments over origins/cells to
   obtain the reserve sample. Cells are sampled independently (existing #15 limitation; do not change it in
-  this protocol).
+  this protocol). Implementation order fixed before the run: one `default_rng(draw_seed)` per unit, severity
+  draws first, then Bernoulli masks; severity is sampled from bar-bins draws and inverted with `expm1` and
+  lower-bounded at 0.
 
 ## 4. Paired baseline and paired comparison
 
@@ -116,7 +122,7 @@ central coverage at 50/75/90/95, tail diagnostics at 95/99, mean pinball loss ov
 triangle-level cluster bootstrap (B = 10,000, seed 20261214) with binomial intervals alongside. Both arms
 are paired on the identical units, anchors, cells and realised futures.
 
-## 5. Proposed bar and falsifier (PENDING maintainer sign-off)
+## 5. Approved bar and falsifier (maintainer sign-off 2026-12-16)
 
 **Proposed primary endpoints.** Reserve-distribution coverage at 90% and 95%, and pinball/CRPS loss of the
 hurdle versus the paired bar-bins paid baseline on the same 455 units.
