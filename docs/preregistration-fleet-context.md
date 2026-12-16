@@ -1,8 +1,8 @@
 # Pre-registration — E2b / #10: the fleet as context
 
-**Status:** Draft protocol, 2026-12-16. The context construction, leakage rules, arms and proposed
-bar/falsifier await maintainer sign-off; no model run or spend is authorised until that sign-off is recorded
-on #10. The frozen cohort, model pin and evaluation unit are unchanged.
+**Status:** **Approved protocol, 2026-12-16.** The maintainer approved the context construction, leakage
+rules, arms, bar and falsifier on 2026-12-16; the run is authorised and recorded on #10 with no re-tuning
+after outcomes. The frozen cohort, model pin and evaluation unit are unchanged.
 **Ticket:** [#10](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/10) (E2b; cross-triangle context),
 following the pre-registered E2b design in [`experiments.md`](experiments.md) §E2b and §5.4, and the closed
 local routes R1/R2/R3, P2 (#44), P3 (#45) and #23.
@@ -105,7 +105,7 @@ factor from `C`'s anchor factors:
   absolute error on the 464 units must reproduce the recorded direct arm's **38.8%** and **162.6%** (to the
   recorded one-decimal precision); otherwise stop and report a harness issue.
 
-## 4. Endpoints and bar (PROPOSED — PENDING maintainer sign-off)
+## 4. Endpoints and bar (approved by maintainer 2026-12-16)
 
 **Primary endpoint.** Paired **closer-than-Chain-Ladder rate** on the 464 units: for each unit, 1 when the
 arm's point reserve is strictly closer to the realised future than Chain Ladder's, 0 otherwise (ties 0), as
@@ -119,7 +119,7 @@ closer-rate noise floor is **2.3pp** and the draw-noise floor on a median at 300
 mean absolute percentage error vs Chain Ladder (blowup check); coverage is not an endpoint for this point
 arm; horizon-1/2/3 breakdowns; context row counts, pool sizes and R1–R5 audit fields.
 
-**Proposed bar (CONFIRMED only if ALL hold):**
+**Approved bar (CONFIRMED only if ALL hold):**
 
 1. **Primary gain over self-fit:** `same_lob` paired closer-than-Chain-Ladder rate exceeds `none` by
    **> 2.3pp** (the recorded noise floor) with the paired triangle-cluster bootstrap 95% CI entirely above
@@ -132,7 +132,7 @@ arm; horizon-1/2/3 breakdowns; context row counts, pool sizes and R1–R5 audit 
    `same_lob_shuffled` placebo's primary gain over `none` (paired cluster 95% CI for the difference in
    gains entirely above zero), and the mandatory `abc` replication cell and harness fidelity gate match.
 
-**Proposed falsifier (REFUTED if EITHER):**
+**Approved falsifier (REFUTED if EITHER):**
 
 1. **No gain or blowups:** `same_lob`'s paired closer-than-Chain-Ladder gain over `none` is **≤ 2.3pp**
    **or** its paired cluster 95% CI includes zero; **or** `same_lob`'s mean absolute percentage error
@@ -166,9 +166,10 @@ re-tune.
 
 ## 6. Cost and limitations
 
-- Cost: build + 7 arms × 464 fits with ~256 context rows; on one CUDA GPU expected roughly 15–60 min of
-  fitting plus bootstraps, no hosted API tokens. Confirm by one-unit smoke after bar sign-off; no spend before
-  sign-off. The model weights are local open weights (`tabpfn==9.0.0`), same as recorded runs.
+- Cost: build + 7 arms × 464 fits with 256 context rows; on one CUDA GPU expected roughly 15–60 min of
+  fitting plus bootstraps, no hosted API tokens. One-unit smoke precedes the full run; maintainer sign-off
+  was recorded on #10 on 2026-12-16. The model weights are local open weights (`tabpfn==9.0.0`), same as
+  recorded runs.
 - This tests **one context sample size** (256) and two pools (same LOB / random); no cross-triangle context
   for the distribution routes, no feature normalisation, no Thinking mode, no fine-tuning. Context rows are
   observational transitions only; R2 prevents future context, but cross-triangle transport of scale and
