@@ -1078,7 +1078,7 @@ def main() -> int:
                 "all_included_future_increments_complete": True,
             },
         },
-        "design": design,
+        "design": _design(args),
         "inference": {
             "method": "triangle-level cluster bootstrap, percentile 95% CI, binomial interval alongside",
             "resampling_unit": "triangle (keep all units of each sampled triangle)",
