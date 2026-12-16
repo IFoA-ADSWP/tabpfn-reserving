@@ -1,0 +1,14 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce: True
+intervals validated: {1: 177, 2: 148, 3: 139}; split cal=228 units/128 triangles, eval=236 units/129 triangles
+fitting horizon-stratified conformal quantiles ...
+held-out gap pre=10.44% post=3.22%; 90/95 post=92.4%/98.7%
+running 1000 within-horizon permutation placebo fits ...
+placebo mean=10.15% p05=8.62%; perm p=0.0010
+running triangle-cluster bootstrap ...
+
+held-out mean |gap|: pre 10.44% -> post 3.22%
+90% coverage: 79.24% -> 92.37%
+95% coverage: 86.44% -> 98.73%
+falsifier hit: True; verdict: REFUTED / No-go
+wrote /Users/Scott/projects/tabpfn-reserving-worktrees/feat-45-ordered-conformal/results/runs/20261216-013917_ordered-conformal/FINDINGS.md, artifact.json, manifest.json, units.jsonl, run.log

@@ -1,0 +1,47 @@
+{
+  "run_id": "20261216-013917_ordered-conformal",
+  "issue": 45,
+  "status": "COMPLETE",
+  "verdict": "REFUTED",
+  "decision": "No-go",
+  "command": ".venv/bin/python scripts/ordered_conformal.py --out-dir results/runs/20261216-013917_ordered-conformal",
+  "registered_run_command": ".venv/bin/python scripts/ordered_conformal.py --out-dir results/runs/20261216-013917_ordered-conformal",
+  "git": {
+    "revision": "6a4ade4cff5c9259f3847a8d538b085a5b3bc795",
+    "branch": "feat/45-ordered-conformal",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.2",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.5.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.6.1",
+      "matplotlib": "3.11.2"
+    },
+    "device": "cpu",
+    "model_fits": 0,
+    "api_calls": 0
+  },
+  "inputs": {
+    "coverage": {
+      "path": "results/fleet/coverage.jsonl",
+      "sha256_16": "48ced99e64455752"
+    },
+    "fleet": {
+      "path": "results/fleet/clrd-IncurLoss.jsonl",
+      "sha256_16": "1804170a0e968ed0"
+    },
+    "cohort_canonical_sha256_16": "caddb03d5f979b9f"
+  },
+  "artifact": {
+    "path": "results/runs/20261216-013917_ordered-conformal/artifact.json",
+    "sha256_16": "af40082660cea5c5"
+  },
+  "split_seed": 20261216,
+  "placebo_seed": 20261217,
+  "placebo_resamples": 1000,
+  "bootstrap_seed": 20261214,
+  "bootstrap_resamples": 10000
+}
