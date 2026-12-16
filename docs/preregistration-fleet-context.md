@@ -99,8 +99,8 @@ factor from `C`'s anchor factors:
   before interpretation. Local CPU may be used only if a pre-run smoke shows GPU unavailable, and the
   deviation is recorded before the run.
 - **Mandatory replication cell:** in the same run, refit the direct delta arm on `abc` and require the
-  recorded point reserve **5,211,802** (to the same recorded precision); if it does not match, stop before
-  interpreting any fleet result.
+  recorded point reserve **5,211,802.46** within **0.1% relative tolerance** (amended pre-outcome 2026-12-16;
+  see §7); if it does not match, stop before interpreting any fleet result.
 - **Harness fidelity gate:** the in-run `none` arm's paired closer-than-Chain-Ladder rate and median
   absolute error on the 464 units must reproduce the recorded direct arm's **38.8%** and **162.6%** (to the
   recorded one-decimal precision); otherwise stop and report a harness issue.
@@ -177,3 +177,13 @@ re-tune.
 - R3 is a guard, not a competing arm: a positive result from a context-only null would mean the guard is
   broken under the pre-registered stop rule and is not interpreted.
 - `IncurLoss` only, same frozen columns/anchors as the recorded fleet; no paid-column or P2/P3 re-test.
+
+## 7. Amendment — numerical tolerance on the `abc` replication gate (2026-12-16, pre-outcome)
+
+Before any fleet unit was fitted, the GPU smoke passed (one unit, all seven arms, 27.6 s, 0.92 GB peak GPU
+memory; R1/R2/R5 audits clean) but the exact-integer `abc` replication gate failed: the recorded direct `abc`
+reserve is 5,211,802.46; the current local CPU (`torch 2.15`) gave 5,211,805.55 (0.00006% drift) and the GPU
+(`torch 2.11+cu128`, RTX PRO 4000) gave 5,214,040.55 (0.043% drift). This is cross-environment numerical drift,
+not a harness/code difference; no fleet unit outcome was inspected. The maintainer approved amending the
+`abc` gate to **0.1% relative tolerance** (constant `ABC_REL_TOLERANCE = 0.001`, recorded in the artifact) while
+leaving the primary endpoint, paired comparisons, bar and falsifier unchanged.

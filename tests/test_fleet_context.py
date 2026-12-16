@@ -126,6 +126,13 @@ def test_unit_record_runs_seven_arms_with_stub_and_audits(real_data) -> None:
     assert rec["arms"]["none"]["reserve"] == pytest.approx(rec["chainladder"], rel=1e-9, abs=1e-9)
 
 
+def test_abc_relative_tolerance_constant_supports_measured_cross_device_drift() -> None:
+    # Measured GPU drift 0.043% and local CPU drift 0.00006% must sit inside the approved 0.1% tolerance.
+    assert fc.ABC_REL_TOLERANCE == pytest.approx(0.001)
+    assert abs(5214040.553352 - fc.MANDATORY_ABC_RESERVE) / fc.MANDATORY_ABC_RESERVE <= fc.ABC_REL_TOLERANCE
+    assert abs(5211805.550915925 - fc.MANDATORY_ABC_RESERVE) / fc.MANDATORY_ABC_RESERVE <= fc.ABC_REL_TOLERANCE
+
+
 def _base_metrics() -> dict:
     return {
         "arms": {

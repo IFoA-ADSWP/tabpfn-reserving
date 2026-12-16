@@ -169,12 +169,15 @@ def _abc_replication(device: str) -> dict:
     model.fit(X, y)
     out = arm.reserve_direct(model, tri, anchor, 0, np.random.default_rng(0), target="delta")
     reserve = float(out["reserve"])
+    rel_diff = abs(reserve - fc.MANDATORY_ABC_RESERVE) / fc.MANDATORY_ABC_RESERVE
     return {
         "triangle": "abc", "anchor": int(anchor), "n_train_rows": int(len(y)),
         "reserve": reserve, "rounded": int(round(reserve)),
         "expected_reserve": fc.MANDATORY_ABC_RESERVE,
         "expected_rounded": fc.MANDATORY_ABC_ROUNDED,
-        "passed": bool(int(round(reserve)) == fc.MANDATORY_ABC_ROUNDED),
+        "relative_difference": float(rel_diff),
+        "relative_tolerance": float(fc.ABC_REL_TOLERANCE),
+        "passed": bool(rel_diff <= fc.ABC_REL_TOLERANCE),
     }
 
 
@@ -310,7 +313,7 @@ def _findings(artifact: dict, out_dir: pathlib.Path) -> str:
 | `same_lob` primary gain over shuffled placebo | {sh['estimate_pp']:+.2f}pp (cluster 95% CI [{sh['cluster_ci95_pp'][0]:+.2f}, {sh['cluster_ci95_pp'][1]:+.2f}]) |
 | R3 guard broken | **{m['guard']['guard_broken']}** (null same_lob beats self={m['guard']['null_same_lob_beats_self']}, null random beats self={m['guard']['null_random_beats_self']}) |
 | harness fidelity gate | **{fid['passed']}** (observed {fid['observed_closer_rate_pct']}% / {fid['observed_median_abs_error_pct']:.1f}% vs recorded {fid['recorded_closer_rate_pct']}% / {fid['recorded_median_abs_error_pct']:.1f}%) |
-| `abc` replication cell | **{artifact['abc_replication']['passed']}** ({artifact['abc_replication']['reserve']:,.2f} vs expected {artifact['abc_replication']['expected_reserve']:,.2f}) |
+| `abc` replication cell | **{artifact['abc_replication']['passed']}** ({artifact['abc_replication']['reserve']:,.2f} vs expected {artifact['abc_replication']['expected_reserve']:,.2f}; rel diff {artifact['abc_replication']['relative_difference']:.4%}, tolerance {artifact['abc_replication']['relative_tolerance']:.1%}) |
 | falsifier hit | **{v['falsifier_hit']}** |
 | verdict / decision | **{v['verdict']}** / **{v['decision']}** — {decision_text} |
 
@@ -462,7 +465,8 @@ def main() -> int:
     }
     abc = _abc_replication(args.device)
     say(f"abc replication gate: reserve={abc['reserve']:.6f} rounded={abc['rounded']} "
-        f"expected={abc['expected_rounded']} passed={abc['passed']}")
+        f"expected={abc['expected_reserve']:.6f} rel_diff={abc['relative_difference']:.6%} "
+        f"tol={abc['relative_tolerance']:.3%} passed={abc['passed']}")
     if not abc["passed"]:
         say("REFUSED: mandatory abc replication cell did not match the recorded direct reserve")
         return 2
