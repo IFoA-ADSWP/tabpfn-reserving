@@ -1,9 +1,10 @@
 # Pre-registration — P2: per-cell paid-increment hurdle
 
-**Status:** Approved protocol, 2026-12-16. The **target and binary event are fixed by maintainer decision**:
-per-cell incremental `CumPaidLoss`, binary event `increment > 0` vs `increment <= 0`. The **bar and
-falsifier were approved by the maintainer on 2026-12-16**; the run is recorded on #44 with no re-tuning after
-outcomes.
+**Status:** Approved protocol, 2026-12-16, with a **pre-outcome device amendment** (§9): the maintainer
+approved running the recorded experiment on one rented CUDA GPU instead of the originally approved local CPU.
+The **target and binary event are fixed by maintainer decision**: per-cell incremental `CumPaidLoss`, binary
+event `increment > 0` vs `increment <= 0`. The **bar and falsifier were approved by the maintainer on
+2026-12-16**; the run is recorded on #44 with no re-tuning after outcomes.
 **Ticket:** [#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44) (P2); depends on the landed P2a
 count [#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43) (`0945e95`, PR #48).
 
@@ -81,8 +82,9 @@ limitation and a pre-stated diagnostic (report the actual future negative-increm
 
 ### Model and fitting
 
-- Model pin: **TabPFN-3.5**, `tabpfn==9.0.0`, local open weights, `device="cpu"`, default inference
-  configuration; no tuning, no Thinking mode, no fine-tuning, no API calls, no GPU.
+- Model pin: **TabPFN-3.5**, `tabpfn==9.0.0`, local open weights, default inference configuration; no
+  tuning, no Thinking mode, no fine-tuning, no API calls. Device: originally `device="cpu"`; amended before
+  outcomes to one rented CUDA GPU (§9).
 - Fit **one binary `TabPFNClassifier`** per unit on the per-cell training labels and **one positive-severity
   `TabPFNRegressor`** on the subset with `increment > 0`, using the same anchor-time features.
 - **One-class fallback (fixed):** if a unit has only one class in its training labels, skip the classifier fit
@@ -159,10 +161,12 @@ authorised by this protocol.
 
 ## 7. Cost
 
-Local CPU only, no tokens or GPU. Per unit: one classifier + one positive-severity regressor (two fits) plus
-one paid bar-bins baseline fit; at the recorded scale roughly two–three fits per unit on 455 units, expected
-roughly **1–4 h CPU** depending on baseline and severity fits (P2a/DeerFlow estimate; confirm by one-unit
-smoke before the full run). No API or GPU spend.
+Originally local CPU only, no tokens or GPU; amended before outcomes (§9) to one rented CUDA GPU (~$0.3/hour
+ceiling, expected under ~$0.25 for the short run), still with no hosted API tokens. Per unit: one classifier
++ one positive-severity regressor (two fits) plus one paid bar-bins baseline fit on 455 units; one-unit CPU
+smoke took ~14.7 s and the partial CPU run reached 26/455 units before cancellation, consistent with roughly
+1–3 h CPU sequential; the GPU run uses local CUDA workers and is expected to finish in well under an hour
+including provisioning. No hosted API spend.
 
 ## 8. What would change the recommendation
 
@@ -171,3 +175,14 @@ smoke before the full run). No API or GPU spend.
 - If the one-class fallback count is materially different from the P2a estimate (~120/464), stop and report
   the discrepancy before fitting.
 - This protocol does not authorise the deferred hosted Thinking-mode pilot (#46) or any other route.
+
+## 9. Amendment — device change before outcomes (2026-12-16)
+
+After the local CPU run had written 26/455 partial units (no paired analysis or outcome verdict had been
+computed), the maintainer directed cancelling it and running on GPU. The partial CPU run was killed and its
+partial directory discarded before any result analysis. This amendment changes **only the compute device**
+from local CPU to one rented CUDA GPU (local open weights, same `tabpfn==9.0.0` TabPFN-3.5 model, same
+default inference configuration, same 300 draws/seed 0, same paired baseline and same 90/95 bar and
+falsifier). The 455-unit sample, exclusions, negative-increment rule, one-class fallback, `log1p` severity
+scale and all endpoints remain unchanged; no outcome has been inspected. GPU spend is capped by a per-hour
+offer ceiling and the rented instance is destroyed on completion.

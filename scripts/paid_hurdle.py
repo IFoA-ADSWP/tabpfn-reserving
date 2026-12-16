@@ -13,9 +13,11 @@ must be `exact` and draws method `bar-bins` on every unit.
 
 The script refuses (exit 2) before any model fit if the frozen cohort does not validate, the 9-unit
 exclusion list does not match the data, or the 455-unit paid sample has a missing future increment. All
-model work is local CPU only: no API calls, no tokens, no GPU.
+model work is local open weights (no API calls): device defaults to CPU; `--device cuda` is the
+maintainer-approved pre-outcome amendment for the recorded run.
 
-    .venv/bin/python scripts/paid_hurdle.py                  # 455-unit run (resumable)
+    .venv/bin/python scripts/paid_hurdle.py                  # 455-unit run (resumable, CPU)
+    .venv/bin/python scripts/paid_hurdle.py --device cuda --workers 8
     .venv/bin/python scripts/paid_hurdle.py --workers 4      # local CPU worker processes
     .venv/bin/python scripts/paid_hurdle.py --validate-only  # cohort/sample validation gate only
     .venv/bin/python scripts/paid_hurdle.py --register-only  # write UNTESTED run record, no fits
@@ -125,12 +127,38 @@ def device_info(device: str) -> dict:
         import torch
     except Exception as exc:  # noqa: BLE001
         return {"device": device, "error": f"{type(exc).__name__}: {exc}"}
-    return {
+    cuda_available = bool(torch.cuda.is_available())
+    info = {
         "device": device,
         "torch": torch.__version__,
-        "cuda_available": bool(torch.cuda.is_available()),
+        "torch_cuda": getattr(torch.version, "cuda", None),
+        "cuda_available": cuda_available,
         "mps_available": bool(getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()),
+        "gpu_names": [],
     }
+    if cuda_available:
+        info["gpu_names"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    return info
+
+
+def _require_device(device: str) -> str | None:
+    """Return a refusal reason if the requested local device is not actually usable."""
+    if device == "cpu":
+        return None
+    if device != "cuda":
+        return f"unknown device {device!r}"
+    try:
+        import torch
+    except Exception as exc:  # noqa: BLE001
+        return f"PyTorch is not importable: {type(exc).__name__}: {exc}"
+    if not torch.cuda.is_available():
+        return "torch.cuda.is_available() is False"
+    try:
+        a = torch.ones((8, 8), device="cuda")
+        float((a @ a).sum())
+    except Exception as exc:  # noqa: BLE001
+        return f"CUDA kernel test failed: {type(exc).__name__}: {exc}"
+    return None
 
 
 def _load_paid_triangle(sample, row) -> Triangle:
@@ -773,8 +801,8 @@ def main() -> int:
     ap.add_argument("--draw-seed", type=int, default=DEFAULT_DRAW_SEED)
     ap.add_argument("--resamples", type=int, default=DEFAULT_RESAMPLES)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    ap.add_argument("--device", choices=("cpu",), default="cpu",
-                    help="local CPU only (pre-registered; no GPU/API spend)")
+    ap.add_argument("--device", choices=("cpu", "cuda"), default="cpu",
+                    help="local Torch device; default cpu, cuda via pre-outcome amendment (no API spend)")
     ap.add_argument("--workers", type=int, default=1,
                     help="number of parallel unit-shard worker processes (default 1, sequential)")
     ap.add_argument("--worker-index", type=int, default=None, help=argparse.SUPPRESS)
@@ -811,6 +839,8 @@ def main() -> int:
         "model_cache_dir": os.environ.get("TABPFN_MODEL_CACHE_DIR"),
         "compute": device_info(args.device),
     }
+    if args.device == "cuda":
+        env["gpu"] = device_info(args.device)
     command = ".venv/bin/python scripts/paid_hurdle.py" + (
         " " + " ".join(sys.argv[1:]) if len(sys.argv) > 1 else ""
     )
@@ -863,6 +893,11 @@ def main() -> int:
     out_dir = args.out_dir or (_ROOT / "results" / "runs" / run_id)
     if not out_dir.is_absolute():
         out_dir = _ROOT / out_dir
+
+    reason = _require_device(args.device)
+    if reason:
+        say(f"REFUSED: requested device {args.device!r} is unusable: {reason}")
+        return 2
 
     if args.worker_index is not None:
         if args.worker_count is None or int(args.worker_count) <= 0:
