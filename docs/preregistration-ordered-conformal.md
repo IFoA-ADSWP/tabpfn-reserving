@@ -1,8 +1,8 @@
 # Pre-registration — P3: ordered / cluster-blocked conformal recalibration
 
-**Status:** Draft protocol, 2026-12-16. The design and proposed bar/falsifier await maintainer sign-off; no
-analysis is authorised until that sign-off is recorded on #45. No model fit, API call, or GPU spend is
-involved.
+**Status:** **Executed 2026-12-16 — REFUTED / No-go** (see §8). Approved protocol; the maintainer approved
+the design, bar and falsifier on 2026-12-16. No model fit, API call, or GPU spend was involved; local CPU
+arithmetic was sufficient (GPU was offered but unnecessary). No re-tuning after outcomes.
 **Ticket:** [#45](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/45) (P3); builds on the recorded
 coverage and calibration evidence (#8, #21, #32) and follows the closed P2 route (#44).
 
@@ -95,7 +95,7 @@ or `lo'_{j,p} > hi'_{j,p}`, that is an invalid calibration result and is reporte
   |gap| **4.3%** and its recorded placebo **5.5%** (from `results/fleet/CALIBRATION.md`; a different,
   non-cluster-blocked split, so it is a benchmark, not a paired test).
 
-## 4. Endpoints and bar (PROPOSED — PENDING maintainer sign-off)
+## 4. Endpoints and bar (approved by maintainer 2026-12-16)
 
 **Primary endpoint.** Held-out mean absolute coverage gap over the four recorded levels:
 
@@ -107,7 +107,7 @@ Coverage at each level is the fraction of evaluation units with `actual` inside 
 Report pre-calibration and post-calibration values; the pre-registered bar and falsifier below use the
 recorded 4.3% / 5.5% benchmarks rather than a hand-picked new threshold.
 
-**Proposed bar (CONFIRMED only if ALL hold):**
+**Approved bar (CONFIRMED only if ALL hold):**
 
 1. **Beats the widening benchmark and placebo:** held-out `gap_pct` **< 4.3%** (better than the recorded
    coverage-matched widening) **and** the one-sided permutation p-value is **< 0.05** (observed gap below the
@@ -122,7 +122,7 @@ recorded 4.3% / 5.5% benchmarks rather than a hand-picked new threshold.
    (`s_lo,p * lo_p`, `s_hi,p * hi_p`, using `CALIBRATION.md` scales 50: 0.52/2.32, 75: 0.71/1.97,
    90: 0.92/2.38, 95: 0.94/2.68); every adjusted interval is finite with `lo' < hi'`.
 
-**Proposed falsifier (REFUTED if EITHER):**
+**Approved falsifier (REFUTED if EITHER):**
 
 1. **No better than placebo:** held-out `gap_pct` is **>= 5.5%** (the recorded widening placebo) **or**
    the one-sided permutation p-value is **>= 0.05** (not distinguishable from the permutation placebo
@@ -172,5 +172,30 @@ report the power boundary; do not re-tune.
 ## 7. Cost and authorisation
 
 Local CPU arithmetic only; expected well under an hour (minutes of computation plus tests/record), no
-tokens or GPU. The protocol authorises no run until the maintainer records sign-off on the proposed
-bar/falsifier on #45.
+tokens or GPU. Maintainer sign-off on the bar/falsifier was recorded on #45 on 2026-12-16; the run is
+authorised as recorded.
+
+## 8. Outcome (2026-12-16)
+
+**Recorded run:** `results/runs/20261216-013917_ordered-conformal/` (`FINDINGS.md`, `artifact.json`,
+`manifest.json`, `units.jsonl`, `run.log`) at commit `6a4ade4`, local CPU arithmetic (~1.5 s), no model
+fits/tokens/GPU. Frozen 464-unit / 257-triangle cohort and point-estimate reproduction validated; split
+calibration 228 units / 128 triangles, evaluation 236 units / 129 triangles (hashes matched).
+
+| endpoint | pre-calibration | post-calibration | comparator |
+|---|---:|---:|---|
+| held-out mean absolute gap (50/75/90/95) | 10.44% | **3.22%** | recorded widening 4.3%; recorded placebo 5.5%; permutation placebo mean 10.15%, p05 8.62%, **p = 0.0010** |
+| 90% coverage | 79.2% | **92.4%** (cluster CI 88.94–95.44) | band/bar |
+| 95% coverage | 86.4% | **98.7%** (cluster CI 97.05–100.00) | band/bar |
+| 95% tail miss upper / lower | 12.3% / 1.3% | 0.4% / 0.8% | — |
+| horizon-3 mean gap | 14.5% | 5.2% | horizon-3 90/95 72.0%/81.3% → 96.0%/97.3% |
+| paired gap difference (post − pre) | — | −7.22pp (cluster 95% CI [−12.66, −1.11]) | 2.3pp noise floor |
+
+**Width cap (median eval width, post vs recorded-widening cap):** 50% 906.7 vs 754.4 (**fail**); 75%
+1,563.6 vs 1,352.8 (**fail**); 90% 3,029.1 vs 3,039.9 (pass); 95% 7,307.2 vs 4,631.5 (**fail**). All
+adjusted bounds were finite with `lo' < hi'`; no clipping or isotonic repair.
+
+- **Verdict: REFUTED / No-go.** All coverage/depth bar checks pass, and the gap beats both the recorded
+  widening benchmark and the permutation placebo, but the pre-registered **width-cap falsifier is hit** at
+  three of four levels. No re-tuning of the score, split, horizon strata, placebo or width cap is
+  authorised; P3 (ordered/cluster-blocked conformal wrapper) is closed.
