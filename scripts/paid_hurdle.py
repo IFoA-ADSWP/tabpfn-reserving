@@ -93,7 +93,7 @@ EXCLUDED_UNITS = frozenset({
     "IncurLoss|k=7|GRNAME / LOB#480",
     "IncurLoss|k=6|GRNAME / LOB#622",
 })
-MIN_TRAIN_ROWS = 5
+MIN_TRAIN_ROWS = 1  # protocol fits all 455 units; no minimum-row exclusion
 
 
 def git_state() -> dict:
@@ -294,7 +294,7 @@ def _fit_unit(tri: Triangle, anchor: int, draws: int, draw_seed: int,
     X_base, y_base = direct_training_rows(tri, list(range(2, max(3, anchor))),
                                           target="delta", known_until=anchor)
     if len(y_base) < MIN_TRAIN_ROWS:
-        raise ValueError(f"too few paid baseline training rows ({len(y_base)})")
+        raise ValueError(f"no paid baseline training rows ({len(y_base)})")
     model = arm.make_model("local", device=device)
     model.fit(X_base, y_base)
     bar_out = arm.reserve_direct(

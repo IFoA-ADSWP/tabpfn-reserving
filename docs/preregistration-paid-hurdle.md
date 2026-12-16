@@ -109,7 +109,9 @@ limitation and a pre-stated diagnostic (report the actual future negative-increm
 
 **Primary paired baseline.** Fit the recorded bar-bins `TabPFNRegressor` direct Delta arm on the **paid**
 column, on the same 455 units/anchors/frozen window, 300 draws per unit, draw seed 0, target `"delta"`,
-using the recorded harness. This is a fresh paid coverage baseline (no paid coverage baseline exists on
+using the recorded harness. All 455 units are fitted with no additional minimum training-row filter beyond
+at least one finite row; one included unit (`IncurLoss|k=4|GRNAME / LOB#657`) has 4 paid baseline training
+rows and is kept (pre-outcome fix recorded in §9). This is a fresh paid coverage baseline (no paid coverage baseline exists on
 disk); it is fitted alongside P2 on exactly the same units and realised paid futures. Record the baseline's
 distribution route (`exact`/`bar-bins` expected) and verify it is `exact`/`bar-bins` on every unit before
 analysis; if not, stop and report the harness issue rather than comparing a changed route.
@@ -186,3 +188,10 @@ default inference configuration, same 300 draws/seed 0, same paired baseline and
 falsifier). The 455-unit sample, exclusions, negative-increment rule, one-class fallback, `log1p` severity
 scale and all endpoints remain unchanged; no outcome has been inspected. GPU spend is capped by a per-hour
 offer ceiling and the rented instance is destroyed on completion.
+
+**Second pre-outcome implementation fix (2026-12-16).** The first GPU attempt ran all 455 units in 6.9 min
+but refused a verdict because one unit (`IncurLoss|k=4|GRNAME / LOB#657`) has 4 paid baseline training rows,
+below the `MIN_TRAIN_ROWS=5` guard inherited from the R1/R3 scripts. This protocol specifies the same 455
+units with no minimum-row exclusion; the 4-row paid `TabPFNRegressor` fit was verified to run and return the
+required `exact` / `bar-bins` route, and the guard was lowered to 1 row. The refused partial run was not
+analysed for a verdict and its artifact is not used; the rerun is the recorded experiment.
