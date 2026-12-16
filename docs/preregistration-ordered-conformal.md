@@ -1,8 +1,8 @@
 # Pre-registration — P3: ordered / cluster-blocked conformal recalibration
 
-**Status:** Draft protocol, 2026-12-16. The design and proposed bar/falsifier await maintainer sign-off; no
-analysis is authorised until that sign-off is recorded on #45. No model fit, API call, or GPU spend is
-involved.
+**Status:** **Approved protocol, 2026-12-16.** The maintainer approved the design, bar and falsifier on
+2026-12-16; the run is authorised and recorded on #45 with no re-tuning after outcomes. No model fit, API
+call, or GPU spend is involved; local CPU arithmetic is sufficient (GPU was offered but is unnecessary).
 **Ticket:** [#45](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/45) (P3); builds on the recorded
 coverage and calibration evidence (#8, #21, #32) and follows the closed P2 route (#44).
 
@@ -95,7 +95,7 @@ or `lo'_{j,p} > hi'_{j,p}`, that is an invalid calibration result and is reporte
   |gap| **4.3%** and its recorded placebo **5.5%** (from `results/fleet/CALIBRATION.md`; a different,
   non-cluster-blocked split, so it is a benchmark, not a paired test).
 
-## 4. Endpoints and bar (PROPOSED — PENDING maintainer sign-off)
+## 4. Endpoints and bar (approved by maintainer 2026-12-16)
 
 **Primary endpoint.** Held-out mean absolute coverage gap over the four recorded levels:
 
@@ -107,7 +107,7 @@ Coverage at each level is the fraction of evaluation units with `actual` inside 
 Report pre-calibration and post-calibration values; the pre-registered bar and falsifier below use the
 recorded 4.3% / 5.5% benchmarks rather than a hand-picked new threshold.
 
-**Proposed bar (CONFIRMED only if ALL hold):**
+**Approved bar (CONFIRMED only if ALL hold):**
 
 1. **Beats the widening benchmark and placebo:** held-out `gap_pct` **< 4.3%** (better than the recorded
    coverage-matched widening) **and** the one-sided permutation p-value is **< 0.05** (observed gap below the
@@ -122,7 +122,7 @@ recorded 4.3% / 5.5% benchmarks rather than a hand-picked new threshold.
    (`s_lo,p * lo_p`, `s_hi,p * hi_p`, using `CALIBRATION.md` scales 50: 0.52/2.32, 75: 0.71/1.97,
    90: 0.92/2.38, 95: 0.94/2.68); every adjusted interval is finite with `lo' < hi'`.
 
-**Proposed falsifier (REFUTED if EITHER):**
+**Approved falsifier (REFUTED if EITHER):**
 
 1. **No better than placebo:** held-out `gap_pct` is **>= 5.5%** (the recorded widening placebo) **or**
    the one-sided permutation p-value is **>= 0.05** (not distinguishable from the permutation placebo
@@ -172,5 +172,5 @@ report the power boundary; do not re-tune.
 ## 7. Cost and authorisation
 
 Local CPU arithmetic only; expected well under an hour (minutes of computation plus tests/record), no
-tokens or GPU. The protocol authorises no run until the maintainer records sign-off on the proposed
-bar/falsifier on #45.
+tokens or GPU. Maintainer sign-off on the bar/falsifier was recorded on #45 on 2026-12-16; the run is
+authorised as recorded.
