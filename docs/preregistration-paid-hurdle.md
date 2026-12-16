@@ -1,10 +1,10 @@
 # Pre-registration — P2: per-cell paid-increment hurdle
 
-**Status:** Approved protocol, 2026-12-16, with a **pre-outcome device amendment** (§9): the maintainer
-approved running the recorded experiment on one rented CUDA GPU instead of the originally approved local CPU.
-The **target and binary event are fixed by maintainer decision**: per-cell incremental `CumPaidLoss`, binary
-event `increment > 0` vs `increment <= 0`. The **bar and falsifier were approved by the maintainer on
-2026-12-16**; the run is recorded on #44 with no re-tuning after outcomes.
+**Status:** **Executed 2026-12-16 — REFUTED / No-go** (see §10). Approved protocol with a pre-outcome device
+amendment (§9): the maintainer approved running the recorded experiment on one rented CUDA GPU instead of the
+originally approved local CPU. The **target and binary event are fixed by maintainer decision**: per-cell
+incremental `CumPaidLoss`, binary event `increment > 0` vs `increment <= 0`. The **bar and falsifier were
+approved by the maintainer on 2026-12-16**; the run is recorded on #44 with no re-tuning after outcomes.
 **Ticket:** [#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44) (P2); depends on the landed P2a
 count [#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43) (`0945e95`, PR #48).
 
@@ -195,3 +195,37 @@ below the `MIN_TRAIN_ROWS=5` guard inherited from the R1/R3 scripts. This protoc
 units with no minimum-row exclusion; the 4-row paid `TabPFNRegressor` fit was verified to run and return the
 required `exact` / `bar-bins` route, and the guard was lowered to 1 row. The refused partial run was not
 analysed for a verdict and its artifact is not used; the rerun is the recorded experiment.
+
+## 10. Outcome (2026-12-16)
+
+**Recorded run:** `results/runs/20261216-005328_paid-hurdle/` (`FINDINGS.md`, `artifact.json`,
+`manifest.json`, `units.jsonl`), commit `de00114`, one RTX PRO 4000 GPU, 8 workers, 455/455 units in 250
+triangles, 0 errors; baseline route `exact`/`bar-bins` on 455/455; 300 draws/unit, seed 0; cluster bootstrap
+B = 10,000, seed 20261214. Frozen cohort and recorded point-estimate reproduction gates passed; the 9
+pre-declared partial-future units were excluded.
+
+| endpoint | hurdle | paired paid bar-bins baseline |
+|---|---|---|
+| 50% coverage | 37.6% | 43.7% |
+| 75% coverage | 60.9% | 65.3% |
+| **90% coverage** (bar [87.8, 92.2]) | **79.3%** (outside) | 81.8% |
+| **95% coverage** (bar [92.8, 97.2]) | **85.7%** (outside; ≤86% falsifier hit) | 88.8% |
+| 99% coverage | 93.2% | 94.7% |
+| 95% tail miss | lower 11.9%, upper 2.4% | lower 2.4%, upper 8.8% |
+| 99% tail miss | lower 5.9%, upper 0.9% | lower 0.7%, upper 4.6% |
+| pinball (mean / median) | 2.14e52 / **195.8** | 1836 / **105.4** |
+| CRPS (mean / median) | 8.36e99 / **305,391** | 4751 / **300** |
+
+- **Verdict: REFUTED / No-go.** Both falsifier conditions hold: hurdle 95% coverage is 85.7% (≤86%) and
+  neither pinball nor CRPS is better than the paired paid bar-bins baseline (both paired mean differences
+  >0 with cluster 95% CIs entirely above zero). The hurdle also fails both coverage bands.
+- **Why it failed, measured:** the hurdle did not fix the baseline's distribution; it flipped the tail miss
+  to over-reservation (lower-tail miss 11.9% vs upper 2.4% at nominal 95%). Extreme positive-severity draws
+  from the log1p regressor dominate mean proper scores (179/455 units with CRPS > 1e10), while median
+  pinball and CRPS are also worse than the baseline.
+- **Pre-stated boundary diagnostics:** 128/455 units used the one-class fallback (127 all-positive plus the
+  1 degenerate-zero unit `IncurLoss|k=4|GRNAME / LOB#693`); 327 units fitted the classifier; 4.5% of future
+  paid increment cells were negative and remained in the non-positive/zero reconstruction class.
+- **Decision:** P2 (paid-increment hurdle) is **closed; do not re-tune the hurdle, target, severity scale
+  or fallback**. P3 (#45) and the deferred R7/#46 are not authorised by this protocol. Total P2 GPU spend
+  (including two failed setup/record attempts) was ~$0.141; the recorded run cost ~$0.054.

@@ -1,0 +1,21 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce from primitives: True
+paid analysis sample: 455/464 units; 9 pre-declared partial-future units excluded; future increments verified on all included units
+units already on disk: 0; draws/unit: 300; draw seed: 0; device: cuda; workers: 8
+parallel: 8 workers for 455 remaining units
+  worker 00 rc=0 log=worker-00.log
+  worker 01 rc=0 log=worker-01.log
+  worker 02 rc=0 log=worker-02.log
+  worker 03 rc=0 log=worker-03.log
+  worker 04 rc=0 log=worker-04.log
+  worker 05 rc=0 log=worker-05.log
+  worker 06 rc=0 log=worker-06.log
+  worker 07 rc=0 log=worker-07.log
+merged 455 unit records after parallel run in 10.8 min
+wrote 455 new units (455 total) in 10.8 min
+
+90% coverage hurdle: 79.34% (cluster CI [75.27, 83.33])
+95% coverage hurdle: 85.71% (cluster CI [82.13, 89.12])
+paired CRPS diff (hurdle - paid bar-bins): +8.357e+99
+falsifier hit: True; verdict: REFUTED / No-go
+wrote /workspace/tabpfn-reserving/results/runs/20261216-005328_paid-hurdle/FINDINGS.md, manifest.json, artifact.json, units.jsonl

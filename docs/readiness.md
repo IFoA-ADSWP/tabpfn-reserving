@@ -1,13 +1,15 @@
 # Project status — where the work stands
 
-> **Status:** updated 2026-12-15, after H0 (#32), R1 (#35), R2 (#24), R3 (#38) and the #23 embedding pilot.
+> **Status:** updated 2026-12-16, after H0 (#32), R1 (#35), R2 (#24), R3 (#38), #23 embedding pilot and
+> P2 paid-increment hurdle (#44).
 >
 > **Verdict now: the measurement work is complete for the negative paper; the remaining deliverable is the
 > paper itself.** There is no hackathon submission to make (#1 closed as not planned) and no CAS permission
 > request is being pursued for this research-only scope (#27 closed as not planned). The point estimate loses
 > to Chain Ladder; the distribution under-covers one-sidedly; Mack and the ODP bootstrap also under-cover;
 > and the pre-registered repair programme closed without fixing the distribution (R1 UNRESOLVED, R2 failed,
-> R3 **REFUTED / No-go**, #23 null pilot). Do not re-tune the closed routes.
+> R3 **REFUTED / No-go**, #23 null pilot, P2 paid-increment hurdle **REFUTED / No-go**). Do not re-tune the
+> closed routes.
 
 ## 0. Resuming this project
 
@@ -15,8 +17,10 @@ Written so that a reader with no previous session context can pick it up.
 
 **Read, in this order:** the top of [`../README.md`](../README.md) (what the project is and the current
 position) → this page → [`../results/runs/20261215-212211_r3-ladder/FINDINGS.md`](../results/runs/20261215-212211_r3-ladder/FINDINGS.md)
-(the final pre-registered result) → [`preregistration-structural-extrapolation.md`](preregistration-structural-extrapolation.md)
-(the protocol and outcomes) → `gh issue list --repo IFoA-ADSWP/tabpfn-reserving` (the worklist).
+and [`../results/runs/20261216-005328_paid-hurdle/FINDINGS.md`](../results/runs/20261216-005328_paid-hurdle/FINDINGS.md)
+(the pre-registered results) → [`preregistration-structural-extrapolation.md`](preregistration-structural-extrapolation.md)
+and [`preregistration-paid-hurdle.md`](preregistration-paid-hurdle.md) (the protocols and outcomes) →
+`gh issue list --repo IFoA-ADSWP/tabpfn-reserving` (the worklist).
 
 **Confirm the environment before believing anything else.** The rules are four: nothing is true until
 reproduced, the same command twice must give the same number, the baseline must reproduce the incumbent, and
@@ -24,7 +28,7 @@ no script issues a verdict it has no power to support.
 
 ```bash
 cd ~/projects/tabpfn-reserving
-.venv/bin/python -m pytest -q tests/       # 123 tests, seconds; NO token and NO model fit needed
+.venv/bin/python -m pytest -q tests/       # 131 tests, seconds; NO token and NO model fit needed
 .venv/bin/python scripts/check_figures.py  # no superseded figure unmarked
 ```
 
@@ -60,7 +64,7 @@ parallel worker processes; the code default remains `device="cpu"` and the froze
 - **Creativity:** the reframing of a loss triangle as a prediction problem; the measured depth-bias mechanism;
   the one-sided tail finding; and the negative measurement result with a closed pre-registered repair
   programme.
-- **Technical quality and reproducibility:** package, CLI, 123 tests, CI on 3.11/3.12, per-run records with
+- **Technical quality and reproducibility:** package, CLI, 131 tests, CI on 3.11/3.12, per-run records with
   commands/revisions/environments/fingerprints, and reproducibility checks. There is no lint/typecheck job in
   this repository's CI by design; `CODING_STANDARDS.md` says so explicitly.
 
@@ -96,14 +100,20 @@ parallel worker processes; the code default remains `device="cpu"` and the froze
      pinball and CRPS both worse; both falsifier conditions hit; **A4 closed for good; do not re-tune**.
    - **#23 embedding detector — UNRESOLVED null pilot:** 100 units in 58 triangles; miss 14.0%, above-95
      13.0%; AUCs 0.385–0.499; every cluster CI includes 0.5; permutation p 0.18–0.995; not scaled.
+   - **P2 paid-increment hurdle (#44) — REFUTED / No-go:** on the frozen 455 increment-complete units, 90/95
+     coverage **79.3% / 85.7%** vs paired paid bar-bins **81.8% / 88.8%**; 95% tail miss flipped to lower
+     11.9% / upper 2.4%; pinball and CRPS both worse (median pinball 195.8 vs 105.4, median CRPS 305,391 vs
+     300), with extreme log1p severity draws dominating means; both falsifier conditions hit; **P2 closed, do
+     not re-tune**.
    → `results/runs/20261215-154500_r1-level/FINDINGS.md`,
    `results/runs/20260919-bounded-target/FINDINGS.md`,
    `results/runs/20261215-212211_r3-ladder/FINDINGS.md`,
-   `results/runs/20260919-embedding-pilot/FINDINGS.md`, `preregistration-structural-extrapolation.md`.
+   `results/runs/20260919-embedding-pilot/FINDINGS.md`, `preregistration-structural-extrapolation.md`,
+   `results/runs/20261216-005328_paid-hurdle/FINDINGS.md`, `preregistration-paid-hurdle.md`.
 6. **Known limitations and future work (not blockers for the paper):** independent per-cell draws miss
    correlation structure (#15); clean timing measurement is parked (#9); the fleet-as-context arm (#10), the
-   regime map (#11), and the residual over-reserve mechanism (#17) are future work. Do not re-open R2, R3/A4
-   or the R1 level family.
+   regime map (#11), and the residual over-reserve mechanism (#17) are future work. Do not re-open R2, R3/A4,
+   P2 or the R1 level family.
 
 ## 4. What is genuinely done
 
@@ -137,15 +147,15 @@ A free read-only count on the frozen 464-unit cohort (per-cell incremental `CumP
 | order | task | why / target | cost | state |
 |---:|---|---|---|---|
 | **1** | **P2a — free target-choice count** ([#43](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/43)) | done — `results/runs/20261215-233609_paid-hurdle-target-count/FINDINGS.md`; recommends per-cell incremental `CumPaidLoss` with event `>0` vs `≤0`, positive-severity stage; origin-level is the fallback | read-only; no tokens/GPU | **done**; target sign-off needed on #44 |
-| **2** | **P2 — paid-development hurdle protocol** ([#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44)) | approved at [`preregistration-paid-hurdle.md`](preregistration-paid-hurdle.md): per-cell incremental `CumPaidLoss`, event `>0` vs `<=0`, 455-unit sample, fallback/negative rules, paired paid bar-bins baseline, approved bar/falsifier (2026-12-16) | writing only | **bar/falsifier approved**; run authorised |
-| **3** | **P2 pilot** | run the approved hurdle protocol on the frozen cohort | local CPU, no tokens/GPU (~1–3.4 h depending on target); amended pre-outcome to one CUDA GPU (~$0.2–0.3) | in progress on `feat/44-paid-hurdle`; CPU partial run cancelled, GPU rerun after 4-row baseline-guard fix |
-| **4** | **P3 — ordered / cluster-blocked conformal** ([#45](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/45)) | interval-only remedy on recorded draws; compare against the widening placebo and depth/horizon; can run in parallel if approved | ~2–3 h arithmetic, no model calls | needs maintainer sign-off |
+| **2** | **P2 — paid-development hurdle protocol** ([#44](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/44)) | approved at [`preregistration-paid-hurdle.md`](preregistration-paid-hurdle.md); executed and recorded at `results/runs/20261216-005328_paid-hurdle/FINDINGS.md`: per-cell incremental `CumPaidLoss`, event `>0` vs `<=0`, 455-unit sample, paired paid bar-bins baseline | local CPU approved, then pre-outcome GPU amendment (~$0.141 total across attempts) | **done — REFUTED / No-go**; close P2, do not re-tune |
+| **3** | **P2 pilot** | completed 455/455 units on one RTX PRO 4000 GPU (8 workers, 10.8 min fitting); 90/95 coverage 79.3% / 85.7%, median pinball/CRPS worse than paid bar-bins; both falsifiers hit | local CPU cancelled; recorded GPU run ~$0.054 | **done**; P2 closed |
+| **4** | **P3 — ordered / cluster-blocked conformal** ([#45](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/45)) | interval-only remedy on recorded draws; compare against the widening placebo and depth/horizon; can run in parallel if approved | ~2–3 h arithmetic, no model calls | still needs maintainer sign-off; not authorised by P2 |
 | **deferred** | **R7 — hosted Thinking-mode 232-unit pilot** ([#46](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/46)) | vendor-checkpoint diagnostic only; API-only quantiles, no full distribution; ~2.32M tokens for 232 units | tokens; no GPU | needs spend decision; not first |
 | **parked** | **#10 fleet-as-context, #11 regime map, #15 correlated draws, #17 mechanism, #9 timing, proper fine-tuning** | larger / longer-horizon routes; fine-tuning prior evidence only bounds small 3-pass runs | varied | not prerequisites for the next step |
 
 ### 5.3 What not to re-open
 
-R1 exposure-anchored level (UNRESOLVED), R2 bounded target (failed), R3 threshold ladder / A4 (REFUTED / No-go), #22 configuration cells, paid delta column, #25 row expansion, widening placebo, #23 embedding pilot, speed, and transfer of TabICL numbers. These are closed by recorded outcomes or are not evidence about TabPFN-3.5.
+R1 exposure-anchored level (UNRESOLVED), R2 bounded target (failed), R3 threshold ladder / A4 (REFUTED / No-go), P2 paid-increment hurdle (REFUTED / No-go), #22 configuration cells, paid delta column, #25 row expansion, widening placebo, #23 embedding pilot, speed, and transfer of TabICL numbers. These are closed by recorded outcomes or are not evidence about TabPFN-3.5.
 
 ## 6. Scope notes
 
