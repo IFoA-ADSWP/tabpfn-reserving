@@ -133,6 +133,13 @@ def test_abc_relative_tolerance_constant_supports_measured_cross_device_drift() 
     assert abs(5211805.550915925 - fc.MANDATORY_ABC_RESERVE) / fc.MANDATORY_ABC_RESERVE <= fc.ABC_REL_TOLERANCE
 
 
+def test_fidelity_gate_tolerance_supports_measured_gpu_drift() -> None:
+    assert fc.FIDELITY_TOLERANCE_PP == pytest.approx(0.2)
+    assert abs(38.793103448275865 - fc.RECORDED_CLOSER_RATE_PCT) <= fc.FIDELITY_TOLERANCE_PP
+    # Observed GPU run: median abs error 162.7 (rounded) vs recorded 162.6.
+    assert abs(162.7 - fc.RECORDED_MEDIAN_ABS_ERROR_PCT) <= fc.FIDELITY_TOLERANCE_PP
+
+
 def _base_metrics() -> dict:
     return {
         "arms": {

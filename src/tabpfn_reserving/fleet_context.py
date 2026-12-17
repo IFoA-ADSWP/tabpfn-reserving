@@ -39,6 +39,7 @@ ARMS = (
 MANDATORY_ABC_RESERVE = 5211802.45771684
 MANDATORY_ABC_ROUNDED = 5211802
 ABC_REL_TOLERANCE = 0.001  # 0.1% relative; maintainer-approved pre-outcome gate amendment 2026-12-16
+FIDELITY_TOLERANCE_PP = 0.2  # absolute pp tolerance; maintainer-approved pre-outcome gate amendment 2026-12-17
 RECORDED_CLOSER_RATE_PCT = 38.8
 RECORDED_MEDIAN_ABS_ERROR_PCT = 162.6
 BAR_CLOSER_GAIN_PP = 2.3
@@ -424,13 +425,22 @@ def metrics_from_records(rows: list[dict], *, resamples: int = BOOTSTRAP_RESAMPL
     # Harness fidelity: in-run none arm must reproduce recorded direct arm to recorded 1-dp precision.
     observed_closer = round(arm_stats["none"]["closer_rate"]["estimate_pct"], 1)
     observed_median_err = round(arm_stats["none"]["median_abs_error_pct"], 1)
+    observed_closer_raw = float(arm_stats["none"]["closer_rate"]["estimate_pct"])
+    observed_median_raw = float(arm_stats["none"]["median_abs_error_pct"])
     fidelity = {
         "recorded_closer_rate_pct": RECORDED_CLOSER_RATE_PCT,
-        "observed_closer_rate_pct": observed_closer,
+        "observed_closer_rate_pct": observed_closer_raw,
         "recorded_median_abs_error_pct": RECORDED_MEDIAN_ABS_ERROR_PCT,
-        "observed_median_abs_error_pct": observed_median_err,
-        "passed": bool(observed_closer == round(RECORDED_CLOSER_RATE_PCT, 1)
-                       and observed_median_err == round(RECORDED_MEDIAN_ABS_ERROR_PCT, 1)),
+        "observed_median_abs_error_pct": observed_median_raw,
+        "observed_closer_rate_rounded_1dp": observed_closer,
+        "observed_median_abs_error_rounded_1dp": observed_median_err,
+        "tolerance_pp": FIDELITY_TOLERANCE_PP,
+        "closer_difference_pp": float(abs(observed_closer_raw - RECORDED_CLOSER_RATE_PCT)),
+        "median_error_difference_pp": float(abs(observed_median_raw - RECORDED_MEDIAN_ABS_ERROR_PCT)),
+        "passed": bool(
+            abs(observed_closer_raw - RECORDED_CLOSER_RATE_PCT) <= FIDELITY_TOLERANCE_PP
+            and abs(observed_median_raw - RECORDED_MEDIAN_ABS_ERROR_PCT) <= FIDELITY_TOLERANCE_PP
+        ),
     }
     horizon_breakdown = {}
     for h in sorted(set(horizons.tolist())):

@@ -102,8 +102,9 @@ factor from `C`'s anchor factors:
   recorded point reserve **5,211,802.46** within **0.1% relative tolerance** (amended pre-outcome 2026-12-16;
   see §7); if it does not match, stop before interpreting any fleet result.
 - **Harness fidelity gate:** the in-run `none` arm's paired closer-than-Chain-Ladder rate and median
-  absolute error on the 464 units must reproduce the recorded direct arm's **38.8%** and **162.6%** (to the
-  recorded one-decimal precision); otherwise stop and report a harness issue.
+  absolute error on the 464 units must match the recorded direct arm's **38.8%** and **162.6%** within an
+  absolute tolerance of **±0.2pp** on each (amended pre-outcome 2026-12-17; see §7); otherwise stop and
+  report a harness issue.
 
 ## 4. Endpoints and bar (approved by maintainer 2026-12-16)
 
@@ -187,3 +188,13 @@ reserve is 5,211,802.46; the current local CPU (`torch 2.15`) gave 5,211,805.55 
 not a harness/code difference; no fleet unit outcome was inspected. The maintainer approved amending the
 `abc` gate to **0.1% relative tolerance** (constant `ABC_REL_TOLERANCE = 0.001`, recorded in the artifact) while
 leaving the primary endpoint, paired comparisons, bar and falsifier unchanged.
+
+## 8. Amendment — tolerance on the harness-fidelity gate (2026-12-17, pre-outcome)
+
+A full GPU run at commit `247fb3f` completed 464/464 units in 15.1 min with zero unit errors and clean
+R1–R5 audits, but refused the verdict at the harness-fidelity gate: the in-run `none` arm reproduced the
+recorded closer-than-Chain-Ladder rate (38.8%) but its median absolute error was 162.7% vs the recorded
+162.6% (0.1pp GPU numerical drift). No context-arm result or verdict was inspected, and the refused partial
+run's units are not used. The maintainer approved amending the harness-fidelity gate to **±0.2pp absolute**
+on both recorded values (constant `FIDELITY_TOLERANCE_PP = 0.2`, recorded in the artifact), leaving the
+primary endpoint, paired comparisons, bar and falsifier unchanged; a clean full run is being executed.
