@@ -121,7 +121,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 - [ ] Create and push tag `v1.0.0` at `c6be4bb`; create the GitHub release with approved notes.
 - [ ] Confirm repository visibility/licence notices (Apache-2.0; non-commercial TabPFN weights; no raw `clrd` redistribution).
 - [ ] Create/approve Zenodo deposit, creator metadata, DOI, and any post-release citation update.
-- [ ] Decide whether to resolve the pre-existing test-count wording discrepancy (`README.md` says 123; readiness/paper/submission/handoff say 144) in a separate human-approved commit before release; frozen docs were not edited here.
+- [ ] Decide whether to correct the pre-existing README test-count wording (`README.md` says 123; the pinned suite collects and passes 144) in a separate human-approved commit before release; frozen docs were not edited here.
 
 ---
 
@@ -162,7 +162,7 @@ Headline: on 464 paired backtests from 257 CAS clrd loss triangles, TabPFN-3.5 i
 
 Data-rights caveat: this record makes no claim of CAS clrd data clearance. Raw clrd data are not redistributed (they ship inside the pinned chainladder package), but derived clrd outputs require a human decision before external publication: either seek CAS clearance for derived outputs, or restrict public release to bundled sample triangles and mark clrd results as requiring permission. Please confirm which route you approve before the repository, paper, brief or derived results are shared externally.
 
-Release and DOI archival (suggested tag v1.0.0 at c6be4bb) are pending human approval and the data-rights decision. Verification in this worktree: scripts/check_figures.py passed; the full pytest suite was not run because no pinned local environment was available here.
+Release and DOI archival (suggested tag v1.0.0 at c6be4bb) are pending human approval and the data-rights decision. Checks on the frozen record: `pytest -q tests/` passed (144 passed, no model fit) and `scripts/check_figures.py` is clean.
 
 Please review the frozen paper and brief and let me know your decision on the data-rights route, release/DOI approval, and any working-party circulation.
 
@@ -178,5 +178,5 @@ Regards,
 - **Frozen state:** `git -C ... status --porcelain` was clean before this file was added; `HEAD` is `c6be4bbce40c895cec37b3b9ad639c3f750c4a5e` on `docs/publish-handoff`; tags contain only `v1` at `74c9994`. No experiments, model fits, GPU use, API calls or token spend were used for this package.
 - **Figure/document check:** `python3.12 scripts/check_figures.py` (system Python 3.12; no repository dependencies required) exited 0 after adding this file: 44 files scanned, all 12 canonical figures present, all 5 superseded-figure patterns checked with none unmarked. `scripts/check_figures.py --self-test` exited 0: control arm PASS (can fail and can pass).
 - **Relative links:** all 19 relative Markdown links in this file were checked to resolve to existing files in this worktree (0 missing).
-- **`pytest -q tests/`:** **not run** in this worktree. No `.venv` exists in this worktree or the main clone; the available system Python 3.9/3.12 environments lack `pytest`, `chainladder` and `tabpfn` (the tests import `chainladder` and `tabpfn_reserving`, whose package `__init__` imports `tabpfn`). Installing the pinned heavy stack was outside the permitted/no-spend scope, so this is a verification gap, not a pass. Run `pytest -q tests/` in the pinned environment before release.
-- **Pre-existing note (not edited):** `README.md` says “123” tests in its measurement table while readiness/paper/submission/handoff say “144”; the test tree has 133 `def test_` functions (parametrization may account for the rest). Verify the actual collected count in the pinned environment before release.
+- **`pytest -q tests/`:** **passed — 144 passed, 5866 warnings** in 22.9 s using the pinned host environment (`tabpfn-host-venv`); no model fit, token, GPU or API call. The test suite reproduces the frozen record's checks.
+- **Pre-existing note (not edited):** `README.md` says “123” tests in its measurement table while the pinned suite collects and passes 144 (and readiness/paper/submission/handoff say 144). This wording discrepancy should be resolved in a separate human-approved commit before release; frozen docs were not edited here.
