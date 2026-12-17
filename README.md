@@ -6,7 +6,7 @@ forward pass.**
 An independent research project built with **[TabPFN-3.5](https://priorlabs.ai/technical-reports/tabpfn-3-5)**
 on loss reserving.
 
-> **Status: complete measurement study — the honest result is negative, and the repair routes are closed.**
+> **Status: complete measurement study — the honest result is negative, and the repair routes are closed. Project record frozen 17 December 2026.**
 > The package runs end to end; the reserve distribution is drawn from the model's own bar distribution and the
 > arithmetic reproduces the CAS package's Chain Ladder to the pound. The point estimate loses to Chain Ladder
 > (closer on 38.8% of 464 paired units), and the distribution under-covers at every level with a one-sided
@@ -26,7 +26,7 @@ on loss reserving.
 > [`docs/preregistration-ordered-conformal.md`](docs/preregistration-ordered-conformal.md)), and current
 > status and next steps are in [`docs/readiness.md`](docs/readiness.md).
 
-**Paper:** [`docs/paper/negative-measurement-study.md`](docs/paper/negative-measurement-study.md) — the negative measurement study, with evidence map and references.
+**Paper:** [`docs/paper/negative-measurement-study.md`](docs/paper/negative-measurement-study.md) — the negative measurement study, revised 17 December 2026 to include P2, P3 and E2b, with evidence map and references.
 
 ## Five minutes, if that is all you have
 
@@ -34,7 +34,7 @@ on loss reserving.
 2. **`results/figures/tail_asymmetry.png`** — where the truth lands inside the model's own predictive distribution: the miss is one-sided.
 3. **`results/figures/three_method_coverage.png`** — the same measurement for Mack's method and the ODP bootstrap on identical units: **none of the three covers**, and at 90/95 Mack's is the worst.
 4. **One command** — `python -m tabpfn_reserving abc --distribution` prints a reserve, its distribution and its quantiles beside Mack's and the bootstrap's, and writes its own run record.
-5. **The repair programme is closed** — [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md) records the pre-registered bars and outcomes; R3 is **REFUTED / No-go** in [`results/runs/20261215-212211_r3-ladder/FINDINGS.md`](results/runs/20261215-212211_r3-ladder/FINDINGS.md).
+5. **The repair programme is closed** — [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md), [`docs/preregistration-paid-hurdle.md`](docs/preregistration-paid-hurdle.md), [`docs/preregistration-ordered-conformal.md`](docs/preregistration-ordered-conformal.md) and [`docs/preregistration-fleet-context.md`](docs/preregistration-fleet-context.md) record the pre-registered bars and outcomes; R3, P2, P3 and E2b are **REFUTED / No-go** with run records under `results/runs/`.
 6. **The two documents a reviewer needs**: [`docs/submission.md`](docs/submission.md) (the third-party description) and [`results/prior-art/FINDINGS.md`](results/prior-art/FINDINGS.md) (**what is new here, and what is attributed**).
 
 ## In plain terms

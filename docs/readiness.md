@@ -3,8 +3,8 @@
 > **Status:** updated 2026-12-17, after H0 (#32), R1 (#35), R2 (#24), R3 (#38), #23 embedding pilot,
 > P2 paid-increment hurdle (#44), P3 ordered conformal (#45) and E2b fleet-as-context (#10).
 >
-> **Verdict now: the measurement work is complete for the negative paper; the remaining deliverable is the
-> paper itself.** There is no hackathon submission to make (#1 closed as not planned) and no CAS permission
+> **Verdict now: the measurement work and negative paper are complete; project record frozen 17 December
+> 2026.** There is no hackathon submission to make (#1 closed as not planned) and no CAS permission
 > request is being pursued for this research-only scope (#27 closed as not planned). The point estimate loses
 > to Chain Ladder; the distribution under-covers one-sidedly; Mack and the ODP bootstrap also under-cover;
 > and the pre-registered repair programme closed without fixing the distribution (R1 UNRESOLVED, R2 failed,
