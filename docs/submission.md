@@ -2,7 +2,7 @@
 
 *A description of what this project does, detailed enough for a third-party developer to follow it.
 Everything here is verifiable from the repository. (The filename is historical; there is no hackathon
-submission.)*
+submission.)* **Project record frozen 17 December 2026.**
 
 ## What it is
 
@@ -120,13 +120,11 @@ must reproduce the incumbent before any comparison means anything.
   coverage gap fell from 10.44% to 3.22% (recorded widening 4.3%, permutation placebo p=0.0010), 90/95
   coverage reached 92.4%/98.7%, and horizon-3 gap fell from 14.5% to 5.2%, but median interval width
   exceeded the pre-stated recorded-widening cap at 50/75/95 (7,307 vs 4,631 at 95%); the width-cap falsifier
-  hit and the route is closed. Full record:
-  `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`,
-  **E2b** fleet-as-context (#10) is **REFUTED / No-go**: up to 256 transition rows from other triangles
-  raised closer-than-CL to 50.0% vs 38.8% and lowered median error to 126.5% vs 162.7%, but mean absolute
-  error blew up to 46,696% vs Chain Ladder 476.9% and the R3 context-only nulls beat the self-fit (45.7% /
-  43.8% vs 38.8%) → guard broken; the route is closed without interpretation as a win. Full record:
-  `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`,
+  hit and the route is closed. **E2b** fleet-as-context (#10) is **REFUTED / No-go**: up to 256 transition
+  rows from other triangles raised closer-than-CL to 50.0% vs 38.8% and lowered median error to 126.5% vs
+  162.7%, but mean absolute error blew up to 46,696% vs Chain Ladder 476.9% and the R3 context-only nulls
+  beat the self-fit (45.7% / 43.8% vs 38.8%) → guard broken; the route is closed without interpretation as a
+  win. Full record: `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`,
   `docs/preregistration-ordered-conformal.md`, `docs/preregistration-fleet-context.md`,
   `results/runs/20261215-212211_r3-ladder/FINDINGS.md`,
   `results/runs/20261216-005328_paid-hurdle/FINDINGS.md`,
