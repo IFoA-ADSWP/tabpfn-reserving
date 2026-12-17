@@ -28,6 +28,8 @@ on loss reserving.
 
 **Paper:** [`docs/paper/negative-measurement-study.md`](docs/paper/negative-measurement-study.md) — the negative measurement study, revised 17 December 2026 to include P2, P3 and E2b, with evidence map and references.
 
+**Hand-off brief:** [`docs/handoff-brief.md`](docs/handoff-brief.md) ([PDF](docs/handoff-brief.pdf)) — two-page working-party executive summary of the frozen record.
+
 ## Five minutes, if that is all you have
 
 1. **[Did it work?](#did-it-work)** — the result, stated once, with what it does and does not mean.

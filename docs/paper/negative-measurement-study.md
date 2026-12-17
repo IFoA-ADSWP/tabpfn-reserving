@@ -3,6 +3,7 @@
 **Working paper / technical report** · 15 December 2026 (revised 17 December 2026; record frozen)  
 **Project:** IFoA Actuarial Data Science Working Party — `tabpfn-reserving`  
 **Code and evidence:** <https://github.com/IFoA-ADSWP/tabpfn-reserving> (Apache-2.0)  
+**Hand-off brief:** [`docs/handoff-brief.md`](../handoff-brief.md) ([PDF](../handoff-brief.pdf))  
 **Pinned model and environment for the recorded runs:** TabPFN-3.5, `tabpfn==9.0.0`; `chainladder==0.10.1`; `numpy==2.5.3`; `pandas==2.3.3`; `scikit-learn==1.6.1`. The registered R3, P2 and E2b GPU runs used `torch==2.11.0+cu128` on one CUDA GPU; P3 is CPU arithmetic on recorded intervals (see §2.5 and §4).
 
 ---
