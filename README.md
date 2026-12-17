@@ -17,8 +17,10 @@ on loss reserving.
 > paid-increment hurdle is **REFUTED / No-go** (90/95 coverage 79.3% / 85.7% vs paid bar-bins 81.8% / 88.8%;
 > proper scores worse; route closed). The P3 ordered/cluster-blocked conformal wrapper improved held-out
 > coverage gap to 3.22% (permutation p=0.001) but is **REFUTED / No-go** because median interval width
-> exceeded the pre-stated widening cap at three of four levels. The bars were pre-registered before any of
-> these numbers existed ([`docs/method.md`](docs/method.md),
+> exceeded the pre-stated widening cap at three of four levels. The E2b fleet-as-context arm (#10) is also
+> **REFUTED / No-go**: context rows improved closer-than-CL (+11.2pp) and median error, but mean error
+> blew up (46,696% vs Chain Ladder 476.9%) and the R3 context-only guard was broken. The bars were
+> pre-registered before any of these numbers existed ([`docs/method.md`](docs/method.md),
 > [`docs/preregistration-structural-extrapolation.md`](docs/preregistration-structural-extrapolation.md),
 > [`docs/preregistration-paid-hurdle.md`](docs/preregistration-paid-hurdle.md),
 > [`docs/preregistration-ordered-conformal.md`](docs/preregistration-ordered-conformal.md)), and current
@@ -111,6 +113,7 @@ was designed with its expectation written down **before** the run, so that the r
 | R3 — threshold-ladder distribution (#38) | place nine thresholds ourselves and rebuild the distribution from the survival curve | **REFUTED / No-go**: 90/95 coverage **79.5% / 84.3%** against bar-bins **78.0% / 84.7%** (pre-registered bands [87.8, 92.2] and [92.8, 97.2]); upper-tail miss at 95% **13.1%** vs 13.8% and at 99% **9.3%** vs 6.2%; pinball and CRPS both worse; A4 closed |
 | P2 — paid-increment hurdle (#44) | zero-inflated paid development needs a binary positive/non-positive stage plus a positive-severity regressor | **REFUTED / No-go**: on 455 increment-complete units, 90/95 coverage **79.3% / 85.7%** vs paired paid bar-bins **81.8% / 88.8%** (bands [87.8, 92.2] and [92.8, 97.2]); tail miss flipped to lower 11.9% vs upper 2.4% at 95%; median pinball **195.8** vs 105.4 and median CRPS **305,391** vs 300, means dominated by extreme log1p severity draws; both falsifiers hit; P2 closed |
 | P3 — ordered / cluster-blocked conformal (#45) | recorded intervals are exchangeable enough for a horizon-stratified, triangle-blocked conformal recalibration to beat the widening placebo without excessive width | **REFUTED / No-go on width cap**: held-out gap **3.22%** vs 10.44% pre (recorded widening 4.3%, placebo 5.5%; permutation p=0.0010), 90/95 coverage 92.4% / 98.7%, horizon-3 gap 14.5% → 5.2%; all coverage/depth checks pass but median width exceeds the recorded-widening cap at 50/75/95 (7,307 vs 4,631 at 95%) → falsifier hit; P3 closed |
+| E2b — fleet as context (#10) | the deviation from Chain Ladder is learnable from cross-triangle transitions rather than 6–33 self rows | **REFUTED / No-go**: 464 units × 7 arms; `same_lob` closer-than-CL **50.0%** vs 38.8% (+11.2pp) and median error **126.5%** vs 162.7%, but mean abs error **46,696%** vs Chain Ladder 476.9% (blowups), and R3 context-only nulls beat self-fit (**45.7% / 43.8%** vs 38.8%) → guard broken; route closed, not interpreted as a win |
 | embedding detector (#23) | the model's own representations can flag where its distribution is untrustworthy | **UNRESOLVED null pilot**: 100 units in 58 triangles; AUCs **0.385–0.499**, every cluster CI includes 0.5, permutation p 0.18–0.995; not scaled |
 
 Route by route with the numbers and their standard errors, and the stopping rule that governs what is left:
@@ -163,7 +166,7 @@ The point estimate is not competitive and the table says so rather than leading 
 | **Coverage** — do the intervals contain the truth as often as they claim? | **No, at every level**: 39.2% at 50, 59.9% at 75, 78.0% at 90, 84.7% at 95 (z between −4.4 and −6.1 with triangle-cluster bootstrap SE, or −4.8 to −6.6 binomial; n=464 in 257 triangles). Cluster intervals widen modestly at every level (design effects 1.08–1.20, ICC 0.06–0.28) and leave the conclusion unchanged. The intervals are wide (the 90% one is 4.55× the point estimate) and the actual sits above the median in 67.7% of cases, so it is a centring failure rather than a width failure — `results/fleet/COVERAGE.md`, `results/runs/20261214-223000_cluster-inference/FINDINGS.md` |
 | **Where the model fails, and why** | per-step bias is zero where the model has training rows and **+3.2% per step** (se 0.36%) where it extrapolates — `results/runs/20260918-023600_depth-bias/FINDINGS.md` |
 | **Determinism** | the same command twice gives the same reserve to the pound; the point estimate is seed-independent; the draw noise floor is ~1.6% on the median at 300 draws |
-| **Pre-registered repair programme** | four tested routes, **no repair**: R1 UNRESOLVED, R2 failed, R3 REFUTED / No-go, #23 null pilot — `docs/preregistration-structural-extrapolation.md`, `results/runs/20261215-212211_r3-ladder/FINDINGS.md` |
+| **Pre-registered repair programme** | seven tested routes, **no repair**: R1 UNRESOLVED, R2 failed, R3 REFUTED, P2 REFUTED, P3 REFUTED, E2b/#10 REFUTED (blowups + broken R3 guard), #23 null pilot — `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`, `docs/preregistration-ordered-conformal.md`, `docs/preregistration-fleet-context.md` |
 | **Tests** | 123, in seconds, with no token and no model fit required |
 
 The honest summary: **the reframing and measurement are the deliverable; neither the point estimate nor the
@@ -227,8 +230,10 @@ saw more than 33. *(This corrects an earlier claim of "40–60 rows per fit", wh
 runs.)* That is too few to learn development patterns, so the model falls back on its prior, and where that
 prior pushes it off Chain Ladder it is wrong more often than right. That is consistent with everything measured:
 it is unbiased where it has training examples and drifts by +3.2% per step where it extrapolates. The
-experiment that would test the explanation directly is giving it more examples —
-[#10](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/10).
+experiment that tested the explanation directly was giving it more examples —
+[#10](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/10), now **REFUTED / No-go**: fleet context raised
+the closer-than-CL rate and lowered median error but blew up mean error (46,696% vs Chain Ladder 476.9%) and
+broke the R3 context-only guard; the route is closed.
 
 **And that explanation is ours, not the vendor's.** Checked against Prior Labs' own technical report and
 documentation (`results/conditions/FINDINGS.md`): they state **no** training-row floor, they do **not** exclude

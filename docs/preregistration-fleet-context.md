@@ -1,8 +1,8 @@
 # Pre-registration — E2b / #10: the fleet as context
 
-**Status:** **Approved protocol, 2026-12-16.** The maintainer approved the context construction, leakage
-rules, arms, bar and falsifier on 2026-12-16; the run is authorised and recorded on #10 with no re-tuning
-after outcomes. The frozen cohort, model pin and evaluation unit are unchanged.
+**Status:** **Executed 2026-12-17 — REFUTED / No-go** (see §9). Approved protocol; the maintainer approved
+the context construction, leakage rules, arms, bar and falsifier on 2026-12-16, and the gate tolerances in
+§7–§8 before any fleet outcome was inspected. The frozen cohort, model pin and evaluation unit are unchanged.
 **Ticket:** [#10](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/10) (E2b; cross-triangle context),
 following the pre-registered E2b design in [`experiments.md`](experiments.md) §E2b and §5.4, and the closed
 local routes R1/R2/R3, P2 (#44), P3 (#45) and #23.
@@ -198,3 +198,27 @@ recorded closer-than-Chain-Ladder rate (38.8%) but its median absolute error was
 run's units are not used. The maintainer approved amending the harness-fidelity gate to **±0.2pp absolute**
 on both recorded values (constant `FIDELITY_TOLERANCE_PP = 0.2`, recorded in the artifact), leaving the
 primary endpoint, paired comparisons, bar and falsifier unchanged; a clean full run is being executed.
+
+## 9. Outcome (2026-12-17)
+
+**Recorded run:** `results/runs/20261217-014601_fleet-context/` (`FINDINGS.md`, `artifact.json`,
+`manifest.json`, `run.log`, `units.jsonl`) at commit `8f3a506`, one RTX PRO 4000 GPU, 8 workers, 15.0 min
+fitting; 464/464 units in 257 triangles, 0 errors, all seven arms present; R1–R5 audits clean. Gates:
+`abc` replication 5,214,040.55 vs expected 5,211,802.46 (0.043% < 0.1% tolerance); harness fidelity
+38.79% closer vs recorded 38.8% and 162.72% median error vs 162.6% (within ±0.2pp).
+
+| endpoint | value |
+|---|---|
+| `same_lob` closer-than-CL rate (vs `none` 38.8%) | 50.0% (cluster CI 44.84–55.14); gain **+11.21pp** (CI [+5.36, +17.12]) |
+| `random` closer-than-CL rate | 48.7% (CI 43.97–53.59); gain +9.91pp (CI [+4.18, +15.66]) |
+| `same_lob` median abs error (vs `none` 162.7%) | 126.5%; paired diff −20.53pp (CI [−33.08, −7.28]) |
+| `same_lob` mean abs error vs Chain Ladder 476.9% | **46,696.0%** (`random` 81,985.1%; `none` 4,646.9%) |
+| **R3 guard:** `same_lob_null` / `random_null` closer rate vs self-fit 38.8% | **45.7% / 43.8%** — both beat self-fit, **guard broken** |
+| R4 shuffled placebos | `same_lob_shuffled` 18.3%, `random_shuffled` 18.5% closer; mean errors 1.15M% / 2.30M% |
+| falsifier hit | **True** (mean error worse than CL; R3 guard broken) |
+| verdict / decision | **REFUTED / No-go** — close the fleet-as-context route without re-tuning |
+
+Raw median/closer gains are recorded but not interpreted as a win: the pre-registered mean-error blowup
+condition and R3 guard stop are hit. No re-tuning of context size, LOB, features, seed, bar or guard is
+authorised; #10 is closed. Total #10 GPU spend ~$0.67 including earlier failed/superseded attempts; the
+recorded run cost ~$0.061.

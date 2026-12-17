@@ -392,18 +392,18 @@ addressable defect with a verified mechanism behind it — and it is the claim t
 
 ---
 
-# 7. Stage 4 — the pre-registered repair programme closed (2026-12-15; P2/P3 added 2026-12-16)
+# 7. Stage 4 — the pre-registered repair programme closed (2026-12-15; P2/P3 12-16, E2b 12-17)
 
 > Written after H0 (#32), R1 (#35), R2 (#24) and R3 (#38) finished, plus the #23 embedding pilot; updated
-> after the P2 paid-increment hurdle (#44) and P3 ordered conformal wrapper (#45) were executed and refuted
-> on 2026-12-16. This is the final position; the earlier stages are retained as dated records.
+> after P2 (#44) and P3 (#45) were refuted on 2026-12-16 and E2b fleet-as-context (#10) on 2026-12-17.
+> This is the final position; the earlier stages are retained as dated records.
 
 **Outcome.** No tested structural repair moved the distribution failure without breaching its pre-stated
-cost. The level family is closed for planning (R1 UNRESOLVED), the bounded target is closed (R2 failed),
-the threshold ladder is closed for good (R3 REFUTED / No-go), the embedding detector is an unresolved null
-pilot (#23), the paid-increment hurdle (P2) is refuted and closed, and the ordered conformal wrapper (P3)
-is refuted on its width cap and closed. The distribution result stands as a negative measurement finding,
-not a repair.
+cost or guard. The level family is closed for planning (R1 UNRESOLVED), the bounded target is closed (R2
+failed), the threshold ladder is closed for good (R3 REFUTED / No-go), the embedding detector is an
+unresolved null pilot (#23), the paid-increment hurdle (P2) is refuted and closed, the ordered conformal
+wrapper (P3) is refuted on its width cap, and E2b fleet-as-context (#10) is refuted on mean-error blowups
+and a broken R3 guard. The distribution result stands as a negative measurement finding, not a repair.
 
 | arm | verdict | key result |
 |---|---|---|
@@ -414,14 +414,16 @@ not a repair.
 | **#23 — embedding detector** | **UNRESOLVED** | 100-unit/58-triangle pilot; miss 14.0%, above-95 13.0%; AUCs 0.385–0.499; every cluster CI includes 0.5; permutation p 0.18–0.995; not scaled — `results/runs/20260919-embedding-pilot/FINDINGS.md` |
 | **P2 — paid-increment hurdle (#44)** | **REFUTED / No-go** | 455/455 increment-complete units, 1 GPU, 8 workers (10.8 min); 90/95 coverage 79.3% / 85.7% vs paid bar-bins 81.8% / 88.8%; 95% tail miss lower 11.9% / upper 2.4% vs baseline lower 2.4% / upper 8.8%; median pinball 195.8 vs 105.4, median CRPS 305,391 vs 300, means dominated by extreme log1p severity draws; both falsifier conditions hit — **P2 closed, do not re-tune** — `results/runs/20261216-005328_paid-hurdle/FINDINGS.md` |
 | **P3 — ordered / cluster-blocked conformal (#45)** | **REFUTED / No-go (width cap)** | 464 units/257 triangles, frozen 128/129 triangle split, local arithmetic; held-out mean gap 10.44% → 3.22% vs recorded widening 4.3% / placebo 5.5%, permutation p=0.0010; 90/95 coverage 79.2%/86.4% → 92.4%/98.7%; horizon-3 gap 14.5% → 5.2%; all coverage/depth checks pass but median width exceeds recorded-widening cap at 50/75/95 (7,307 vs 4,631 at 95%) — **width-cap falsifier hit, P3 closed** — `results/runs/20261216-013917_ordered-conformal/FINDINGS.md` |
+| **E2b — fleet as context (#10)** | **REFUTED / No-go (blowups + guard)** | 464 units × 7 arms, up to 256 context rows; `same_lob` closer 50.0% vs self 38.8% (+11.2pp), median error 126.5% vs 162.7%, shuffled placebo collapsed (18.3%); but mean abs error 46,696% vs Chain Ladder 476.9% and R3 context-only nulls beat self-fit (45.7% / 43.8% vs 38.8%) — **both falsifier conditions hit, E2b closed; arm not interpreted** — `results/runs/20261217-014601_fleet-context/FINDINGS.md` |
 
 **What remains.** The paper is a negative measurement study of TabPFN-3.5 on loss reserving: point estimate
 loses to Chain Ladder, distribution under-covers one-sidedly, all three methods under-cover, and the
-pre-registered repairs do not fix it. Optional future work is parked, not required for the paper: #10
-fleet-as-context, #11 regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean
-timing. The earlier hackathon gates (#1 joining/submitting and #27 CAS permission) are closed as not planned:
+pre-registered repairs do not fix it. Optional future work is parked, not required for the paper: #11
+regime map, #15 correlation structure, #17 residual over-reserve mechanism, #9 clean timing. The earlier
+hackathon gates (#1 joining/submitting and #27 CAS permission) are closed as not planned:
 there is no hackathon submission and no CAS permission request for this research-only scope.
 
 **Do not re-open:** R3/A4 (closed by falsifier), the R1 level family (power-boundary; no re-tune), R2, P2
 (closed by falsifier; no re-tune of the hurdle/target/severity/fallback), P3 (closed by width-cap falsifier;
-no re-tune of score/split/strata/placebo/width cap), or the other closed routes in §6.
+no re-tune of score/split/strata/placebo/width cap), E2b/#10 (closed by mean-error blowups and broken R3
+guard; no re-tune of context size/LOB/features/seed), or the other closed routes in §6.
