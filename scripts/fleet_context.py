@@ -461,6 +461,7 @@ def main() -> int:
         "recorded_closer_rate_pct": fc.RECORDED_CLOSER_RATE_PCT,
         "recorded_median_abs_error_pct": fc.RECORDED_MEDIAN_ABS_ERROR_PCT,
         "mandatory_abc_reserve": fc.MANDATORY_ABC_RESERVE,
+        "workers": int(args.workers),
         "bootstrap_seed": int(args.seed), "bootstrap_resamples": int(args.resamples),
     }
     abc = _abc_replication(args.device)
