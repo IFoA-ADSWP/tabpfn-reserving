@@ -1,0 +1,9 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce: True
+worker 5/8: starting
+  worker 5: 10 new | 2.7 min | GRNAME / LOB#135 k=6
+  worker 5: 20 new | 5.2 min | GRNAME / LOB#270 k=6
+  worker 5: 30 new | 7.7 min | GRNAME / LOB#415 k=6
+  worker 5: 40 new | 10.3 min | GRNAME / LOB#544 k=8
+  worker 5: 50 new | 12.7 min | GRNAME / LOB#657 k=5
+worker 5/8: wrote 58 new units in 14.6 min

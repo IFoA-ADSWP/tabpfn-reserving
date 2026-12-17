@@ -30,7 +30,7 @@ export TABPFN_TOKEN=...                        # a Prior Labs token; the first r
 python -m tabpfn_reserving abc --distribution   # reserve + its distribution + a figure + a run record
 python -m tabpfn_reserving abc --direct         # the same, without the recursion (see below)
 python -m tabpfn_reserving abc --backtest       # scored against what actually developed
-pytest -q tests/                                # 136 tests, ~10-30 s, no token and no model fit needed
+pytest -q tests/                                # 144 tests, ~10-30 s, no token and no model fit needed
 ```
 
 Data ships inside the pinned `chainladder` package — the CAS Loss Reserve Database is 775 real triangles, so
@@ -104,7 +104,7 @@ must reproduce the incumbent before any comparison means anything.
   changes move the *centre* and never the tail), and not the **target's unit** (amounts, ratios, a
   Chain-Ladder-relative delta and recursive stepping all fail). `results/runs/20260919-column-comparison/`,
   `results/runs/20260919-config-cells/`.
-- **The pre-registered repair programme closed without a repair.** Six routes were tested with bars fixed
+- **The pre-registered repair programme closed without a repair.** Seven routes were tested with bars fixed
   before the runs: **R1** exposure-anchored BF/CapeCod level repair (#35) is **UNRESOLVED** — paired
   closer-than-BF 42.0% (binomial 95% CI [37.53, 46.52]; cluster [37.32, 46.69]); median move off Chain Ladder
   rose to 305.5% and median absolute error was 288.1% vs BF 201.4% and Chain Ladder 121.3%. **R2** bounded
@@ -122,9 +122,16 @@ must reproduce the incumbent before any comparison means anything.
   exceeded the pre-stated recorded-widening cap at 50/75/95 (7,307 vs 4,631 at 95%); the width-cap falsifier
   hit and the route is closed. Full record:
   `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`,
-  `docs/preregistration-ordered-conformal.md`, `results/runs/20261215-212211_r3-ladder/FINDINGS.md`,
+  **E2b** fleet-as-context (#10) is **REFUTED / No-go**: up to 256 transition rows from other triangles
+  raised closer-than-CL to 50.0% vs 38.8% and lowered median error to 126.5% vs 162.7%, but mean absolute
+  error blew up to 46,696% vs Chain Ladder 476.9% and the R3 context-only nulls beat the self-fit (45.7% /
+  43.8% vs 38.8%) → guard broken; the route is closed without interpretation as a win. Full record:
+  `docs/preregistration-structural-extrapolation.md`, `docs/preregistration-paid-hurdle.md`,
+  `docs/preregistration-ordered-conformal.md`, `docs/preregistration-fleet-context.md`,
+  `results/runs/20261215-212211_r3-ladder/FINDINGS.md`,
   `results/runs/20261216-005328_paid-hurdle/FINDINGS.md`,
-  `results/runs/20261216-013917_ordered-conformal/FINDINGS.md`.
+  `results/runs/20261216-013917_ordered-conformal/FINDINGS.md`,
+  `results/runs/20261217-014601_fleet-context/FINDINGS.md`.
 - **Where this regime sits relative to the evidence.** A fit sees **6–33 training rows** (median 25) — below the
   floor of *both* benchmarks the vendor's claims rest on: BeyondArena excludes sub-100 rows and TabArena leaves
   sub-500 for future work — and the vendor's documentation states **no row floor**. So this is a regime their
@@ -213,5 +220,7 @@ production run on a long triangle is outside the regime the results below descri
 | `results/runs/20261216-005328_paid-hurdle/FINDINGS.md` | P2 paid-increment hurdle result: REFUTED / No-go |
 | `docs/preregistration-ordered-conformal.md` | the pre-registered P3 ordered/cluster-blocked conformal protocol and its recorded outcome |
 | `results/runs/20261216-013917_ordered-conformal/FINDINGS.md` | P3 ordered conformal result: REFUTED / No-go on width cap |
+| `docs/preregistration-fleet-context.md` | the pre-registered E2b/#10 fleet-as-context protocol, amendments and recorded outcome |
+| `results/runs/20261217-014601_fleet-context/FINDINGS.md` | E2b fleet-as-context result: REFUTED / No-go (blowups + broken R3 guard) |
 | `scripts/check_figures.py` | a mechanical check that no superseded figure appears unmarked in these documents, with its own control arm |
-| `tests/` | 136 tests: the CAS contract, the reserve conventions, leakage, the sampler, the fleet guards, the paid-hurdle arithmetic/fallbacks/verdict gates, the document figures |
+| `tests/` | 144 tests: the CAS contract, the reserve conventions, leakage, the sampler, the fleet guards, the paid-hurdle/conformal/fleet-context arithmetic and verdict gates, the document figures |

@@ -1,0 +1,21 @@
+cohort: 464 units in 257 triangles (sizes {1: 115, 2: 77, 3: 65}), canonical hash caddb03d5f979b9f
+point estimates reproduce: True
+context pool: 639 usable clrd triangles; 6 LOBs
+abc replication gate: reserve=5214040.553352 rounded=5214041 expected=5211802.457717 rel_diff=0.042943% tol=0.100% passed=True
+units already on disk: 0; device=cuda; workers=8
+parallel: 8 workers for 464 remaining units
+  worker 00 rc=0 log=worker-00.log
+  worker 01 rc=0 log=worker-01.log
+  worker 02 rc=0 log=worker-02.log
+  worker 03 rc=0 log=worker-03.log
+  worker 04 rc=0 log=worker-04.log
+  worker 05 rc=0 log=worker-05.log
+  worker 06 rc=0 log=worker-06.log
+  worker 07 rc=0 log=worker-07.log
+merged 464 unit records in 15.0 min
+wrote 464 unit records in 15.0 min
+harness fidelity: {'recorded_closer_rate_pct': 38.8, 'observed_closer_rate_pct': 38.793103448275865, 'recorded_median_abs_error_pct': 162.6, 'observed_median_abs_error_pct': 162.72043940228156, 'observed_closer_rate_rounded_1dp': 38.8, 'observed_median_abs_error_rounded_1dp': 162.7, 'tolerance_pp': 0.2, 'closer_difference_pp': 0.006896551724132394, 'median_error_difference_pp': 0.12043940228156202, 'passed': True}
+
+primary closer gain same_lob-none: +11.21pp (CI [5.361293345829429, 17.124882860777486])
+falsifier hit: True; verdict: REFUTED / No-go
+wrote /workspace/tabpfn-reserving/results/runs/20261217-014601_fleet-context/FINDINGS.md, artifact.json, manifest.json, units.jsonl

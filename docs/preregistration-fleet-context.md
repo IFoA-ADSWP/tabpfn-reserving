@@ -1,8 +1,8 @@
 # Pre-registration — E2b / #10: the fleet as context
 
-**Status:** Draft protocol, 2026-12-16. The context construction, leakage rules, arms and proposed
-bar/falsifier await maintainer sign-off; no model run or spend is authorised until that sign-off is recorded
-on #10. The frozen cohort, model pin and evaluation unit are unchanged.
+**Status:** **Executed 2026-12-17 — REFUTED / No-go** (see §9). Approved protocol; the maintainer approved
+the context construction, leakage rules, arms, bar and falsifier on 2026-12-16, and the gate tolerances in
+§7–§8 before any fleet outcome was inspected. The frozen cohort, model pin and evaluation unit are unchanged.
 **Ticket:** [#10](https://github.com/IFoA-ADSWP/tabpfn-reserving/issues/10) (E2b; cross-triangle context),
 following the pre-registered E2b design in [`experiments.md`](experiments.md) §E2b and §5.4, and the closed
 local routes R1/R2/R3, P2 (#44), P3 (#45) and #23.
@@ -99,13 +99,14 @@ factor from `C`'s anchor factors:
   before interpretation. Local CPU may be used only if a pre-run smoke shows GPU unavailable, and the
   deviation is recorded before the run.
 - **Mandatory replication cell:** in the same run, refit the direct delta arm on `abc` and require the
-  recorded point reserve **5,211,802** (to the same recorded precision); if it does not match, stop before
-  interpreting any fleet result.
+  recorded point reserve **5,211,802.46** within **0.1% relative tolerance** (amended pre-outcome 2026-12-16;
+  see §7); if it does not match, stop before interpreting any fleet result.
 - **Harness fidelity gate:** the in-run `none` arm's paired closer-than-Chain-Ladder rate and median
-  absolute error on the 464 units must reproduce the recorded direct arm's **38.8%** and **162.6%** (to the
-  recorded one-decimal precision); otherwise stop and report a harness issue.
+  absolute error on the 464 units must match the recorded direct arm's **38.8%** and **162.6%** within an
+  absolute tolerance of **±0.2pp** on each (amended pre-outcome 2026-12-17; see §7); otherwise stop and
+  report a harness issue.
 
-## 4. Endpoints and bar (PROPOSED — PENDING maintainer sign-off)
+## 4. Endpoints and bar (approved by maintainer 2026-12-16)
 
 **Primary endpoint.** Paired **closer-than-Chain-Ladder rate** on the 464 units: for each unit, 1 when the
 arm's point reserve is strictly closer to the realised future than Chain Ladder's, 0 otherwise (ties 0), as
@@ -119,7 +120,7 @@ closer-rate noise floor is **2.3pp** and the draw-noise floor on a median at 300
 mean absolute percentage error vs Chain Ladder (blowup check); coverage is not an endpoint for this point
 arm; horizon-1/2/3 breakdowns; context row counts, pool sizes and R1–R5 audit fields.
 
-**Proposed bar (CONFIRMED only if ALL hold):**
+**Approved bar (CONFIRMED only if ALL hold):**
 
 1. **Primary gain over self-fit:** `same_lob` paired closer-than-Chain-Ladder rate exceeds `none` by
    **> 2.3pp** (the recorded noise floor) with the paired triangle-cluster bootstrap 95% CI entirely above
@@ -132,7 +133,7 @@ arm; horizon-1/2/3 breakdowns; context row counts, pool sizes and R1–R5 audit 
    `same_lob_shuffled` placebo's primary gain over `none` (paired cluster 95% CI for the difference in
    gains entirely above zero), and the mandatory `abc` replication cell and harness fidelity gate match.
 
-**Proposed falsifier (REFUTED if EITHER):**
+**Approved falsifier (REFUTED if EITHER):**
 
 1. **No gain or blowups:** `same_lob`'s paired closer-than-Chain-Ladder gain over `none` is **≤ 2.3pp**
    **or** its paired cluster 95% CI includes zero; **or** `same_lob`'s mean absolute percentage error
@@ -166,9 +167,10 @@ re-tune.
 
 ## 6. Cost and limitations
 
-- Cost: build + 7 arms × 464 fits with ~256 context rows; on one CUDA GPU expected roughly 15–60 min of
-  fitting plus bootstraps, no hosted API tokens. Confirm by one-unit smoke after bar sign-off; no spend before
-  sign-off. The model weights are local open weights (`tabpfn==9.0.0`), same as recorded runs.
+- Cost: build + 7 arms × 464 fits with 256 context rows; on one CUDA GPU expected roughly 15–60 min of
+  fitting plus bootstraps, no hosted API tokens. One-unit smoke precedes the full run; maintainer sign-off
+  was recorded on #10 on 2026-12-16. The model weights are local open weights (`tabpfn==9.0.0`), same as
+  recorded runs.
 - This tests **one context sample size** (256) and two pools (same LOB / random); no cross-triangle context
   for the distribution routes, no feature normalisation, no Thinking mode, no fine-tuning. Context rows are
   observational transitions only; R2 prevents future context, but cross-triangle transport of scale and
@@ -176,3 +178,47 @@ re-tune.
 - R3 is a guard, not a competing arm: a positive result from a context-only null would mean the guard is
   broken under the pre-registered stop rule and is not interpreted.
 - `IncurLoss` only, same frozen columns/anchors as the recorded fleet; no paid-column or P2/P3 re-test.
+
+## 7. Amendment — numerical tolerance on the `abc` replication gate (2026-12-16, pre-outcome)
+
+Before any fleet unit was fitted, the GPU smoke passed (one unit, all seven arms, 27.6 s, 0.92 GB peak GPU
+memory; R1/R2/R5 audits clean) but the exact-integer `abc` replication gate failed: the recorded direct `abc`
+reserve is 5,211,802.46; the current local CPU (`torch 2.15`) gave 5,211,805.55 (0.00006% drift) and the GPU
+(`torch 2.11+cu128`, RTX PRO 4000) gave 5,214,040.55 (0.043% drift). This is cross-environment numerical drift,
+not a harness/code difference; no fleet unit outcome was inspected. The maintainer approved amending the
+`abc` gate to **0.1% relative tolerance** (constant `ABC_REL_TOLERANCE = 0.001`, recorded in the artifact) while
+leaving the primary endpoint, paired comparisons, bar and falsifier unchanged.
+
+## 8. Amendment — tolerance on the harness-fidelity gate (2026-12-17, pre-outcome)
+
+A full GPU run at commit `247fb3f` completed 464/464 units in 15.1 min with zero unit errors and clean
+R1–R5 audits, but refused the verdict at the harness-fidelity gate: the in-run `none` arm reproduced the
+recorded closer-than-Chain-Ladder rate (38.8%) but its median absolute error was 162.7% vs the recorded
+162.6% (0.1pp GPU numerical drift). No context-arm result or verdict was inspected, and the refused partial
+run's units are not used. The maintainer approved amending the harness-fidelity gate to **±0.2pp absolute**
+on both recorded values (constant `FIDELITY_TOLERANCE_PP = 0.2`, recorded in the artifact), leaving the
+primary endpoint, paired comparisons, bar and falsifier unchanged; a clean full run is being executed.
+
+## 9. Outcome (2026-12-17)
+
+**Recorded run:** `results/runs/20261217-014601_fleet-context/` (`FINDINGS.md`, `artifact.json`,
+`manifest.json`, `run.log`, `units.jsonl`) at commit `8f3a506`, one RTX PRO 4000 GPU, 8 workers, 15.0 min
+fitting; 464/464 units in 257 triangles, 0 errors, all seven arms present; R1–R5 audits clean. Gates:
+`abc` replication 5,214,040.55 vs expected 5,211,802.46 (0.043% < 0.1% tolerance); harness fidelity
+38.79% closer vs recorded 38.8% and 162.72% median error vs 162.6% (within ±0.2pp).
+
+| endpoint | value |
+|---|---|
+| `same_lob` closer-than-CL rate (vs `none` 38.8%) | 50.0% (cluster CI 44.84–55.14); gain **+11.21pp** (CI [+5.36, +17.12]) |
+| `random` closer-than-CL rate | 48.7% (CI 43.97–53.59); gain +9.91pp (CI [+4.18, +15.66]) |
+| `same_lob` median abs error (vs `none` 162.7%) | 126.5%; paired diff −20.53pp (CI [−33.08, −7.28]) |
+| `same_lob` mean abs error vs Chain Ladder 476.9% | **46,696.0%** (`random` 81,985.1%; `none` 4,646.9%) |
+| **R3 guard:** `same_lob_null` / `random_null` closer rate vs self-fit 38.8% | **45.7% / 43.8%** — both beat self-fit, **guard broken** |
+| R4 shuffled placebos | `same_lob_shuffled` 18.3%, `random_shuffled` 18.5% closer; mean errors 1.15M% / 2.30M% |
+| falsifier hit | **True** (mean error worse than CL; R3 guard broken) |
+| verdict / decision | **REFUTED / No-go** — close the fleet-as-context route without re-tuning |
+
+Raw median/closer gains are recorded but not interpreted as a win: the pre-registered mean-error blowup
+condition and R3 guard stop are hit. No re-tuning of context size, LOB, features, seed, bar or guard is
+authorised; #10 is closed. Total #10 GPU spend ~$0.67 including earlier failed/superseded attempts; the
+recorded run cost ~$0.061.
