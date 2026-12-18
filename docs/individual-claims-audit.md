@@ -17,9 +17,9 @@ directory for inspection only and are **not** committed to the repository.
   checked at source on 18 December 2026 says TabPFN-4 is the hosted-API default (`v4_default`) with
   no downloadable local weights at launch; local inference uses TabPFN-3.5. No API access, approval
   or budget exists, and no paid API spend is authorised.
-- GPU spend is authorised for a later, separately approved run with a pilot cap of **USD 25** (one
-  rented GPU, a few hours; expected actual likely under USD 10). **No model run occurred in this
-  task.**
+- GPU spend is authorised for a later, separately approved run with a pilot cap of **USD 1.50**
+  and ≤4 GPU-hours (whichever comes first; one rented GPU; expected actual likely well under
+  USD 1.50). **No model run occurred in this task.**
 - No named research-lead or extra role placeholders are required; the owner is the project owner /
   team decision. Sign-off is kept concise in the draft pre-registration.
 

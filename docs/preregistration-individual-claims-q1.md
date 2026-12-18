@@ -1,7 +1,7 @@
-# Pre-registration — Individual-claims Q1 pilot (DRAFT, not signed off)
+# Pre-registration — Individual-claims Q1 pilot (signed off)
 
-**Status:** **DRAFT** pre-registration, 18 December 2026, branch `docs/individual-claims-audit`.
-Not signed off, not run, and no outcome has been scored. This is a **new study** on a new
+**Status:** **SIGNED OFF** pre-registration, 18 December 2026, branch `docs/individual-claims-audit`.
+Owner sign-off recorded in §9; not yet run, and no outcome has been scored. This is a **new study** on a new
 claim-level data regime; it is **not** a repair, re-tune, re-scope or extension of the frozen macro
 record (the 464-unit `clrd` study and its closed routes R1/R2/R3/P2/P3/E2b/#23 remain frozen and
 untouched). No model was fitted and no GPU or paid API was used to write this draft.
@@ -13,7 +13,7 @@ untouched). No model was fitted and no GPU or paid API was used to write this dr
 | Data | Public **synthetic** data acceptable; **one** dataset only: selected CAS 2025 RFP file `data_claim_detail_no_case_5_F_train.xlsx`; SPLICE / SynthETIC / Zenodo are **not** co-primary arms in this pilot |
 | Licence | Licence/data-rights gate **waived by the owner** for public synthetic data (owner decision, **not legal advice**); raw data not committed |
 | Foundation model | **TabPFN-3.5 local GPU only** (`tabpfn==9.0.0`). **TabPFN-4 is excluded**: hosted API-only at launch (vendor docs `v4_default`; local inference uses TabPFN-3.5), and **no API access, approval or budget** exists. **No paid API spend is authorised.** |
-| Compute | GPU pilot cap **USD 25** total (one rented GPU, a few hours; expected actual likely under USD 10); no model run in this task |
+| Compute | GPU pilot cap **USD 1.50** total, and **≤4 GPU-hours** (whichever comes first); one rented GPU; expected actual likely well under USD 1.50; no model run in this task |
 | Roles | No named research-lead or extra role placeholders required; owner = project owner / team decision; concise sign-off below |
 
 ---
@@ -105,12 +105,12 @@ page and files are a **data-access source**, not literature evidence (no DOI).
 
 ### 2.4 Primary and secondary targets
 
-- **Primary target (aggregate):** for each `(v, Acc_Yr)` cell, the deflated sum of H=3 future
+- **Aggregate target (principal reserving target; pilot-band test):** for each `(v, Acc_Yr)` cell, the deflated sum of H=3 future
   payments over all reported open claims with that accident year. The frozen window has **85 cells**
   across 10 valuation dates and 13 accident-year cohorts; every cell has at least 13 open claims.
   The unit of primary evaluation is the cell (portfolio totals per `v` are reported descriptively
   and are not a powered success-bar unit).
-- **Secondary target (claim-level):** the deflated H=3 future payment for each reported open claim
+- **Claim-level target (powered calibration target):** the deflated H=3 future payment for each reported open claim
   at `v`. The frozen window has **25,539 open-claim rows** and **16,563 unique claims** (mean 1.54
   valuation-date appearances per claim; maximum 8). Zero-future claims are included: 13,040 of
   25,539 rows (51.1%) have zero H=3 future payment.
@@ -195,7 +195,7 @@ re-scope. The final run records per-fold commands, seeds, revisions, environment
 ### 3.4 Compute practicality and in-context sampling (declared before any run)
 
 TabPFN-3.5 local GPU (`tabpfn==9.0.0`) is run per fold on the claim-level rows. To bound GPU time
-within the USD 25 cap, **pre-declare**: context cap **`N_ctx = 8,000` training claim rows per
+within the USD 1.50 cap, **pre-declare**: context cap **`N_ctx = 8,000` training claim rows per
 fit**; if a fold's training pool exceeds 8,000 rows, draw a deterministic stratified sample by
 accident year and training origin with fixed seed `20261218`; if at or below 8,000 rows use all
 training rows. **Query all open claims in the test origin** (no query subsampling). Use **500
@@ -241,7 +241,7 @@ residual/bootstrap distribution, not an ad-hoc post-hoc interval.
 6. **Simple claim-level models (required/costed):** a claim-level GLM (zero-hurdle/lognormal or
    Tweedie-type with pre-declared features and residual/bootstrap predictive distribution) on
    local CPU; a tree/GBM comparator on local CPU if feasible; an FNN comparator only if it fits
-   inside the same USD 25 cap and is declared before the run. All are paired on the same folds.
+   inside the same USD 1.50 cap and is declared before the run. All are paired on the same folds.
 
 ### 4.2 Foundation-model arm: TabPFN-3.5 local GPU only
 
@@ -289,13 +289,13 @@ futures; report both cell-level and claim-level results, and portfolio totals de
 
 ---
 
-## 6. Success bar and falsifier (placeholders requiring power confirmation and owner sign-off)
+## 6. Success bar and falsifier (owner-approved 18 December 2026)
 
-**Status of this section:** all numeric thresholds are **proposed placeholders**, not signed off;
-they must be confirmed by the owner before any scoring, with the power audit in
-`docs/individual-claims-audit.md` in hand. No bar may be moved after seeing outcomes.
+**Status of this section:** numeric thresholds are **approved for this pilot** by the owner on
+18 December 2026, with the power audit in `docs/individual-claims-audit.md` in hand. No bar may be
+moved after seeing outcomes.
 
-### 6.1 Proposed powered claim-level bar (secondary target, 17,712 test rows / 11,769 unique claims)
+### 6.1 Approved powered claim-level bar (17,712 test rows / 11,769 unique claims)
 
 - **Coverage:** 90% and 95% coverage within **±3 percentage points** of nominal; 50% and 75%
   within ±5pp; 99% within ±5pp (extreme-tail events are thin: only 9 claims exceed £50,000 in the
@@ -313,19 +313,19 @@ they must be confirmed by the owner before any scoring, with the power audit in
   (and no worse than the stronger classical comparator by a pre-declared margin); no mean blowup
   on cell/claim tails — placeholder, owner to confirm.
 
-### 6.2 Proposed aggregate cell-level bar (primary target, 63 test cells across 6 folds)
+### 6.2 Approved aggregate cell-level bar — Option A pilot band (63 test cells across 6 folds)
 
 - **Power reality:** with 63 test cells (85 in the full window), binomial SE at 95% is ≈2.7pp
   unclustered and ≈3.9–5.5pp with design effect 2–4; a strict ±3pp aggregate coverage bar is
   **not reliably powered**. Portfolio totals (6 test dates: SE ≈8.9pp at 95% unclustered; 10 in
   the full window: ≈6.9pp) are descriptive only.
-- **Draft option A (pilot band):** owner may approve a wider aggregate pilot band, e.g., 95%
-  coverage within **±8pp** (not below 87%), 90% within ±8pp, each 95% tail miss ≤10%, proper
-  scores/width/mean-error guard as in §6.1. This tests gross aggregate miscalibration, not ±3pp.
-- **Draft option B (strict ±3pp aggregate/portfolio bar):** if the owner requires the strict ±3pp
-  aggregate bar with this single file, the protocol **cannot be powered**; record **UNTESTED** and
-  do not run it as a confirmatory test. A new ticket/design (more independent data or a different
-  target) would be required; do not re-scope this one after outcomes.
+- **Approved option A (pilot band):** 95% coverage within **±8pp** (not below 87%), 90% within
+  ±8pp, each 95% tail miss ≤10%, proper scores/width/mean-error guard as in §6.1. This tests gross
+  aggregate miscalibration, not ±3pp. Owner approved 18 December 2026.
+- **Not approved (option B, strict ±3pp aggregate/portfolio bar):** with this single file the
+  protocol **cannot be powered**; if that bar were required, record **UNTESTED** and do not run it
+  as a confirmatory test. A new ticket/design (more independent data or a different target) would
+  be required; do not re-scope this one after outcomes.
 - **Falsifier (aggregate):** under option A, 95% coverage outside the approved band, or a 95%
   tail miss above the approved cap, or proper score worse than the stronger comparator without a
   width advantage, or mean-error guard breach → **REFUTED / No-go** for the aggregate clause.
@@ -349,11 +349,11 @@ they must be confirmed by the owner before any scoring, with the power audit in
 | Item | Frozen/planned value |
 |---|---|
 | Hardware | One rented GPU for TabPFN-3.5 local inference only; classical baselines and GLM/tree on local CPU |
-| GPU budget cap | **USD 25 total hard cap** (expected actual likely under USD 10); no paid API spend; no TabPFN-4/API calls |
-| GPU time cap | A few hours (target ≤4 GPU-hours; stop at USD 25 or 4 GPU-hours, whichever comes first) — placeholder for owner confirmation |
+| GPU budget cap | **USD 1.50 total hard cap** (expected actual likely well under USD 1.50); no paid API spend; no TabPFN-4/API calls |
+| GPU time cap | **≤4 GPU-hours**; stop at **USD 1.50 or 4 GPU-hours, whichever comes first** (owner-confirmed 18 December 2026) |
 | TabPFN fits | Validation fold V plus test folds T1–T6 (7 fits maximum); context cap 8,000 rows; query all test open claims; 500 draws per claim; fixed seed `20261218` |
 | Classical/CPU | Chain Ladder/Mack/ODP (`chainladder==0.10.1`), paid-to-date/per-exposure anchors, claim-level GLM, optional tree/micro-level comparator on local CPU |
-| Stop rule | Stop immediately if spend reaches USD 25, GPU time reaches the cap, or any manifest/as-of assertion fails; record partial result/UNTESTED; no extra spend or post-outcome re-tuning without a new owner approval |
+| Stop rule | Stop immediately if spend reaches USD 1.50, GPU time reaches 4 hours, or any manifest/as-of assertion fails; record partial result/UNTESTED; no extra spend or post-outcome re-tuning without a new owner approval |
 | Logging | Record GPU type/rate, wall-clock, spend, git revision, package versions, seeds, commands, snapshots and hashes in `results/runs/<run-id>/` with `FINDINGS.md`, manifest and artifact JSON |
 
 No compute has been spent in this task; the plan is a ceiling for the later, separately approved
@@ -373,8 +373,8 @@ run.
 2. As-of/leakage audit (§3.2) passes on every fold with printed assertions; manifest hash matches.
 3. Environment pins (`tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3`,
    `scikit-learn==1.6.1`, Python ≥3.10) and git revision recorded; no model-era mixing.
-4. Owner sign-off on this draft (including bar choice and cost cap); power confirmation for the
-   chosen aggregate bar.
+4. Owner sign-off on this protocol (recorded in §9: Option A aggregate pilot band, claim-level
+   thresholds, USD 1.50 / 4 GPU-hour cap); power confirmation recorded in the audit.
 5. No API access, no paid API spend, no TabPFN-4, no extra files/scenarios.
 
 **Explicit UNTESTED/stop conditions:**
@@ -393,21 +393,21 @@ run.
 
 ---
 
-## 9. Owner sign-off (concise; draft not signed off)
+## 9. Owner sign-off
 
 **Owner:** project owner / team decision (no named research-lead or extra role placeholders
-required). **Status: DRAFT — not signed off; no scoring until signed off.**
+required). **Status: SIGNED OFF — 18 December 2026.**
 
 | Sign-off item | Recorded / owner confirmation |
 |---|---|
 | Synthetic/public data accepted; licence gate waived (owner decision, not legal advice); raw data not committed | Recorded 18 Dec 2026 |
-| Single primary dataset: CAS file `data_claim_detail_no_case_5_F_train.xlsx`, SHA-256 frozen | Recorded 18 Dec 2026; owner to confirm hash in manifest |
+| Single primary dataset: CAS file `data_claim_detail_no_case_5_F_train.xlsx`, SHA-256 frozen | Signed off 18 Dec 2026 |
 | TabPFN-3.5 local GPU only (`tabpfn==9.0.0`); TabPFN-4 hosted API excluded; no API budget/approval; no paid API spend | Recorded 18 Dec 2026 |
-| GPU cap USD 25 total, one rented GPU, few hours; expected < USD 10; stop rule | Recorded 18 Dec 2026; owner to confirm time cap/stop rule |
-| Aggregate bar choice: pilot band option A vs strict ±3pp option B (→ UNTESTED) | **Owner decision needed before scoring** |
-| Claim-level thresholds, tail caps, width cap, mean-error guard (placeholders in §6.1) | **Owner sign-off needed before scoring** |
+| GPU cap USD 1.50 total and ≤4 GPU-hours (whichever first), one rented GPU; stop rule | Signed off 18 Dec 2026 |
+| Aggregate bar choice: **option A pilot band** (±8pp at 90/95; 95% tail miss ≤10%) | Signed off 18 Dec 2026 |
+| Claim-level thresholds, tail caps, width cap, mean-error guard (§6.1) | Signed off 18 Dec 2026 |
 | No re-tuning after outcome; moved bar = new ticket | Recorded |
-| Owner signature / date | ______________________ |
+| Owner signature / date | Project owner / team decision — 18 December 2026 |
 
 ---
 
