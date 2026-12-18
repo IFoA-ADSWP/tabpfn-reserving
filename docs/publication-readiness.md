@@ -1,10 +1,10 @@
 # Publication and hand-off readiness — frozen negative record
 
 **Prepared:** 17 December 2026<br>
-**Status:** readiness package for human decision; no external action, release, tag, DOI, or message has been sent.<br>
+**Status:** owner direction recorded 18 December 2026: proceed with publication and ignore the data-rights gate. Release preparation only; no external message or DOI has been sent.<br>
 **Frozen target:** commit `c6be4bb` on `IFoA-ADSWP/tabpfn-reserving` (branch `docs/publish-handoff`, based on `github/main`).
 
-This document separates **drafted/agent-completable artifacts** from **human-only decisions and actions**. It does not change the frozen paper, evidence, code, or existing documents. It is not legal advice.
+This document separates **drafted/agent-completable artifacts** from **human-only decisions and actions**. It does not change the frozen paper, evidence, code, or existing documents. It is not legal advice. **Owner direction (18 December 2026):** the owner instructed the project to proceed with publication and to ignore the data-rights gate; the record still makes no claim of CAS `clrd` data clearance.
 
 ---
 
@@ -55,7 +55,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 
 ### 2.1 The blocker
 
-**The project makes no claim of CAS `clrd` data clearance.** The recorded scope decision is research-only: the CAS permission request (#27) was closed as not planned, and the readiness ledger states that the CAS Terms of Use permit personal noncommercial viewing, printing and temporary storage but that data rights must be revisited before any external publication of derived `clrd` results. Therefore public release of the repository, paper, brief, or derived `clrd` artifacts is **blocked on a human data-rights/legal decision**. No agent action in this package resolves that question.
+**The project makes no claim of CAS `clrd` data clearance.** The recorded scope decision was research-only: the CAS permission request (#27) was closed as not planned, and the readiness ledger notes the CAS Terms of Use. On **18 December 2026 the owner instructed the project to proceed with publication and to ignore the data-rights gate**. This is an owner instruction, not a legal opinion and not a claim of CAS clearance; the team remains responsible for CAS terms of use and external reuse conditions.
 
 ### 2.2 Two routes for human decision
 
@@ -66,7 +66,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 | Human-only decision/action | Decide whether to pursue permission; identify the authorised requester; send the request; evaluate any conditions; approve release scope. | Decide to restrict scope; accept that the headline fleet result and paper may be withheld or marked pending permission; approve the restricted file set and notices. |
 | Trade-off | Preserves the complete negative record if clearance is granted, but adds delay and may be refused or conditioned. | Can be done sooner without asserting clearance, but does not deliver the full `clrd`-based negative record publicly. |
 
-**Agent-completable now (drafting only):** inventory and route-comparison text in this document; release-note outline; Zenodo metadata draft; hand-off email draft. **Human-only:** route choice, any CAS contact or permission request, legal/licence sign-off, and approval to publish.
+**Owner decision recorded 18 Dec 2026:** proceed with the full record; data-rights gate ignored/waived by the owner. The two routes above remain as background only and are not a precondition for this release.
 
 ---
 
@@ -93,7 +93,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 3. **Headline result.** 464 paired backtests from 257 CAS `clrd` triangles: point estimate loses to Chain Ladder (38.8% closer; median absolute error 162.6% vs 121.3%); coverage 39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95 with one-sided upper tail (13.8% above 95% bound vs 1.5% below); Mack and ODP also under-cover. **Two-regime addendum:** individual-claims Q1 pilot (public synthetic CAS 2025 RFP file 5; 17,712 test claim-rows / 11,769 claims / 63 cells) failed 14 of 24 pre-registered checks (claim 50% coverage, upper-tail misses, mean-error guard; all aggregate-cell bars) — **REFUTED / No-go**.
 4. **Repair programme closed.** R1 UNRESOLVED; R2 failed; R3, P2, P3, E2b REFUTED / No-go; #23 UNRESOLVED null pilot. Do not re-tune closed routes.
 5. **Reproducibility.** Pinned environment in `requirements.txt` (`tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3`, `scikit-learn==1.6.1`); `pytest -q tests/` (no model fit) and `python scripts/check_figures.py`; full recorded runs require the local TabPFN weights/token and the `chainladder` data.
-6. **Data rights, licence and caveat.** Code is Apache-2.0; TabPFN-3.5 weights are non-commercial research-only; `clrd` ships in `chainladder` and is not redistributed. **No claim of CAS data clearance.** Insert the human-approved route decision and any permission-required notice before publishing.
+6. **Data rights, licence and caveat.** Code is Apache-2.0; TabPFN-3.5 weights are non-commercial research-only; `clrd` ships in `chainladder` and is not redistributed. **Owner direction (18 Dec 2026):** proceed with the full record and ignore the data-rights gate; the project still makes no claim of CAS `clrd` data clearance.
 7. **Citation / DOI.** Add the Zenodo DOI and citation once minted; do not invent a DOI. Placeholder: `[DOI pending human deposit]`.
 8. **Known limitations and stop rule.** Horizons 1–3 in `IncurLoss`; one model version and default configuration; no tail factor; independent per-cell draws; see the paper §5.3. No new experiment is justified by the positioning brief; future-work items are not blockers.
 
@@ -117,8 +117,8 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 
 ### 3.4 Human-only release/archival decisions checklist
 
-- [ ] Choose **Route A** (seek CAS clearance) or **Route B** (restrict to bundled samples / mark `clrd` results permission-required), or defer release.
-- [ ] If Route A: approve and send any CAS request; record the response and any conditions.
+- [x] Owner direction 18 Dec 2026: proceed with the full record; data-rights gate ignored/waived.
+- [ ] Route A/B not pursued (owner instruction).
 - [ ] Approve final public file set (full record vs restricted sample-triangle-only set) and required notices.
 - [ ] Create and push tag `v1.0.0` at `c6be4bb`; create the GitHub release with approved notes.
 - [ ] Confirm repository visibility/licence notices (Apache-2.0; non-commercial TabPFN weights; no raw `clrd` redistribution).
@@ -140,7 +140,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 **Human-only:**
 
 - [ ] Approve the audience, recipient list, sender identity, and whether the message is internal-only or external.
-- [ ] Confirm the data-rights route before sharing any `clrd`-derived results externally; attach or point only to artifacts approved under that route.
+- [x] Owner direction 18 Dec 2026: proceed without the data-rights gate (no claim of CAS clearance).
 - [ ] Send the message; handle replies, requests for access, and any media/working-party follow-up.
 - [ ] Decide whether/when to publish the repository, release, and DOI; do not treat the frozen record as publicly released until those actions are complete.
 - [ ] Do not reopen closed repair routes or commission new experiments without a new pre-registration and human decision.
@@ -163,11 +163,9 @@ The tabpfn-reserving project record is frozen at commit c6be4bb (17 December 202
 
 Headline: on 464 paired backtests from 257 CAS clrd loss triangles, TabPFN-3.5 in its default local open-weights configuration is closer than Chain Ladder on 38.8% of units (median absolute error 162.6% vs 121.3%). Its predictive intervals under-cover at every nominal level (39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95) with a one-sided upper tail (13.8% above the 95% bound vs 1.5% below). Mack and the ODP bootstrap also under-cover on the same units. The pre-registered repair programme closed without a repair: R1 is UNRESOLVED; R2 failed; R3, P2, P3 and E2b are REFUTED / No-go; #23 is an UNRESOLVED null pilot. A post-freeze individual-claims Q1 pilot (public synthetic CAS 2025 RFP file 5) also closed REFUTED / No-go (14 of 24 checks failed: claim 50% coverage, upper-tail misses, mean-error guard and all aggregate-cell bars). Do not re-tune the closed routes; the positioning brief finds no new experiment justified.
 
-Data-rights caveat: this record makes no claim of CAS clrd data clearance. Raw clrd data are not redistributed (they ship inside the pinned chainladder package), but derived clrd outputs require a human decision before external publication: either seek CAS clearance for derived outputs, or restrict public release to bundled sample triangles and mark clrd results as requiring permission. Please confirm which route you approve before the repository, paper, brief or derived results are shared externally.
+Note: on 18 December 2026 the owner instructed the project to proceed with publication and to ignore the data-rights gate. The project still makes no claim of CAS clrd data clearance; raw clrd data are not redistributed. Checks on the current record (including the post-freeze individual-claims addendum): `pytest -q tests/` passed (151 passed, no model fit) and `scripts/check_figures.py` is clean.
 
-Release and DOI archival (suggested tag v1.0.0 at c6be4bb) are pending human approval and the data-rights decision. Checks on the current record (including the post-freeze individual-claims addendum): `pytest -q tests/` passed (151 passed, no model fit) and `scripts/check_figures.py` is clean.
-
-Please review the frozen paper and brief and let me know your decision on the data-rights route, release/DOI approval, and any working-party circulation.
+Please review the frozen paper, brief and two-regime addendum and circulate within the working party.
 
 Regards,
 [Sender name]
