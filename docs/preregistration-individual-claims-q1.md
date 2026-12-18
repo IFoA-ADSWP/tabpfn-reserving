@@ -1,7 +1,7 @@
 # Pre-registration — Individual-claims Q1 pilot (signed off)
 
-**Status:** **SIGNED OFF** pre-registration, 18 December 2026, branch `docs/individual-claims-audit`.
-Owner sign-off recorded in §9; not yet run, and no outcome has been scored. This is a **new study** on a new
+**Status:** **SIGNED OFF** pre-registration, 18 December 2026, branch `docs/individual-claims-audit`; **RUN COMPLETE — REFUTED / No-go** (§11).
+Owner sign-off recorded in §9; run record `results/runs/20261218-014211_individual-claims-q1/`. This is a **new study** on a new
 claim-level data regime; it is **not** a repair, re-tune, re-scope or extension of the frozen macro
 record (the 464-unit `clrd` study and its closed routes R1/R2/R3/P2/P3/E2b/#23 remain frozen and
 untouched). No model was fitted and no GPU or paid API was used to write this draft.
@@ -425,3 +425,26 @@ required). **Status: SIGNED OFF — 18 December 2026.**
   (`v4_default`) with no downloadable local weights at launch; local inference uses TabPFN-3.5.
 - Audit companion: `docs/individual-claims-audit.md` (read-only schema/censoring/power audit,
   18 December 2026). No raw data committed; no model fit/GPU/API/scoring performed.
+
+## 11. Outcome — run recorded 18 December 2026
+
+**Verdict: REFUTED / No-go.** Run record: [`results/runs/20261218-014211_individual-claims-q1/`](../results/runs/20261218-014211_individual-claims-q1/) (`artifact.json`, `manifest.json`, `FINDINGS.md`; the remote run directory was named `run_out`). No pre-registered bar or threshold was changed after the run.
+
+**Execution.** One rented RTX PRO 4000 Blackwell (24 GB), local `tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3`, `scikit-learn==1.6.1`, `torch==2.11.0+cu128`; data SHA-256 matched the frozen file. All seven folds (V and T1–T6) completed in **150 s** of fitting; total script elapsed 1,219 s (mostly the 10,000-resample cluster bootstraps); estimated in-script spend **$0.0785** at $0.2319/hour, well under the **$1.50** cap (instance provisioning/teardown adds a few cents). All 500-draw distributions used the model's own `bar-bins` route.
+
+**Pooled test results (T1–T6 only; n = 17,712 claim rows, 11,769 unique claims, 63 cells):**
+
+| Level | Metric | TabPFN-3.5 | Stronger baseline | Bar / result |
+|---|---|---:|---:|---|
+| Claim | coverage 50 / 75 / 90 / 95 / 99 | **0.230 / 0.783 / 0.884 / 0.921 / 0.964** | paid-to-date 0.589 / 0.684 / 0.781 / 0.849 / 0.910 | 50% outside ±5pp; 75/90/95/99 inside their bands |
+| Claim | upper / lower 95% tail miss | **0.0795 / 0.0000** | 0.102 / 0.048 | upper > 5% cap; lower passes |
+| Claim | CRPS / pinball | **2,291.9** / mixed | 2,403.1 / mixed | CRPS better; pinball worse at q05/q25/q50 -> fails pinball check |
+| Claim | median 95% width | 8,816.8 | 8,696.0 | within 1.10× cap |
+| Claim | aggregate mean error | 44.84M predicted vs 57.84M actual | 36.10M predicted | relative error 0.225 > 0.10 cap -> mean-error guard fails |
+| Cell | coverage 50 / 75 / 90 / 95 / 99 | **0.095 / 0.206 / 0.254 / 0.349 / 0.429** | tree 0.032 / 0.127 / 0.127 / 0.190 / 0.349 | 90/95 far below ±8pp pilot band |
+| Cell | upper / lower 95% tail miss | **0.302 / 0.349** | tree 0.286 / 0.524 | both > 10% cap |
+| Cell | CRPS / width 95 | **290,209 / 179,511** | tree 214,898 / 146,519 | CRPS and both width caps fail |
+
+**Bar summary:** **10 of 24 checks passed; 14 failed.** Failed: claim 50% coverage; claim upper-tail misses at 90/95/99; claim pinball; mean-error guard; and every aggregate-cell bar (90/95 coverage, both 95% tail misses, CRPS, pinball, 95%/99% width caps).
+
+**Interpretation.** At claim level, TabPFN-3.5 was substantially better centred than the paid-to-date anchor on 90/95 coverage (0.884/0.921 vs 0.781/0.849) and had lower CRPS, but it remained one-sided at the upper tail and failed the pre-registered 50% coverage, tail-miss, pinball and mean-error bars. At aggregate cell level it failed every bar, including proper scores and width against the tree baseline. Under §6.3 this is a recorded **REFUTED / No-go**: the claim-level and aggregate-cell distributions are not calibrated to the pre-registered bars, and the route is not re-tuned. The frozen macro record is unchanged.
