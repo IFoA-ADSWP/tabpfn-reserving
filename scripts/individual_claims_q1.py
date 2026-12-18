@@ -11,8 +11,11 @@ No API calls are made.
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
 import importlib.metadata as metadata
 import json
+import os
 import pathlib
 import platform
 import subprocess
@@ -406,9 +409,12 @@ def main() -> int:
         print(f'FOLD_DONE {name} elapsed={time.time()-start:.1f}s spend_est=${(time.time()-start)*args.gpu_rate_usd_hour/3600.0:.4f}', flush=True)
 
     # Pooled test metrics (exclude V from bars; report V separately as validation smoke).
+    print("POOLING_START", flush=True)
     test_folds = [f for f in fold_names if f in ic.TEST_FOLD_NAMES]
     claim_eval = _evaluate_pooled(claim_parts, test_folds, "claim")
+    print("CLAIM_EVAL_DONE", flush=True)
     cell_eval = _evaluate_pooled(cell_parts, test_folds, "cell")
+    print("CELL_EVAL_DONE", flush=True)
     # Per-fold mean-error guard for TabPFN vs strongest claim comparator.
     fold_guard = {}
     stronger_claim = claim_eval.get("stronger_comparator")
@@ -480,12 +486,26 @@ def main() -> int:
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
     (out_dir / "artifact.json").write_text(json.dumps(artifact, indent=2, default=str) + "\n")
     _write_findings(out_dir, artifact)
-    print(f"wrote {out_dir}")
-    print(f"status={artifact['status']} verdict={verdict} decision={decision} elapsed={elapsed:.1f}s")
+    print(f"wrote {out_dir}", flush=True)
+    print(f"status={artifact['status']} verdict={verdict} decision={decision} elapsed={elapsed:.1f}s", flush=True)
     if stopped_reason:
-        print("STOPPED:", stopped_reason)
+        print("STOPPED:", stopped_reason, flush=True)
+    # Print compressed artifacts to stdout so the run can be retrieved from the container log.
+    for name in ("artifact.json", "manifest.json"):
+        payload = base64.b64encode(gzip.compress((out_dir / name).read_bytes())).decode()
+        print(f"__{name.split('.')[0].upper()}_GZ_B64_START__", flush=True)
+        for i in range(0, len(payload), 400):
+            print(payload[i:i+400], flush=True)
+        print(f"__{name.split('.')[0].upper()}_GZ_B64_END__", flush=True)
+    print("__FINDINGS_START__", flush=True)
+    print((out_dir / "FINDINGS.md").read_text(), flush=True)
+    print("__FINDINGS_END__", flush=True)
+    print("__ARTIFACT_PRINTED__", flush=True)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _rc = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(_rc)
