@@ -407,3 +407,9 @@ record remains the project's deliverable.
   files' scenario meanings and licence terms are not stated on the public page and remain unknown
   pending human confirmation. Counts from the CAS files are direct read-only inspection results
   from this pass, not committed evidence or fitted results.
+
+---
+
+## Outcome update — 18 December 2026
+
+The Q1 pilot was executed and recorded as **REFUTED / No-go**; the individual-claims attempt is closed. See [`preregistration-individual-claims-q1.md`](preregistration-individual-claims-q1.md) §11, the run record [`../results/runs/20261218-014211_individual-claims-q1/`](../results/runs/20261218-014211_individual-claims-q1/), and the two-regime note [`two-regime-negative-record.md`](two-regime-negative-record.md). Q2 (SPLICE case estimates) was not run.

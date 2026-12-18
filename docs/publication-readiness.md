@@ -28,6 +28,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 |---|---|
 | Negative measurement paper | [`docs/paper/negative-measurement-study.md`](paper/negative-measurement-study.md) |
 | Working-party hand-off brief | [`docs/handoff-brief.md`](handoff-brief.md) · [`docs/handoff-brief.pdf`](handoff-brief.pdf) |
+| Two-regime negative record (post-freeze, 18 Dec 2026) | [`docs/two-regime-negative-record.md`](two-regime-negative-record.md) — frozen macro record + individual-claims Q1 pilot (REFUTED / No-go) |
 | Status and resumption ledger | [`docs/readiness.md`](readiness.md) |
 | Third-party technical description | [`docs/submission.md`](submission.md) |
 | Positioning brief (stop rule) | [`docs/positioning-brief.md`](positioning-brief.md) |
@@ -36,7 +37,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 | References | [`references.bib`](../references.bib) |
 | Code and environment pins | `src/tabpfn_reserving/` (package and CLI), `scripts/` (analysis and figure scripts), `tests/` (10 test modules), [`pyproject.toml`](../pyproject.toml), [`requirements.txt`](../requirements.txt) |
 | Notebook | [`notebooks/quickstart.ipynb`](../notebooks/quickstart.ipynb) |
-| Evidence record | `results/fleet/` (`FINDINGS.md`, `COVERAGE.md`, `CALIBRATION.md`, `coverage.jsonl`, `clrd-IncurLoss.jsonl`, `clrd-CumPaidLoss.jsonl`), `results/runs/` (20+ run directories with `FINDINGS.md`, `artifact.json`, `manifest.json`, `units.jsonl`, logs), `results/figures/` (PNG and PDF), `results/conditions/`, `results/prior-art/`, `results/remodel/`, `results/spike/` |
+| Evidence record | `results/fleet/` (`FINDINGS.md`, `COVERAGE.md`, `CALIBRATION.md`, `coverage.jsonl`, `clrd-IncurLoss.jsonl`, `clrd-CumPaidLoss.jsonl`), `results/runs/` (20+ run directories with `FINDINGS.md`, `artifact.json`, `manifest.json`, `units.jsonl`, logs, including the individual-claims Q1 pilot `20261218-014211_individual-claims-q1`), `results/figures/` (PNG and PDF), `results/conditions/`, `results/prior-art/`, `results/remodel/`, `results/spike/` |
 
 **Frozen headline (for release notes and hand-off):** on 464 paired backtests from 257 real CAS `clrd` loss triangles (6–33 training rows per fit, median 25), TabPFN-3.5 (`tabpfn==9.0.0`, default local open-weights configuration) is closer than Chain Ladder on 38.8% of units (cluster 95% CI 34.1–43.4) with median absolute error 162.6% vs Chain Ladder 121.3%; coverage is 39.2 / 59.9 / 78.0 / 84.7% at nominal 50 / 75 / 90 / 95, with a one-sided upper tail (13.8% above the 95% bound vs 1.5% below); Mack and the ODP bootstrap also under-cover; the pre-registered repair programme closed without a repair (R1 UNRESOLVED; R2 failed; R3, P2, P3, E2b REFUTED / No-go; #23 UNRESOLVED null pilot).
 
@@ -45,6 +46,7 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 - **Raw `clrd` data are not in the repository.** They ship inside the pinned `chainladder==0.10.1` package; the repository records fingerprints and derived rows.
 - **`clrd`-derived evidence:** `results/fleet/coverage.jsonl`, `results/fleet/clrd-IncurLoss.jsonl`, `results/fleet/clrd-CumPaidLoss.jsonl`, per-unit `results/runs/*/units.jsonl`, derived `artifact.json` / summary JSON files, and the aggregate tables and figures in `results/`.
 - **Documents containing `clrd`-derived numbers or figures:** the paper, hand-off brief (Markdown and PDF), readiness/submission/positioning briefs, README, and figures under `results/figures/`.
+- **Post-freeze individual-claims Q1 pilot (18 Dec 2026):** public synthetic CAS 2025 RFP claim-detail file 5; raw data not committed; no `clrd` rows or derived `clrd` outputs used; recorded **REFUTED / No-go** in [`two-regime-negative-record.md`](two-regime-negative-record.md) and `results/runs/20261218-014211_individual-claims-q1/`.
 - **Sample-triangle-only artifacts** (bundled `abc`, `genins`, `ukmotor` samples): `results/runs/abc-reserve*`, `results/runs/genins-reserve-direct-delta*`, `results/runs/ukmotor-reserve-direct-delta*`, `results/spike/`, `notebooks/quickstart.ipynb`, and the sample-triangle walkthroughs in `docs/what_it_unlocks.md`. The exact boundary for a restricted release must be confirmed by a human.
 
 ---
@@ -86,9 +88,9 @@ This document separates **drafted/agent-completable artifacts** from **human-onl
 
 **Outline:**
 
-1. **Frozen record.** Commit `c6be4bb`, 17 December 2026; working paper, hand-off brief (Markdown + PDF), evidence record, code and tests. No new experiments; closed routes remain closed.
+1. **Frozen record.** Macro record frozen at `c6be4bb`, 17 December 2026: working paper, hand-off brief (Markdown + PDF), evidence record, code and tests; closed routes remain closed. Post-freeze addendum (18 Dec 2026): [`two-regime-negative-record.md`](two-regime-negative-record.md) records the individual-claims Q1 pilot as **REFUTED / No-go** and closes that attempt.
 2. **What is included.** Paper, brief, readiness/submission/positioning documents, four pre-registration records, package/CLI, scripts, tests, figures, and per-run evidence (`results/fleet/`, `results/runs/`).
-3. **Headline result.** 464 paired backtests from 257 CAS `clrd` triangles: point estimate loses to Chain Ladder (38.8% closer; median absolute error 162.6% vs 121.3%); coverage 39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95 with one-sided upper tail (13.8% above 95% bound vs 1.5% below); Mack and ODP also under-cover.
+3. **Headline result.** 464 paired backtests from 257 CAS `clrd` triangles: point estimate loses to Chain Ladder (38.8% closer; median absolute error 162.6% vs 121.3%); coverage 39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95 with one-sided upper tail (13.8% above 95% bound vs 1.5% below); Mack and ODP also under-cover. **Two-regime addendum:** individual-claims Q1 pilot (public synthetic CAS 2025 RFP file 5; 17,712 test claim-rows / 11,769 claims / 63 cells) failed 14 of 24 pre-registered checks (claim 50% coverage, upper-tail misses, mean-error guard; all aggregate-cell bars) — **REFUTED / No-go**.
 4. **Repair programme closed.** R1 UNRESOLVED; R2 failed; R3, P2, P3, E2b REFUTED / No-go; #23 UNRESOLVED null pilot. Do not re-tune closed routes.
 5. **Reproducibility.** Pinned environment in `requirements.txt` (`tabpfn==9.0.0`, `chainladder==0.10.1`, `numpy==2.5.3`, `pandas==2.3.3`, `scikit-learn==1.6.1`); `pytest -q tests/` (no model fit) and `python scripts/check_figures.py`; full recorded runs require the local TabPFN weights/token and the `chainladder` data.
 6. **Data rights, licence and caveat.** Code is Apache-2.0; TabPFN-3.5 weights are non-commercial research-only; `clrd` ships in `chainladder` and is not redistributed. **No claim of CAS data clearance.** Insert the human-approved route decision and any permission-required notice before publishing.
@@ -154,15 +156,16 @@ The tabpfn-reserving project record is frozen at commit c6be4bb (17 December 202
 
 - Negative measurement paper: docs/paper/negative-measurement-study.md
 - Working-party hand-off brief: docs/handoff-brief.md (PDF: docs/handoff-brief.pdf)
+- Two-regime negative record (post-freeze addendum, 18 Dec 2026): docs/two-regime-negative-record.md
 - Repository and evidence: https://github.com/IFoA-ADSWP/tabpfn-reserving (commit c6be4bb)
 - Status/resumption ledger and third-party description: docs/readiness.md and docs/submission.md
 - Positioning brief (stop rule): docs/positioning-brief.md
 
-Headline: on 464 paired backtests from 257 CAS clrd loss triangles, TabPFN-3.5 in its default local open-weights configuration is closer than Chain Ladder on 38.8% of units (median absolute error 162.6% vs 121.3%). Its predictive intervals under-cover at every nominal level (39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95) with a one-sided upper tail (13.8% above the 95% bound vs 1.5% below). Mack and the ODP bootstrap also under-cover on the same units. The pre-registered repair programme closed without a repair: R1 is UNRESOLVED; R2 failed; R3, P2, P3 and E2b are REFUTED / No-go; #23 is an UNRESOLVED null pilot. Do not re-tune the closed routes; the positioning brief finds no new experiment justified.
+Headline: on 464 paired backtests from 257 CAS clrd loss triangles, TabPFN-3.5 in its default local open-weights configuration is closer than Chain Ladder on 38.8% of units (median absolute error 162.6% vs 121.3%). Its predictive intervals under-cover at every nominal level (39.2 / 59.9 / 78.0 / 84.7% at 50 / 75 / 90 / 95) with a one-sided upper tail (13.8% above the 95% bound vs 1.5% below). Mack and the ODP bootstrap also under-cover on the same units. The pre-registered repair programme closed without a repair: R1 is UNRESOLVED; R2 failed; R3, P2, P3 and E2b are REFUTED / No-go; #23 is an UNRESOLVED null pilot. A post-freeze individual-claims Q1 pilot (public synthetic CAS 2025 RFP file 5) also closed REFUTED / No-go (14 of 24 checks failed: claim 50% coverage, upper-tail misses, mean-error guard and all aggregate-cell bars). Do not re-tune the closed routes; the positioning brief finds no new experiment justified.
 
 Data-rights caveat: this record makes no claim of CAS clrd data clearance. Raw clrd data are not redistributed (they ship inside the pinned chainladder package), but derived clrd outputs require a human decision before external publication: either seek CAS clearance for derived outputs, or restrict public release to bundled sample triangles and mark clrd results as requiring permission. Please confirm which route you approve before the repository, paper, brief or derived results are shared externally.
 
-Release and DOI archival (suggested tag v1.0.0 at c6be4bb) are pending human approval and the data-rights decision. Checks on the frozen record: `pytest -q tests/` passed (144 passed, no model fit) and `scripts/check_figures.py` is clean.
+Release and DOI archival (suggested tag v1.0.0 at c6be4bb) are pending human approval and the data-rights decision. Checks on the current record (including the post-freeze individual-claims addendum): `pytest -q tests/` passed (151 passed, no model fit) and `scripts/check_figures.py` is clean.
 
 Please review the frozen paper and brief and let me know your decision on the data-rights route, release/DOI approval, and any working-party circulation.
 
