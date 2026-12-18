@@ -30,6 +30,8 @@ on loss reserving.
 
 **Hand-off brief:** [`docs/handoff-brief.md`](docs/handoff-brief.md) ([PDF](docs/handoff-brief.pdf)) — two-page working-party executive summary of the frozen record.
 
+**Two-regime negative record (post-freeze addendum, 18 December 2026):** [`docs/two-regime-negative-record.md`](docs/two-regime-negative-record.md) — combines the frozen macro record with the individual-claims Q1 pilot (REFUTED / No-go; no further experiments authorised).
+
 ## Five minutes, if that is all you have
 
 1. **[Did it work?](#did-it-work)** — the result, stated once, with what it does and does not mean.
