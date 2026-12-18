@@ -270,6 +270,7 @@ def main() -> int:
 
     for name in fold_names:
         fold_start = time.time()
+        print(f'FOLD_START {name}', flush=True)
         if args.device == "cuda":
             elapsed = time.time() - start
             est_spend = elapsed * args.gpu_rate_usd_hour / 3600.0
@@ -402,6 +403,7 @@ def main() -> int:
         fold_metrics[name]["_elapsed_s"] = elapsed
         fold_metrics[name]["_est_spend_usd"] = elapsed * args.gpu_rate_usd_hour / 3600.0
         (out_dir / "fold_metrics.json").write_text(json.dumps(fold_metrics, indent=2, default=str) + "\n")
+        print(f'FOLD_DONE {name} elapsed={time.time()-start:.1f}s spend_est=${(time.time()-start)*args.gpu_rate_usd_hour/3600.0:.4f}', flush=True)
 
     # Pooled test metrics (exclude V from bars; report V separately as validation smoke).
     test_folds = [f for f in fold_names if f in ic.TEST_FOLD_NAMES]
