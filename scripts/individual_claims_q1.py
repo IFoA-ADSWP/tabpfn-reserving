@@ -119,6 +119,7 @@ def _evaluate_pooled(parts_by_arm: dict, test_folds: list[str], kind: str, n_boo
         baselines = [a for a in summaries if a != "tabpfn"]
     stronger = min(baselines, key=lambda a: summaries[a]["crps"]) if baselines else None
     out = {"summaries": summaries, "stronger_comparator": stronger}
+    print(f"EVAL {kind}: pooled_arms={sorted(summaries)} stronger={stronger}", flush=True)
     # Cluster bootstrap CIs for TabPFN vs stronger comparator on key metrics.
     if "tabpfn" in pooled and stronger:
         t = pooled["tabpfn"]
@@ -130,6 +131,7 @@ def _evaluate_pooled(parts_by_arm: dict, test_folds: list[str], kind: str, n_boo
                        ("upper_miss_95", "upper_95"), ("lower_miss_95", "lower_95"),
                        ("crps", "crps")]
             for label, key in metrics:
+                print(f"BOOT {kind} {label}", flush=True)
                 cis[label] = {
                     "tabpfn": ic.cluster_bootstrap_ratio(clusters, t[key], n_boot=n_boot),
                     "comparator": ic.cluster_bootstrap_ratio(clusters, b[key], n_boot=n_boot),

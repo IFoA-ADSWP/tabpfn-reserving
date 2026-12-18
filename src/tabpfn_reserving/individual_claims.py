@@ -537,16 +537,12 @@ def cluster_bootstrap_ratio(cluster_ids, values, n_boot: int = 10_000,
     counts = np.bincount(inv)
     rng = np.random.default_rng(seed)
     out = []
-    chunk = 500
-    done = 0
-    while done < n_boot:
-        m = min(chunk, n_boot - done)
-        idx = rng.integers(0, nc, size=(m, nc))
-        for row in idx:
-            w = np.bincount(row, minlength=nc)
-            denom = float(w @ counts)
-            out.append(float((w @ sums) / denom) if denom else np.nan)
-        done += m
+    for _ in range(n_boot):
+        row = rng.integers(0, nc, size=nc)
+        w = np.bincount(row, minlength=nc)
+        denom = float(w @ counts)
+        if denom:
+            out.append(float((w @ sums) / denom))
     arr = np.asarray([x for x in out if np.isfinite(x)])
     return [float(np.quantile(arr, 0.025)), float(np.quantile(arr, 0.975))]
 
