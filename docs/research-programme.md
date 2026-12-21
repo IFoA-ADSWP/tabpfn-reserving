@@ -144,3 +144,10 @@ needs new data or a new pre-registered question.
 - No TFM/TSFM fit, GPU, paid API or spend was used; no raw data were committed. The
   calendar/inflation prior route is closed on existing public `clrd`; do not re-tune or build a
   TFM distillation on this evidence. Any future work needs new data or a new pre-registered question.
+
+## 8. Proposed additional public-data testing map (not authorised)
+
+A bounded completion map for the remaining public-data candidates — recorded-TFM-corrected GLM,
+`clrd2025` read-only audit, optional synthetic structure lab, parked classical baseline and
+public-data watchlist — is recorded in [`structure-discovery-plan.md`](structure-discovery-plan.md).
+No track in that map is authorised or run.
