@@ -216,6 +216,15 @@ def point_metrics(df: pd.DataFrame, arm: str) -> dict:
     }
 
 
+def descriptive_breakdowns(df: pd.DataFrame) -> dict:
+    out = {}
+    for group_col in ["lob", "anchor_year"]:
+        out[group_col] = {}
+        for key, sub in df.groupby(group_col):
+            out[group_col][str(key)] = {a: point_metrics(sub, a) for a in ARMS}
+    return out
+
+
 def cluster_bootstrap(df: pd.DataFrame, group_col: str, B: int = BOOT_B,
                       seed: int = SEED) -> dict:
     rng = np.random.default_rng(seed)
@@ -441,6 +450,8 @@ def main() -> int:
         },
         "panel_diagnostics": pdiag,
         "point_metrics": points,
+        "descriptive_breakdowns": {label: descriptive_breakdowns(dd)
+                                   for label, dd in panels.items()},
         "paired_delta_median_pp": deltas,
         "cluster_bootstrap": bt,
         "gate_check_values": {
