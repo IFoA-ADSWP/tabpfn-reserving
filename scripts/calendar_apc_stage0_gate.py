@@ -315,8 +315,8 @@ def add_cred_strict(df: pd.DataFrame, cache) -> tuple[pd.DataFrame, dict]:
         folds = cg._fold_assign(d, col, 5)
         pred = cg._strict_cred(recs, folds, metadata_permuted=False, seed=STRICT_SEED)
         d[f"cred_strict_{kind}"] = pred
-        out[kind] = point_metrics(pd.DataFrame({**d.to_dict("series"), "cred_strict": pred}),
-                                  "cred_strict")
+        d["cred_strict"] = pred
+        out[kind] = point_metrics(d, "cred_strict")
     d["cred_strict"] = d["cred_strict_triangle"]
     return d, out
 
