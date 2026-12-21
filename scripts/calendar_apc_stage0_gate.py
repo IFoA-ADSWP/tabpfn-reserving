@@ -396,8 +396,6 @@ def main() -> int:
     infl_mean = broad_metrics["infl_cl"]["mean_abs_err_pct"]
     infl_cwae = broad_metrics["infl_cl"]["currency_weighted_abs_err_pct"]
     shuffle_delta_ci = broad_bt["company"]["paired_delta_median_pp"]["infl_cl_minus_infl_cl_shuffled"]["ci95"]
-    shuffle_delta_points = (broad_metrics["infl_cl"]["median_abs_err_pct"]
-                            - broad_metrics["infl_cl_shuffled"]["median_abs_err_pct"])
     strict_check = points["broad_sign_unfiltered"]["cred_strict"]["win_vs_cl_pct"]
     assert abs(strict_check - STRICT_REFERENCE_PCT) < 0.05, (
         f"strict credibility reference mismatch {strict_check} vs {STRICT_REFERENCE_PCT}")
@@ -410,13 +408,16 @@ def main() -> int:
         return float(np.median((rel_a - rel_b) * 100.0))
 
     deltas = {f"{a}_minus_{b}": paired_delta(a, b) for a, b in COMPARISONS}
+    shuffle_paired_delta = deltas["infl_cl_minus_infl_cl_shuffled"]
+    shuffle_median_of_medians = (broad_metrics["infl_cl"]["median_abs_err_pct"]
+                                 - broad_metrics["infl_cl_shuffled"]["median_abs_err_pct"])
 
     gate_conditions = {
         "cl_improvement_bar": bool(infl_cl_win >= CL_BAR_PCT and infl_cl_win_ci_comp[0] > 50.0),
         "strict_credibility_noninferiority": bool(infl_cl_win >= STRICT_BAR_PCT),
         "zero_reserve_improvement": bool(infl_cl_zero > 50.0 and infl_cl_zero_ci_comp[0] > 50.0),
         "mean_currency_guard_vs_cl": bool(infl_mean <= cl_mean and infl_cwae <= cl_cwae),
-        "shuffled_calendar_control": bool(shuffle_delta_points < 0.0 and shuffle_delta_ci[1] < 0.0),
+        "shuffled_calendar_control": bool(shuffle_paired_delta < 0.0 and shuffle_delta_ci[1] < 0.0),
     }
     gate_pass = bool(all(gate_conditions.values()))
     verdict = "CONFIRMED" if gate_pass else "REFUTED / No-go"
@@ -463,7 +464,8 @@ def main() -> int:
             "cl_mean_abs_err_pct": cl_mean,
             "infl_cl_cwae_pct": infl_cwae,
             "cl_cwae_pct": cl_cwae,
-            "infl_cl_minus_shuffled_median_pp": shuffle_delta_points,
+            "infl_cl_minus_shuffled_paired_median_pp": shuffle_paired_delta,
+            "infl_cl_minus_shuffled_median_of_medians_pp": shuffle_median_of_medians,
             "infl_cl_minus_shuffled_company_ci95": shuffle_delta_ci,
             "strict_credibility_recomputed_win_vs_cl_pct": strict_check,
         },
@@ -490,7 +492,9 @@ def main() -> int:
         "infl_cl_win_vs_cl_pct": infl_cl_win, "company_ci95": infl_cl_win_ci_comp,
         "infl_cl_win_vs_zero_pct": infl_cl_zero, "zero_company_ci95": infl_cl_zero_ci_comp,
         "median_pp": infl_cl_win, "mean_pp": infl_mean, "cwae_pct": infl_cwae,
-        "shuffle_delta_median_pp": shuffle_delta_points, "shuffle_delta_ci95": shuffle_delta_ci,
+        "shuffle_paired_delta_median_pp": shuffle_paired_delta,
+        "shuffle_median_of_medians_pp": shuffle_median_of_medians,
+        "shuffle_delta_ci95": shuffle_delta_ci,
     }, indent=2))
     return 0
 
