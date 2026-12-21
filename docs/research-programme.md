@@ -29,6 +29,7 @@ The settled position is:
 | Stage 1 TabPFN factor prior | REFUTED / No-go; median 102.5% vs strict credibility 93.8% (+8.72 pp); win vs CL 54.9% vs 60.1%; shuffled prior similar/better | [`discovery-tfm-prior-stage1.md`](discovery-tfm-prior-stage1.md), `results/discovery/tfm_prior_stage1.json` |
 | TSFM audit | No credible TSFM lever on existing public data; no empirical TSFM reserving study; long context mismatch; data-gated ideas only | [`discovery-tsfm-audit.md`](discovery-tsfm-audit.md) |
 | GI domain/data map | Claim-level case-estimate/event histories are the strongest missing structure; SPLICE/SYNTHETIC public synthetic testbeds; no public real claim-level case-estimate data; no immediate TFM/TSFM spend | [`discovery-gi-domain-map.md`](discovery-gi-domain-map.md), `results/discovery/gi_domain_map_audit.json` |
+| Calendar/inflation prior Stage 0 | REFUTED / No-go on public `clrd`: `infl_cl` closer than CL 45.18% vs 54.13% bar; zero/currency/strict-credibility guards fail; shuffled control passes; route closed | [`calendar-apc-stage0-findings.md`](calendar-apc-stage0-findings.md), `results/calendar-apc-stage0/gate_results.json` |
 
 ## 3. Confirmed programme decisions (21 December 2026)
 
@@ -82,6 +83,7 @@ Do not re-open:
 - individual-claims Q1 file/protocol (REFUTED / No-go);
 - Mack/ODP interval-scale route;
 - Stage 1 TabPFN factor-prior route on existing public data;
+- calendar/inflation prior route on public `clrd` (Stage 0 REFUTED / No-go);
 - TSFM tests on the existing 6–10-point annual triangles or closed Q1 file.
 
 **Stop rule:** no TFM/TSFM/GPU/API spend until the claim-level Stage 0 signal gate clears its pre-declared bar; if it fails, the programme stops with the frozen record and discovery findings.
@@ -91,7 +93,7 @@ Do not re-open:
 - Synthetic-to-real generalisation of SPLICE/SYNTHETIC and whether case-estimate signal transfers to real insurer claim data.
 - Whether claim-level sequence lengths are sufficient for any TSFM after Stage 0.
 - No verified public real claim-level case-estimate dataset; a data partner remains a separate human task.
-- No public modern macro/calendar/inflation series matched to the `clrd` period; calendar prior work stays secondary.
+- No public modern macro/calendar/inflation series matched to the `clrd` period; the calendar/inflation prior Stage 0 on the existing 1988–1997 public panel is closed (REFUTED / No-go), and modern-period calendar work remains data-gated.
 
 ## 6. Stage 0 outcome — 21 December 2026
 
@@ -118,3 +120,26 @@ and [`claim-level-stage0-protocol.md`](claim-level-stage0-protocol.md) with resu
 **Route closed.** Do not re-tune the Stage 0 protocol, anchors, features or models; do not escalate to
 TFM/TSFM/GPU/API spend on this evidence. The verdict is recorded as a closed negative gate; any future work
 needs new data or a new pre-registered question.
+
+## 7. Calendar/inflation prior Stage 0 outcome — 21 December 2026
+
+**Verdict: REFUTED / No-go.** The owner-selected final public-data Stage 0 is recorded in
+[`calendar-apc-stage0-findings.md`](calendar-apc-stage0-findings.md),
+[`calendar-apc-stage0-audit.md`](calendar-apc-stage0-audit.md) and
+[`calendar-apc-stage0-protocol.md`](calendar-apc-stage0-protocol.md), with results under
+`results/calendar-apc-stage0/`.
+
+- Public `clrd` broad sign-unfiltered panel: 1,742 units / 627 triangles / 314 companies;
+  frozen 464 units / 257 triangles reported separately. Public FRED `CPIAUCSL` annual averages
+  were used as an as-of calendar/inflation prior; current-vintage revisions are a declared
+  limitation.
+- Primary arm `infl_cl`: median AE 105.86% (CL 105.25%, zero 100.00%); mean AE 658.30% (CL
+  666.10%); CWAE 70.78% (CL 69.58%); closer than CL 45.18% (company-cluster 95% CI 42.47–47.83%,
+  bar 54.13%); closer than zero 46.10% (CI 43.26–48.91%); strict credibility 60.10%.
+- Gate: only the shuffled-calendar control passed (paired median difference -0.49 pp, CI -0.69 to
+  -0.30 pp); CL-improvement, strict-credibility non-inferiority, zero-reserve and mean/currency
+  guards failed. Frozen 464 showed modest improvement over CL (58.62% closer, median 118.12% vs
+  121.26%) but still lost to zero and strict credibility; secondary only.
+- No TFM/TSFM fit, GPU, paid API or spend was used; no raw data were committed. The
+  calendar/inflation prior route is closed on existing public `clrd`; do not re-tune or build a
+  TFM distillation on this evidence. Any future work needs new data or a new pre-registered question.
