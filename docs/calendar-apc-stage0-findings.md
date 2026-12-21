@@ -28,7 +28,7 @@ python scripts/calendar_apc_stage0_gate.py \
 
 Run provenance: protocol commit `5a3c459`; clean gate run revision `27e87e8` (`dirty: false`);
 Python 3.12.2, numpy 2.5.3, pandas 2.3.3, scikit-learn 1.6.1, chainladder 0.10.1; wall time
-43.6 s; CPI CSV SHA-256 `4e5106a77e46ea483177288858343ee0d4d121dad1db846e6176d6ea50659080`;
+53.6 s; CPI CSV SHA-256 `4e5106a77e46ea483177288858343ee0d4d121dad1db846e6176d6ea50659080`;
 flat-price identity max relative difference `7.3e-16` (broad) and `7.0e-16` (frozen); maximum
 actual CPI year used equals `anchor_year - 1`; strict credibility baseline recomputed at 60.10%
 closer than CL, matching the committed reference. All predictions and report values are finite.
