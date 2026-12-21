@@ -297,7 +297,8 @@ def prepare_panel(label: str, df: pd.DataFrame, cache, annual: dict[int, float],
         infl_sh.append(val_sh)
     d["infl_cl"] = np.asarray(infl, dtype=float)
     d["infl_cl_shuffled"] = np.asarray(infl_sh, dtype=float)
-    assert np.isfinite(d[ARMS].to_numpy(float)).all(), f"non-finite arm prediction in {label}"
+    assert np.isfinite(d[["cl", "zero", "infl_cl", "infl_cl_shuffled"]].to_numpy(float)).all(), (
+        f"non-finite arm prediction in {label}")
     diag = {
         "units": int(len(d)), "anchor_years": sorted(anchor_years),
         "flat_identity_max_abs_diff": float(flat_max_abs),
