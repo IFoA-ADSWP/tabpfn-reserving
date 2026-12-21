@@ -1,0 +1,307 @@
+{
+  "audit": "discovery-feasibility read-only data/sample-size audit",
+  "clrd2025_scoreable_potential": {
+    "note": "same holdout/trim rule applied to clrd2025 column IncurredLosses; not frozen evidence",
+    "skip_counts": {
+      "no scoreable future": 21,
+      "refused: not a proper triangle": 761
+    },
+    "triangles": 0,
+    "units": 0,
+    "units_by_lob": {}
+  },
+  "cross_dataset_overlap": {
+    "clrd2025_grcode_lob": 772,
+    "clrd_grcode_lob": 779,
+    "common_grcode": 374,
+    "common_grcode_lob": 772,
+    "common_grname": 371,
+    "common_grname_lob": 768
+  },
+  "datasets": {
+    "clrd": {
+      "accident_year_range": [
+        1988,
+        1997
+      ],
+      "container_row_count_counts": {
+        "110": 4,
+        "55": 771
+      },
+      "containers": 775,
+      "development_lag_range": [
+        1,
+        10
+      ],
+      "duplicate_rows": 220,
+      "grcodes_with_multiple_lobs": 195,
+      "lob_containers": {
+        "comauto": 157,
+        "medmal": 34,
+        "othliab": 236,
+        "ppauto": 146,
+        "prodliab": 70,
+        "wkcomp": 132
+      },
+      "lob_raw_rows": {
+        "comauto": 8690,
+        "medmal": 1870,
+        "othliab": 13145,
+        "ppauto": 8030,
+        "prodliab": 3850,
+        "wkcomp": 7260
+      },
+      "lob_usable_triangles": {
+        "comauto": 138,
+        "medmal": 26,
+        "othliab": 191,
+        "ppauto": 128,
+        "prodliab": 49,
+        "wkcomp": 107
+      },
+      "refused_containers": 136,
+      "rows": 42845,
+      "unique_grcode": 379,
+      "unique_grname": 376,
+      "unique_lob": 6,
+      "unique_origin_dev_cells": 42625,
+      "usable_size_counts": {
+        "10": 413,
+        "3": 51,
+        "4": 32,
+        "5": 46,
+        "6": 28,
+        "7": 18,
+        "8": 30,
+        "9": 21
+      },
+      "usable_triangles": 639
+    },
+    "clrd2025": {
+      "accident_year_range": [
+        1998,
+        2007
+      ],
+      "container_row_count_counts": {
+        "10": 3,
+        "100": 658,
+        "190": 1,
+        "20": 15,
+        "200": 3,
+        "30": 22,
+        "40": 20,
+        "50": 6,
+        "60": 8,
+        "70": 15,
+        "80": 9,
+        "90": 8
+      },
+      "containers": 768,
+      "development_lag_range": [
+        1,
+        10
+      ],
+      "duplicate_rows": 390,
+      "grcodes_with_multiple_lobs": 193,
+      "lob_containers": {
+        "comauto": 156,
+        "medmal": 34,
+        "othliab": 233,
+        "ppauto": 143,
+        "prodliab": 70,
+        "wkcomp": 132
+      },
+      "lob_raw_rows": {
+        "comauto": 14640,
+        "medmal": 3290,
+        "othliab": 22020,
+        "ppauto": 13250,
+        "prodliab": 6350,
+        "wkcomp": 12100
+      },
+      "lob_usable_triangles": {
+        "othliab": 2,
+        "prodliab": 2,
+        "wkcomp": 3
+      },
+      "refused_containers": 761,
+      "rows": 71650,
+      "unique_grcode": 374,
+      "unique_grname": 371,
+      "unique_lob": 6,
+      "unique_origin_dev_cells": 71260,
+      "usable_size_counts": {
+        "3": 6,
+        "4": 1
+      },
+      "usable_triangles": 7
+    }
+  },
+  "no_model_fitted": true,
+  "power": {
+    "closer_than_cl": 38.79,
+    "cluster_bootstrap": {
+      "B": 4000,
+      "closer_ci95_pct": [
+        34.23,
+        43.47
+      ],
+      "deff_closer_empirical": 1.058,
+      "median_paired_diff_ci95_pp": [
+        15.2,
+        48.04
+      ],
+      "se_closer_pp": 2.33,
+      "se_median_paired_diff_pp": 8.38,
+      "seed": 20261218
+    },
+    "mde_80pct_power_two_sided_05_closer_rate_pp_by_n": {
+      "129": 12.49,
+      "16": 35.47,
+      "232": 9.31,
+      "35": 23.98,
+      "46": 20.92,
+      "464": 6.59,
+      "58": 18.63,
+      "6": 57.92,
+      "73": 16.6,
+      "8": 50.16
+    },
+    "median_abs_error_cl_pct": 121.26,
+    "median_abs_error_direct_pct": 162.61,
+    "median_paired_diff_direct_minus_cl_pct": 30.87,
+    "nonpositive_chainladder_units": 223,
+    "nonpositive_direct_units": 168,
+    "source": "results/fleet/clrd-IncurLoss.jsonl",
+    "triangles": 257,
+    "units": 464
+  },
+  "scored_cohort": {
+    "companies_with_multiple_triangles_grcode": {
+      "1": 115,
+      "2": 44,
+      "3": 13,
+      "4": 3,
+      "5": 1
+    },
+    "companies_with_multiple_triangles_grname": {
+      "1": 113,
+      "2": 44,
+      "3": 13,
+      "4": 3,
+      "5": 1
+    },
+    "feature_availability": {
+      "BulkLoss": {
+        "any_positive_known_units": 456,
+        "future_any_units": 428,
+        "future_complete_units": 88,
+        "known_cells_ge5_units": 454
+      },
+      "CumPaidLoss": {
+        "any_positive_known_units": 464,
+        "future_any_units": 464,
+        "future_complete_units": 460,
+        "known_cells_ge5_units": 464
+      },
+      "EarnedPremCeded": {
+        "any_positive_known_units": 446,
+        "future_any_units": 448,
+        "future_complete_units": 379,
+        "known_cells_ge5_units": 441
+      },
+      "EarnedPremDIR": {
+        "any_positive_known_units": 464,
+        "future_any_units": 464,
+        "future_complete_units": 464,
+        "known_cells_ge5_units": 464
+      },
+      "EarnedPremNet": {
+        "any_positive_known_units": 464,
+        "future_any_units": 464,
+        "future_complete_units": 464,
+        "known_cells_ge5_units": 464
+      },
+      "IncurLoss": {
+        "any_positive_known_units": 464,
+        "future_any_units": 464,
+        "future_complete_units": 464,
+        "known_cells_ge5_units": 464
+      },
+      "PostedReserve97": {
+        "any_positive_known_units": 459,
+        "future_any_units": 459,
+        "future_complete_units": 459,
+        "known_cells_ge5_units": 459
+      },
+      "Single": {
+        "any_positive_known_units": 348,
+        "future_any_units": 348,
+        "future_complete_units": 348,
+        "known_cells_ge5_units": 348
+      }
+    },
+    "horizon_counts": {
+      "1": 177,
+      "2": 148,
+      "3": 139
+    },
+    "n_counts": {
+      "10": 383,
+      "6": 7,
+      "7": 18,
+      "8": 26,
+      "9": 30
+    },
+    "skip_counts": {
+      "no scoreable future": 1288,
+      "refused: not a proper triangle": 136,
+      "too few training rows (direct)": 165
+    },
+    "triangle_cluster_sizes": {
+      "1": 115,
+      "2": 77,
+      "3": 65
+    },
+    "triangles": 257,
+    "triangles_by_lob": {
+      "comauto": 71,
+      "medmal": 6,
+      "othliab": 73,
+      "ppauto": 58,
+      "prodliab": 16,
+      "wkcomp": 33
+    },
+    "unique_grcode": 176,
+    "unique_grname": 174,
+    "unique_lob": 6,
+    "units": 464,
+    "units_by_lob": {
+      "comauto": 134,
+      "medmal": 8,
+      "othliab": 137,
+      "ppauto": 104,
+      "prodliab": 35,
+      "wkcomp": 46
+    },
+    "validation_against_recorded_fleet": {
+      "common": 464,
+      "extra_in_ours": [],
+      "max_actual_abs_diff": 0.0,
+      "missing_from_ours": [],
+      "ours_units": 464,
+      "recorded_units": 464
+    }
+  },
+  "source": {
+    "clrd": {
+      "file": "chainladder/utils/data/clrd.csv",
+      "sha256": "5785a95d5d24943f601a9c46b83cb313ba5109a374331a71e28a86eb702d9eef"
+    },
+    "clrd2025": {
+      "file": "chainladder/utils/data/clrd2025.csv",
+      "sha256": "045f10559ec9ed2bb0b4e5f74f9d611e20723ce51c7192a30b0dabcb75111456"
+    },
+    "dataset": "CAS Loss Reserve Database bundled in chainladder==0.10.1"
+  }
+}

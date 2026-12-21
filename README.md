@@ -32,6 +32,8 @@ on loss reserving.
 
 **Two-regime negative record (post-freeze addendum, 18 December 2026):** [`docs/two-regime-negative-record.md`](docs/two-regime-negative-record.md) — combines the frozen macro record with the individual-claims Q1 pilot (REFUTED / No-go; no further experiments authorised).
 
+**Research programme record (21 December 2026):** [`docs/research-programme.md`](docs/research-programme.md) — consolidated discovery evidence, accepted claim-level Stage 0 decision and stop rule.
+
 ## Five minutes, if that is all you have
 
 1. **[Did it work?](#did-it-work)** — the result, stated once, with what it does and does not mean.

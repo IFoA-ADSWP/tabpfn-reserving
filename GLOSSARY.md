@@ -58,8 +58,8 @@ A simulation-based alternative to Mack for the range around a reserve.
 _Avoid_: bootstrap, over-dispersed Poisson
 
 **Anchor**:
-The diagonal of the triangle a model is allowed to see, written `k = a + d` for the last observed diagonal.
-_Avoid_: valuation date, cut-off
+The point in time a model is allowed to see. In a loss triangle it is the last observed diagonal, written `k = a + d`. In claim-level data it is the observation date that separates known claim history from future payments.
+_Avoid_: valuation date, cut-off, observation date
 
 **Depth**:
 How many steps past its last observed cell an accident year has been projected, `depth = (d - 1) - (k - a)` for
@@ -87,3 +87,19 @@ _Avoid_: calibration, confidence
 **IBNR**:
 Claims incurred but not yet reported. Part of what a reserve covers.
 _Avoid_: outstanding claims
+
+**Claim-level event history**:
+The ordered payment, case-estimate and reporting records for one individual claim, from occurrence through settlement.
+_Avoid_: claims table, micro data
+
+**Case estimate**:
+The current estimate of the ultimate cost of a reported claim. It changes as the claim develops.
+_Avoid_: reserve estimate, incurred
+
+**Case-estimate revision**:
+A change to a claim's case estimate at a later development time.
+_Avoid_: case update, case change
+
+**RBNS**:
+Reported but not settled claims. Part of what a reserve covers.
+_Avoid_: outstanding claims, open claims
