@@ -244,12 +244,13 @@ def cluster_bootstrap(df: pd.DataFrame, group_col: str, B: int = BOOT_B,
     for _ in range(B):
         pick = rng.choice(keys, size=len(keys), replace=True)
         idx = np.concatenate([np.asarray(groups[k]) for k in pick])
+        denom_i = float(np.abs(actual[idx]).sum())
         for a in ARMS:
             r = rel[a][idx]
             e = abs_err[a][idx]
             rec[a]["median"].append(float(np.median(r) * 100.0))
             rec[a]["mean"].append(float(np.mean(r) * 100.0))
-            rec[a]["cwae"].append(float(np.sum(e) / denom * 100.0))
+            rec[a]["cwae"].append(float(np.sum(e) / denom_i * 100.0) if denom_i > 0 else np.nan)
             rec[a]["win_cl"].append(float(np.mean(win_cl[a][idx]) * 100.0))
             rec[a]["win_zero"].append(float(np.mean(win_zero[a][idx]) * 100.0))
         for a, b in COMPARISONS:
