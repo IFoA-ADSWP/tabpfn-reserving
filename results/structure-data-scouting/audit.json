@@ -1,0 +1,331 @@
+{
+  "study": "structure/data scouting metadata audit (Zenodo public API only)",
+  "status": "read-only metadata audit; no archive downloaded or extracted; no model fit; no raw data committed",
+  "generated_at": "2026-12-21T15:55:57Z",
+  "environment": {
+    "python": "3.9.6",
+    "script": "scripts/structure_data_scouting_audit.py"
+  },
+  "method": "Zenodo /api/records/{id} metadata endpoints only. File names, sizes, checksums, licences and description excerpts are recorded. Archive contents and schemas were not inspected.",
+  "record_ids": [
+    18005906,
+    23678937,
+    24839510,
+    22020127,
+    23894833,
+    20986896
+  ],
+  "records": [
+    {
+      "record_id": 18005906,
+      "zenodo_url": "https://zenodo.org/records/18005906",
+      "api_url": "https://zenodo.org/api/records/18005906",
+      "http_status": 200,
+      "api_response_sha256": "d0357bde43917f9ea442ca7b6d0dcb5dced0f42bff807f946a06563883b64064",
+      "doi": "10.5281/zenodo.18005906",
+      "title": "On the use of case estimate and transactional payment data in neural networks for individual loss reserving",
+      "publication_date": "2025-12-28",
+      "license": "cc-by-4.0",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Computational notebook",
+        "type": "software",
+        "subtype": "computationalnotebook"
+      },
+      "creators": [
+        "Avanzi, Benjamin",
+        "Lambrianidis, Matthew",
+        "Taylor, Greg",
+        "Wong, Bernard"
+      ],
+      "keywords": [
+        "Loss Reserving",
+        "Neural Networks",
+        "Case Estimates",
+        "Individual Claims",
+        "Deep Learning",
+        "RBNS Reserves"
+      ],
+      "description_text_excerpt": "This repository contains the code and datasets used to produce the results in the paper \"On the use of case estimate and transactional payment data in neural networks for individual loss reserving\". This repository can also be found on GitHub . All 5 zip files should be downloaded, extracted and combined into a single folder. The files should be examined and run in the following order: 1. Generate Dataset.R As the name suggests, this file is responsible for simulating the datasets from SPLICE (Avanzi, Taylor & Wang, 2023) and SynthETIC (Avanzi, Taylor, Wang & Wong, 2020). 2. Data Manipulation.R Contains the main data manipulation, as well as train-test splitting. Prepares the raw data for input into the RNN(+) and FNN(+) models. 3. Model Training.ipynb files These jupyter notebooks rely on 'Functions.py'. This script contains all the functions and classes to be called from each of the model training notebooks.",
+      "description_length_chars": 923,
+      "files": [
+        {
+          "key": "reserving-RNN (1).zip",
+          "size": 882561160,
+          "checksum": "md5:9884a23b4eef9f4299a2ae1f687d9006",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/18005906/files/reserving-RNN%20(1).zip/content"
+        },
+        {
+          "key": "reserving-RNN (4).zip",
+          "size": 1043686522,
+          "checksum": "md5:9d7f93d5c0138f5ea5c68a33bd7880dc",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/18005906/files/reserving-RNN%20(4).zip/content"
+        },
+        {
+          "key": "reserving-RNN (2).zip",
+          "size": 1038501938,
+          "checksum": "md5:1f8e03b3e159e9f68760c86a2dd33f63",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/18005906/files/reserving-RNN%20(2).zip/content"
+        },
+        {
+          "key": "reserving-RNN (3).zip",
+          "size": 999382830,
+          "checksum": "md5:9f7326d13f778214a3603b2d684aa7e8",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/18005906/files/reserving-RNN%20(3).zip/content"
+        },
+        {
+          "key": "reserving-RNN (5).zip",
+          "size": 1004372276,
+          "checksum": "md5:8fe73f924dafc694a2bfc6125c30f43d",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/18005906/files/reserving-RNN%20(5).zip/content"
+        }
+      ],
+      "file_count": 5,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    },
+    {
+      "record_id": 23678937,
+      "zenodo_url": "https://zenodo.org/records/23678937",
+      "api_url": "https://zenodo.org/api/records/23678937",
+      "http_status": 200,
+      "api_response_sha256": "71d73a5d3364ee9c338cd7d62ca9eff3b5d44028aef0cf37d2555d3a6a88ce0a",
+      "doi": "10.5281/zenodo.23678937",
+      "title": "Next-Concept Reserving: A Coarse-to-Fine Generator for Claims Development",
+      "publication_date": "2026-10-26",
+      "license": "cc-by-4.0",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Working paper",
+        "type": "publication",
+        "subtype": "workingpaper"
+      },
+      "creators": [
+        "Denewade, Ali"
+      ],
+      "keywords": [
+        "claims reserving",
+        "stochastic reserving",
+        "next-concept modelling",
+        "coarse-to-fine generation",
+        "residual vector quantisation",
+        "chain ladder",
+        "Mack",
+        "ODP bootstrap",
+        "CRPS",
+        "probability integral transform",
+        "Kolmogorov\u2013Smirnov",
+        "Schedule P",
+        "out-of-time back-test",
+        "calendar-year effects"
+      ],
+      "description_text_excerpt": "A pilot that carries next-concept modelling from text to the run-off triangle: a small coarse-to-fine generator trained across companies on CAS Schedule P, back-tested out of time against chain ladder, Mack and the ODP bootstrap, and held to the gate a learned engine must pass before Scelo will call its figures an engine's. Next-concept modelling (Kumbong et al., 2026) generates coarse to fine: a multiscale residual quantiser turns an object into a hierarchy of discrete codes, and a transformer draws one level at a time, every code of a level in a single call. This paper carries the idea to claims reserving. A generator of 172,241 parameters , conditioned on the observed upper triangle, the first-lag loss ratios and the line of business, is trained across companies on the CAS Loss Reserving Database with everything an actuary could have seen at 31 December 1997. It is scored on the 454 squares of accident years 1993 to 1997 against the paid losses of calendar years 1998 to 2001, which it never saw. The object Write $C_{r,j}$ for cumulative paid loss in row $r = 0,\\dots,4$ of a $5 \\times 5$ square (accident year $a_0 + r$) at lag $j = 1,\\dots,5$. The model works on the grid of log link ratios $$G_{r,c} \\;=\\; \\log\\frac{C_{r,c+1}}{C_{r,c}}, \\qquad r = 0,\\dots,4, \\quad c = 1,\\dots,4,$$ twenty numbers that, with the first-lag amounts, determine the square. Row $r$ is observed through lag $5-r$, so ten link ratios are known, in a staircase, and ten are to forecast. The coarsest level of the code is one symbol for the whole grid, a concept of how the business develops; the finer l",
+      "description_length_chars": 7686,
+      "files": [
+        {
+          "key": "next-concept-reserving.pdf",
+          "size": 210924,
+          "checksum": "md5:ab308cc0f046d40204c2882861b89697",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/23678937/files/next-concept-reserving.pdf/content"
+        }
+      ],
+      "file_count": 1,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    },
+    {
+      "record_id": 24839510,
+      "zenodo_url": "https://zenodo.org/records/24839510",
+      "api_url": "https://zenodo.org/api/records/24839510",
+      "http_status": 200,
+      "api_response_sha256": "46f878b9cb61fe1273af17440d1f8a97b11e1c4717d03e972a49e8dda310808a",
+      "doi": "10.5281/zenodo.24839510",
+      "title": "Conformal Calibration for Aggregate Claims Reserving: code and results",
+      "publication_date": "2026-12-04",
+      "license": "mit-license",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Software",
+        "type": "software"
+      },
+      "creators": [
+        "Kinalioglu, Ismail Hakki"
+      ],
+      "keywords": [
+        "claims reserving",
+        "conformal prediction",
+        "block conformal calibration",
+        "model validation"
+      ],
+      "description_text_excerpt": "Code, data and results accompanying the article Kinalioglu, I. H. Conformal Calibration for Aggregate Claims Reserving: Feasibility, Exchangeability, and Classical Benchmarks. North American Actuarial Journal. The repository implements valuation-origin block-conformal calibration for aggregate claims reserving and contains everything needed to reproduce the article's tables and figures: Controlled Monte Carlo study (Section 4): simulation/simulation_study.py and its tabulated outputs. CAS Loss Reserve Database pipeline (Section 5): Chain-Ladder, Mack and ODP bootstrap benchmarks, a histogram gradient boosting base predictor, and the block-conformal layer, with all result files. Tables : scripts/reproduce_tables.py rebuilds the article's tables from the stored results. Figures : scripts/make_figures.py draws Figures 1\u20137 (EPS, TIFF and PDF) from the stored results; the values drawn are listed in figures/figure_data.csv . Quick start: pip install -r requirements.txt python scripts/reproduce_tables.py python scripts/make_figures.py See README.md for the full mapping between the article and the files in this repository.",
+      "description_length_chars": 1132,
+      "files": [
+        {
+          "key": "ihakkikinali/block-conformal-reserving_repo_final-v1.1.0.zip",
+          "size": 10931116,
+          "checksum": "md5:c0e6fe2b9a5501dc69d1c56f0a1dc0aa",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/24839510/files/ihakkikinali/block-conformal-reserving_repo_final-v1.1.0.zip/content"
+        }
+      ],
+      "file_count": 1,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    },
+    {
+      "record_id": 22020127,
+      "zenodo_url": "https://zenodo.org/records/22020127",
+      "api_url": "https://zenodo.org/api/records/22020127",
+      "http_status": 200,
+      "api_response_sha256": "8e25188803452fabc99d615c170051ce0f57b94d6e72c2ecf7c61e0cae16dfb2",
+      "doi": "10.5281/zenodo.22020127",
+      "title": "Analysis pipeline for \"A Study of Claims Inflation in Malaysian Motor Insurance: An Inflation-Adjusted Chain Ladder Approach\"",
+      "publication_date": "2026-08-20",
+      "license": "mit-license",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Software",
+        "type": "software"
+      },
+      "creators": [
+        "Varma, Aswin"
+      ],
+      "keywords": [
+        "claims inflation",
+        "chain ladder",
+        "general insurance reserving",
+        "motor insurance",
+        "Malaysia",
+        "separation method",
+        "actuarial science"
+      ],
+      "description_text_excerpt": "Analysis pipeline accompanying the MSc dissertation \"A Study of Claims Inflation in Malaysian Motor Insurance: An Inflation-Adjusted Chain Ladder Approach\" (Queen Mary University of London, 2026). The code estimates calendar-quarter claims inflation for Malaysian private car Own Damage and Third Party Property Damage from market-wide aggregated claims data, using log-linear and piecewise regression; validates the estimates against the separation method of Taylor (1977); and applies them within an inflation-adjusted chain ladder. It also implements held-out validation on a withheld calendar diagonal, trending-period selection, ODP bootstrap and Mack uncertainty intervals, and exposure-based frequency, severity and burning-cost measures. The underlying Insurance Services Malaysia (ISM) claims data are confidential and are not included in this deposit. The code is published for transparency of method rather than for reproduction of results. See README.md for details.",
+      "description_length_chars": 978,
+      "files": [
+        {
+          "key": "README.md",
+          "size": 4659,
+          "checksum": "md5:6630b693d152a5a86489ffb6e19e4e1a",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/22020127/files/README.md/content"
+        },
+        {
+          "key": "requirements.txt",
+          "size": 107,
+          "checksum": "md5:03efb0e68be91d9dc8222197565f1096",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/22020127/files/requirements.txt/content"
+        },
+        {
+          "key": "LICENSE",
+          "size": 1068,
+          "checksum": "md5:2140384dea680940d4e17dca0eeae385",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/22020127/files/LICENSE/content"
+        },
+        {
+          "key": "CHANGELOG.md",
+          "size": 2588,
+          "checksum": "md5:baf79b1aa9ffb6b6e7f534a899430f35",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/22020127/files/CHANGELOG.md/content"
+        },
+        {
+          "key": "Pipeline_new_Zenodo_2008.py",
+          "size": 64840,
+          "checksum": "md5:1bc0924f6452bc27fbb042975be79df8",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/22020127/files/Pipeline_new_Zenodo_2008.py/content"
+        }
+      ],
+      "file_count": 5,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    },
+    {
+      "record_id": 23894833,
+      "zenodo_url": "https://zenodo.org/records/23894833",
+      "api_url": "https://zenodo.org/api/records/23894833",
+      "http_status": 200,
+      "api_response_sha256": "33cb74468071c7e3286b517aadc357cbe94728bfa76c8317bf4261d79d4b029a",
+      "doi": "10.5281/zenodo.23894833",
+      "title": "Analysis code for \"Frequency-Severity Dependence Diagnostics in Motor Casco Insurance: From Measurement Bias to Risk-Based Premium Pricing and Claims Reserving Strategies\"",
+      "publication_date": "2026-11-02",
+      "license": "mit-license",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Software",
+        "type": "software"
+      },
+      "creators": [
+        "Arslan, Yusuf",
+        "Karaman, Filiz"
+      ],
+      "keywords": [
+        "frequency-severity dependence",
+        "motor casco insurance",
+        "copula",
+        "measurement bias",
+        "premium pricing",
+        "claims reserving",
+        "Kendall tau",
+        "Solvency II"
+      ],
+      "description_text_excerpt": "Exact code behind the accepted version (second revision, accepted 2 November 2026) of Arslan, Y.; Karaman, F. Frequency-Severity Dependence Diagnostics in Motor Casco Insurance: From Measurement Bias to Risk-Based Premium Pricing and Claims Reserving Strategies. Mathematics 2026 (manuscript mathematics-4559487). Contents: seeded Python pipeline (modules 00-24 and 14b, config.py, run_pipeline.py), the aggregate Data S1 package (83 CSV files, no policyholder-level data), the final run report (26/26 modules), README with the module-to-table/figure map, MIT license and CITATION.cff. The restricted insurer data are not included; modules 05 (controlled experiment) and 09 (synthetic positive control) run without them.",
+      "description_length_chars": 720,
+      "files": [
+        {
+          "key": "yusffarslnn/arslan-karaman-2026-casco-dependence-v1.0-mathematics-4559487.zip",
+          "size": 407855,
+          "checksum": "md5:67f13bcb89f27d979ae1e9f39c401ae4",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/23894833/files/yusffarslnn/arslan-karaman-2026-casco-dependence-v1.0-mathematics-4559487.zip/content"
+        }
+      ],
+      "file_count": 1,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    },
+    {
+      "record_id": 20986896,
+      "zenodo_url": "https://zenodo.org/records/20986896",
+      "api_url": "https://zenodo.org/api/records/20986896",
+      "http_status": 200,
+      "api_response_sha256": "6c4052f6c8b41c4498967d50e2a280a4d31336f7de664db1777db25b27396820",
+      "doi": "10.5281/zenodo.20986896",
+      "title": "Scelo: A Private, Auditable Desktop Workbench for AI-Assisted Actuarial Analysis",
+      "publication_date": "2026-06-28",
+      "license": "cc-by-4.0",
+      "access_right": "open",
+      "resource_type": {
+        "title": "Publication",
+        "type": "publication"
+      },
+      "creators": [
+        "Denewade, Ali"
+      ],
+      "keywords": null,
+      "description_text_excerpt": "Scelo is a downloadable, offline-first desktop workbench for actuaries who want AI-assisted analysis without sending client data to a cloud. This working paper documents the released v0.1.0 build: its design philosophy, system architecture, feature set, decision-support agent swarm, an Unreal Engine 5 catastrophe simulator, the AI provider layer, and the source-available licence. Modern actuarial work has inherited two frictions from the move to AI-assisted analysis. The first is custody : copying client mortality tables, claims triangles, or policy files into a hosted chat assistant exports regulated data to a third party. The second is opacity : a hosted model returns a number with no reproducible trail from the raw input to the figure that lands in a board pack. Scelo is built to remove both. It runs entirely on the actuary's own machine, bundles a Python and R runtime with the actuarial stack, and scopes AI co-pilots to each stage of the work so that assistance never requires sending data to a cloud. The soft \u2192 tools \u2192 hard pipeline Scelo organises every analysis as a one-way pipeline. Soft data (raw, fuzzy, uncommitted inputs) is focused by a tools layer of statistical and actuarial models into hard data (board-pack-ready numbers: defensible, reproducible, traceable). The pipeline is one-way by construction: soft data \u2192 tools \u2192 hard data Soft never writes to hard directly, hard never reads from soft, and the tools layer is the only path between them. Auditability is therefore a structural property rather than a discipline the analyst has to remember: if a number is har",
+      "description_length_chars": 5419,
+      "files": [
+        {
+          "key": "scelo-report-v1.pdf",
+          "size": 123820,
+          "checksum": "md5:fcdfbeea11a8ad804f75ed6b48efb3a5",
+          "mimetype": null,
+          "download_link": "https://zenodo.org/api/records/20986896/files/scelo-report-v1.pdf/content"
+        }
+      ],
+      "file_count": 1,
+      "archive_contents_inspected": false,
+      "metadata_only": true
+    }
+  ],
+  "elapsed_s": 39.62366318702698
+}
