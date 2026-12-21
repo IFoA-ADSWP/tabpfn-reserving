@@ -3,7 +3,7 @@
 **Status:** Stage 0 gate result, 21 December 2026, branch `research/calendar-apc-stage0`
 based on `main` `dbf25f9` (PR #64 merged); tracker issue `#65`. Audit and frozen protocol were
 committed first at `5a3c459`; the gate script was committed and the clean gate run recorded
-revision `cb99c9b` (`dirty: false`). CPU-only; no TFM/TSFM fit, no GPU, no paid API, no spend,
+revision `27e87e8` (`dirty: false`). CPU-only; no TFM/TSFM fit, no GPU, no paid API, no spend,
 no raw data committed, and no frozen record changed.
 
 **Verdict: REFUTED / No-go.** The pre-registered inflation-adjusted Chain Ladder arm (`infl_cl`)
@@ -26,7 +26,7 @@ python scripts/calendar_apc_stage0_gate.py \
   --out results/calendar-apc-stage0/gate_results.json
 ```
 
-Run provenance: protocol commit `5a3c459`; clean gate run revision `cb99c9b` (`dirty: false`);
+Run provenance: protocol commit `5a3c459`; clean gate run revision `27e87e8` (`dirty: false`);
 Python 3.12.2, numpy 2.5.3, pandas 2.3.3, scikit-learn 1.6.1, chainladder 0.10.1; wall time
 43.6 s; CPI CSV SHA-256 `4e5106a77e46ea483177288858343ee0d4d121dad1db846e6176d6ea50659080`;
 flat-price identity max relative difference `7.3e-16` (broad) and `7.0e-16` (frozen); maximum

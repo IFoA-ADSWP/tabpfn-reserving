@@ -1,6 +1,6 @@
 # Reserving foundation-model research programme — consolidated record and next stage
 
-**Status:** current programme record, 21 December 2026. This records the evidence, the confirmed decisions from the programme review, and the next bounded Stage 0 work. It does not change the frozen macro record, the two-regime negative record, or any closed route. No TFM, TSFM, GPU, paid API or new data download has been run for the Stage 0 described here.
+**Status:** current programme record, 21 December 2026. This records the evidence, the confirmed decisions from the programme review, and the next bounded Stage 0 work. It does not change the frozen macro record, the two-regime negative record, or any closed route. No TFM, TSFM, GPU or paid API was used for the Stage 0 records described here; the calendar prior Stage 0 used a temporary public CPI CSV (not committed).
 
 ## 1. Purpose and settled position
 
@@ -93,7 +93,7 @@ Do not re-open:
 - Synthetic-to-real generalisation of SPLICE/SYNTHETIC and whether case-estimate signal transfers to real insurer claim data.
 - Whether claim-level sequence lengths are sufficient for any TSFM after Stage 0.
 - No verified public real claim-level case-estimate dataset; a data partner remains a separate human task.
-- No public modern macro/calendar/inflation series matched to the `clrd` period; the calendar/inflation prior Stage 0 on the existing 1988–1997 public panel is closed (REFUTED / No-go), and modern-period calendar work remains data-gated.
+- Public macro/calendar/inflation history available here is limited to 1988–1997; the calendar/inflation prior Stage 0 on that existing public panel is closed (REFUTED / No-go), and modern-period/real-time-vintage calendar work remains data-gated.
 
 ## 6. Stage 0 outcome — 21 December 2026
 
@@ -137,9 +137,10 @@ needs new data or a new pre-registered question.
   666.10%); CWAE 70.78% (CL 69.58%); closer than CL 45.18% (company-cluster 95% CI 42.47–47.83%,
   bar 54.13%); closer than zero 46.10% (CI 43.26–48.91%); strict credibility 60.10%.
 - Gate: only the shuffled-calendar control passed (paired median difference -0.49 pp, CI -0.69 to
-  -0.30 pp); CL-improvement, strict-credibility non-inferiority, zero-reserve and mean/currency
-  guards failed. Frozen 464 showed modest improvement over CL (58.62% closer, median 118.12% vs
-  121.26%) but still lost to zero and strict credibility; secondary only.
+  -0.30 pp); CL-improvement, strict-credibility non-inferiority and zero-reserve guards failed, as
+  did the combined mean/currency guard (mean passed, currency-weighted error worsened). Frozen 464
+  showed modest improvement over CL (58.62% closer, median 118.12% vs 121.26%) but still lost to
+  zero and strict credibility; secondary only.
 - No TFM/TSFM fit, GPU, paid API or spend was used; no raw data were committed. The
   calendar/inflation prior route is closed on existing public `clrd`; do not re-tune or build a
   TFM distillation on this evidence. Any future work needs new data or a new pre-registered question.
