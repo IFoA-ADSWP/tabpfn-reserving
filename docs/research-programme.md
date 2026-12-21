@@ -92,3 +92,29 @@ Do not re-open:
 - Whether claim-level sequence lengths are sufficient for any TSFM after Stage 0.
 - No verified public real claim-level case-estimate dataset; a data partner remains a separate human task.
 - No public modern macro/calendar/inflation series matched to the `clrd` period; calendar prior work stays secondary.
+
+## 6. Stage 0 outcome — 21 December 2026
+
+**Verdict: REFUTED / No-go.** The frozen SPLICE/SYNTHETIC claim-level Stage 0 is recorded in
+[`claim-level-stage0-findings.md`](claim-level-stage0-findings.md), [`claim-level-stage0-audit.md`](claim-level-stage0-audit.md)
+and [`claim-level-stage0-protocol.md`](claim-level-stage0-protocol.md) with results under
+`results/claim-level-stage0/`.
+
+- SPLICE primary: 31,250 transactions, 3,624 claims; 10 frozen year-end anchors; 7,473 claim-anchor rows
+  from 2,876 unique claims; 12-month primary target; complete synthetic histories (no observed right-censoring).
+- Stronger anchor baseline: **zero reserve**, median absolute error **13,434** (paid-to-date 18,055; latest
+  OCL 21,880).
+- Pre-registered `glm_ce` (Tweedie GLM with payment + case-estimate history): median absolute error
+  **29,832** vs zero 13,434; paired Δ **+16,397**, two-way claim × valuation cluster 95% CI
+  **[13,547, 20,194]** (worse) -> primary gate **FAIL**.
+- Mean and currency-weighted guards passed; `gbm_ce` median 15,505 still worse than zero; aggregate
+  portfolio results were well-centred but do not move the pre-registered claim-level gate.
+- Case-estimate history adds descriptive signal vs payment-only models (`glm_ce` −9,435 median AE;
+  `gbm_ce` −4,156), but not enough to beat zero reserve on the primary median metric.
+- Clean protocol-compliant gate rerun at `1b047c9` after correcting implementation details to the
+  frozen protocol; anchors, features, folds, models and gate were unchanged and the verdict stands.
+- SYNTHETIC payment-only control matched SPLICE payment-only predictions; no TFM/TSFM/GPU/paid API was used.
+
+**Route closed.** Do not re-tune the Stage 0 protocol, anchors, features or models; do not escalate to
+TFM/TSFM/GPU/API spend on this evidence. The verdict is recorded as a closed negative gate; any future work
+needs new data or a new pre-registered question.
