@@ -13,7 +13,8 @@
   "environment": {
     "python": "3.12.2",
     "numpy": "2.5.3",
-    "pandas": "2.3.3"
+    "pandas": "2.3.3",
+    "rscript": "Rscript (R) version 4.6.0 (2026-04-24)"
   },
   "schema": {
     "splice_rows": 31250,
@@ -36,12 +37,36 @@
       "Ma": 5700,
       "PMa": 19
     },
+    "splice_transactions_per_claim": {
+      "mean": 8.623068432671081,
+      "median": 8.0,
+      "min": 2,
+      "max": 35
+    },
+    "splice_first_txn_type_counts": {
+      "Ma": 3624
+    },
+    "splice_last_txn_type_counts": {
+      "PMi": 1836,
+      "P": 1788
+    },
+    "splice_multiplier": {
+      "na_count": 9471,
+      "min": 0.621913130470674,
+      "max": 11.0614051511487
+    },
     "splice_time_min": 0.176181049589342,
     "splice_time_max": 89.6131501390766,
     "time_unit": "quarter (SynthETIC default time_unit = 1/4 year)",
     "horizon_quarters": 4,
     "synth_claims_rows": 3624,
     "synth_payment_rows": 18983,
+    "synth_payments_per_claim": {
+      "mean": 5.238134657836644,
+      "median": 4.0,
+      "min": 1,
+      "max": 29
+    },
     "synth_columns_claim": [
       "claim_no",
       "occurrence_period",
@@ -124,9 +149,24 @@
     "first_txn_delay_zero": true,
     "last_txn_settles_claim": true,
     "intermediate_ocl_positive": true,
-    "claims_size_matches": true,
-    "notification_time_matches": true,
-    "settlement_time_matches": true,
+    "claims_size_matches": {
+      "passed": true,
+      "detail": {
+        "max_abs_diff": 0.0
+      }
+    },
+    "notification_time_matches": {
+      "passed": true,
+      "detail": {
+        "max_abs_diff": 1.0658141036401503e-13
+      }
+    },
+    "settlement_time_matches": {
+      "passed": true,
+      "detail": {
+        "max_abs_diff": 1.2789769243681803e-13
+      }
+    },
     "payment_event_counts_match": {
       "passed": true,
       "detail": {
@@ -147,7 +187,12 @@
         "max_abs_diff": 8.96397978067398e-09
       }
     },
-    "total_payments_equal_claimed_size": true,
+    "total_payments_equal_claimed_size": {
+      "passed": true,
+      "detail": {
+        "max_abs_diff": 7.450580596923828e-09
+      }
+    },
     "incurred_equals_paid_plus_ocl": {
       "passed": true,
       "detail": {

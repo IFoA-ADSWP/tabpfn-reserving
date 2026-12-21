@@ -19,6 +19,7 @@ import hashlib
 import json
 import pathlib
 import platform
+import subprocess
 
 import numpy as np
 import pandas as pd
@@ -37,6 +38,16 @@ def sha256(path: pathlib.Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _rscript_version():
+    """Record the Rscript version used for the temporary CSV extraction, if available."""
+    try:
+        proc = subprocess.run(["Rscript", "--version"], capture_output=True, text=True, check=False)
+        lines = (proc.stdout or proc.stderr).strip().splitlines()
+        return lines[0] if lines else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def load_inputs(args):
@@ -89,19 +100,25 @@ def validate(s, c, t):
           bool(np.isclose(last.cumpaid, last.claim_size, rtol=1e-9, atol=1e-6).all()))
     check("intermediate_ocl_positive",
           bool((s.loc[~s.index.isin(last.index), "OCL"] > 0).all()))
+    claim_size_diff = float(np.max(np.abs(
+        first.set_index("claim_no").claim_size.sort_index().values
+        - c.set_index("claim_no").claim_size.sort_index().values)))
     check("claims_size_matches", bool(np.allclose(
         first.set_index("claim_no").claim_size.sort_index(),
-        c.set_index("claim_no").claim_size.sort_index(), rtol=1e-12, atol=1e-9)))
-    check("notification_time_matches",
-          bool(np.max(np.abs(
-              first.set_index("claim_no").txn_time.sort_index()
-              - (c.set_index("claim_no").occurrence_time
-                 + c.set_index("claim_no").notidel).sort_index())) < 1e-9))
-    check("settlement_time_matches",
-          bool(np.max(np.abs(
-              last.set_index("claim_no").txn_time.sort_index()
-              - (c.set_index("claim_no").occurrence_time + c.set_index("claim_no").notidel
-                 + c.set_index("claim_no").setldel).sort_index())) < 1e-9))
+        c.set_index("claim_no").claim_size.sort_index(), rtol=1e-12, atol=1e-9)),
+        {"max_abs_diff": claim_size_diff})
+    notify_diff = float(np.max(np.abs(
+        first.set_index("claim_no").txn_time.sort_index()
+        - (c.set_index("claim_no").occurrence_time
+           + c.set_index("claim_no").notidel).sort_index())))
+    check("notification_time_matches", bool(notify_diff < 1e-9),
+          {"max_abs_diff": notify_diff})
+    settle_diff = float(np.max(np.abs(
+        last.set_index("claim_no").txn_time.sort_index()
+        - (c.set_index("claim_no").occurrence_time + c.set_index("claim_no").notidel
+           + c.set_index("claim_no").setldel).sort_index())))
+    check("settlement_time_matches", bool(settle_diff < 1e-9),
+          {"max_abs_diff": settle_diff})
     # payment event parity between SPLICE and SynthETIC
     pay_types = {"P", "PMa", "PMi"}
     sp = s[s.txn_type.isin(pay_types)].copy()
@@ -120,9 +137,11 @@ def validate(s, c, t):
           bool(np.max(np.abs(sp.payment_size.values - t_sorted.payment_size.values)) < 1e-5),
           {"max_abs_diff": float(np.max(np.abs(
               sp.payment_size.values - t_sorted.payment_size.values)))})
-    check("total_payments_equal_claimed_size", bool(np.max(np.abs(
+    payment_total_diff = float(np.max(np.abs(
         t.groupby("claim_no").payment_size.sum().sort_index()
-        - c.set_index("claim_no").claim_size.sort_index())) < 1e-5))
+        - c.set_index("claim_no").claim_size.sort_index())))
+    check("total_payments_equal_claimed_size", bool(payment_total_diff < 1e-5),
+          {"max_abs_diff": payment_total_diff})
     check("incurred_equals_paid_plus_ocl",
           bool(np.max(np.abs(s.incurred - s.cumpaid - s.OCL)) < 1e-6),
           {"max_abs_diff": float(np.max(np.abs(s.incurred - s.cumpaid - s.OCL)))})
@@ -218,6 +237,8 @@ def main():
     checks = validate(s, c, t)
     first = s.groupby("claim_no").head(1)
     last = s.groupby("claim_no").tail(1)
+    splice_per_claim = s.groupby("claim_no").size()
+    synth_per_claim = t.groupby("claim_no").size()
     c_idx = c.set_index("claim_no")
 
     candidate_rows = []
@@ -347,18 +368,40 @@ def main():
             "python": platform.python_version(),
             "numpy": np.__version__,
             "pandas": pd.__version__,
+            "rscript": _rscript_version(),
         },
         "schema": {
             "splice_rows": int(len(s)),
             "splice_unique_claims": int(s.claim_no.nunique()),
             "splice_columns": list(s.columns),
             "txn_type_counts": {str(k): int(v) for k, v in s.txn_type.value_counts().items()},
+            "splice_transactions_per_claim": {
+                "mean": float(splice_per_claim.mean()),
+                "median": float(splice_per_claim.median()),
+                "min": int(splice_per_claim.min()),
+                "max": int(splice_per_claim.max()),
+            },
+            "splice_first_txn_type_counts": {str(k): int(v) for k, v in
+                                             first.txn_type.value_counts().items()},
+            "splice_last_txn_type_counts": {str(k): int(v) for k, v in
+                                            last.txn_type.value_counts().items()},
+            "splice_multiplier": {
+                "na_count": int(s.multiplier.isna().sum()),
+                "min": float(s.multiplier.min()),
+                "max": float(s.multiplier.max()),
+            },
             "splice_time_min": float(s.txn_time.min()),
             "splice_time_max": float(s.txn_time.max()),
             "time_unit": "quarter (SynthETIC default time_unit = 1/4 year)",
             "horizon_quarters": HORIZON_Q,
             "synth_claims_rows": int(len(c)),
             "synth_payment_rows": int(len(t)),
+            "synth_payments_per_claim": {
+                "mean": float(synth_per_claim.mean()),
+                "median": float(synth_per_claim.median()),
+                "min": int(synth_per_claim.min()),
+                "max": int(synth_per_claim.max()),
+            },
             "synth_columns_claim": list(c.columns),
             "synth_columns_txn": list(t.columns),
             "occurrence_period_min": int(c.occurrence_period.min()),

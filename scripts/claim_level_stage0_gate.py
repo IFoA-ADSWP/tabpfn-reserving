@@ -65,6 +65,16 @@ def _log1p(x):
     return np.log1p(np.maximum(np.asarray(x, dtype=float), 0.0))
 
 
+def _rscript_version():
+    """Record the Rscript version used for temporary CSV extraction, if available."""
+    try:
+        proc = subprocess.run(["Rscript", "--version"], capture_output=True, text=True, check=False)
+        lines = (proc.stdout or proc.stderr).strip().splitlines()
+        return lines[0] if lines else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def build_splice_panel(s, c, txn, anchors):
     """Construct anchor-observable SPLICE rows for every annual anchor in `anchors`."""
     cidx = c.set_index("claim_no")
@@ -126,7 +136,8 @@ def build_splice_panel(s, c, txn, anchors):
         kept["OCL_prev"] = kept.groupby("claim_no").OCL.shift(1)
         prev = kept.groupby("claim_no").tail(1).set_index("claim_no")["OCL_prev"].reindex(open_ids)
         prev_v = prev.to_numpy(dtype=float)
-        prev_v = np.where(np.isfinite(prev_v), prev_v, latest.OCL.to_numpy(float))
+        # Frozen protocol: previous OCL is 0 when there is only one transaction <= T.
+        prev_v = np.where(np.isfinite(prev_v), prev_v, 0.0)
         cumpaid = latest.cumpaid.to_numpy(dtype=float)
         ocl = latest.OCL.to_numpy(dtype=float)
         incurred = latest.incurred.to_numpy(dtype=float)
@@ -153,14 +164,17 @@ def build_splice_panel(s, c, txn, anchors):
         sub = txn[(txn.payment_time > T) & (txn.payment_time <= T + HORIZON_Q)]
         target_synth = sub.groupby("claim_no").payment_size.sum().reindex(open_ids).fillna(0.0).to_numpy(float)
         max_tgt_diff = float(np.max(np.abs(target - target_synth))) if len(target) else 0.0
-        assert max_tgt_diff < 1e-5, f"target SPLICE/SYNTHETIC mismatch at T={T}: {max_tgt_diff}"
+        assert max_tgt_diff < 1e-6, f"target SPLICE/SYNTHETIC mismatch at T={T}: {max_tgt_diff}"
+        max_evt = kept.groupby("claim_no").txn_time.max().reindex(open_ids).to_numpy(float)
+        assert bool(np.all(np.isfinite(max_evt))) and bool(np.all(max_evt <= T)), (
+            f"feature event time after anchor at T={T}")
         df = pd.DataFrame({
             "claim_no": open_ids, "anchor_q": int(T),
             "accident_year": np.ceil(occp_v / QUARTERS_PER_YEAR).astype(int),
             "target": target, "target_ultimate": ultimate,
             "paid_anchor": paid_low, "ocl_anchor": ocl, "zero_anchor": 0.0,
             "first_notification_time": notif_v, "occurrence_time": occ_v,
-            "max_feature_event_time": T,
+            "max_feature_event_time": max_evt,
         })
         for k, v in feat_p.items():
             df[k] = v
@@ -215,12 +229,17 @@ def build_synthetic_panel(c, txn, anchors):
             notif_v - occ_v, T - occ_v, occp_v)
         sub = txn_sorted[(txn_sorted.payment_time > T) & (txn_sorted.payment_time <= T + HORIZON_Q)]
         target = sub.groupby("claim_no").payment_size.sum().reindex(ids).fillna(0.0).to_numpy(float)
+        max_evt = np.maximum(np.where(np.isfinite(last_pt), last_pt, notif_v),
+                             np.maximum(notif_v, occ_v))
+        assert bool(np.all(np.isfinite(max_evt))) and bool(np.all(max_evt <= T)), (
+            f"synthetic feature event time after anchor at T={T}")
         claim_size = cidx.claim_size.reindex(ids).to_numpy(float)
         df = pd.DataFrame({
             "claim_no": ids, "anchor_q": int(T),
             "accident_year": np.ceil(occp_v / QUARTERS_PER_YEAR).astype(int),
             "target": target, "target_ultimate": claim_size - paid,
             "paid_anchor": paid, "zero_anchor": 0.0,
+            "max_feature_event_time": max_evt,
         })
         for k, v in feat_p.items():
             df[k] = v
@@ -363,7 +382,7 @@ def one_way_bootstrap_median_diff(df, arm, base, seed=SEED, mode="claim", B=BOOT
     else:
         codes, uniq = pd.factorize(df["anchor_q"].to_numpy(), sort=True)
         ncl = len(uniq)
-    rng = np.random.default_rng(seed + 1)
+    rng = np.random.default_rng(seed)
     diffs = np.empty(B)
     arm_meds = np.empty(B)
     base_meds = np.empty(B)
@@ -377,7 +396,7 @@ def one_way_bootstrap_median_diff(df, arm, base, seed=SEED, mode="claim", B=BOOT
         base_meds[b] = mb
         diffs[b] = ma - mb
     return {
-        "mode": mode, "seed": seed + 1, "n_clusters": int(ncl), "n_resamples": int(B),
+        "mode": mode, "seed": seed, "n_clusters": int(ncl), "n_resamples": int(B),
         "delta_median_ci95": [float(np.quantile(diffs, 0.025)), float(np.quantile(diffs, 0.975))],
         "delta_median_se": float(np.std(diffs, ddof=1)),
         "arm_median_ci95": [float(np.quantile(arm_meds, 0.025)), float(np.quantile(arm_meds, 0.975))],
@@ -550,6 +569,24 @@ def git_state():
             "dirty": bool(run("status", "--porcelain"))}
 
 
+def _write_untested(out_path, reason):
+    out_path = pathlib.Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out = {"study": "claim-level Stage 0 classical signal gate", "verdict": "UNTESTED",
+           "reason": reason, "command": " ".join([sys.executable, *sys.argv])}
+    out_path.write_text(json.dumps(out, indent=2) + "\n")
+    print(f"UNTESTED: {reason}")
+
+
+def _out_path_from_argv(argv):
+    for i, arg in enumerate(argv):
+        if arg == "--out" and i + 1 < len(argv):
+            return pathlib.Path(argv[i + 1])
+        if arg.startswith("--out="):
+            return pathlib.Path(arg.split("=", 1)[1])
+    return None
+
+
 def main():
     started = time.time()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -557,6 +594,9 @@ def main():
     ap.add_argument("--claims-csv", type=pathlib.Path, required=True)
     ap.add_argument("--txn-csv", type=pathlib.Path, required=True)
     ap.add_argument("--out", type=pathlib.Path, required=True)
+    ap.add_argument("--audit-json", type=pathlib.Path,
+                    default=pathlib.Path(__file__).resolve().parent.parent
+                    / "results/claim-level-stage0/audit.json")
     args = ap.parse_args()
     out_path = args.out
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -564,18 +604,30 @@ def main():
         s, c, txn = load_inputs(args)
         checks = validate(s, c, txn)
     except Exception as exc:  # noqa: BLE001
-        out = {"study": "claim-level Stage 0 classical signal gate", "verdict": "UNTESTED",
-               "reason": f"input validation failed: {type(exc).__name__}: {exc}",
-               "command": " ".join([sys.executable, *sys.argv])}
-        out_path.write_text(json.dumps(out, indent=2) + "\n")
-        print(out["reason"])
+        _write_untested(out_path, f"input validation failed: {type(exc).__name__}: {exc}")
         return 2
+    audit = json.loads(args.audit_json.read_text())
+    input_hashes = {
+        "splice_csv_sha256": sha256(args.splice_csv),
+        "claims_csv_sha256": sha256(args.claims_csv),
+        "txn_csv_sha256": sha256(args.txn_csv),
+    }
+    audit_hashes = {k: audit["inputs"][k] for k in input_hashes}
+    assert input_hashes == audit_hashes, (
+        f"input hashes do not match audit: inputs={input_hashes} audit={audit_hashes}")
+    print("assert input hashes match audit: True")
 
     anchors = sorted(set(TRAIN_WARMUP_ANCHORS + TEST_ANCHORS))  # 4,8,...,48
     print("building SPLICE panel ...")
     sp = build_splice_panel(s, c, txn, anchors)
     print("building SYNTHETIC control panel ...")
     syn = build_synthetic_panel(c, txn, anchors)
+    sp_evt_diff = float((sp["max_feature_event_time"] - sp["anchor_q"]).max())
+    syn_evt_diff = float((syn["max_feature_event_time"] - syn["anchor_q"]).max())
+    feature_event_time_diff = max(sp_evt_diff, syn_evt_diff)
+    assert sp_evt_diff <= 0.0 and syn_evt_diff <= 0.0, (
+        f"feature event time exceeds anchor: splice={sp_evt_diff} synthetic={syn_evt_diff}")
+    print(f"assert max feature event time <= anchor: max diff={feature_event_time_diff:.3g}")
     # parity checks between panels
     key = ["claim_no", "anchor_q"]
     merged = sp[key + ["target", "target_ultimate", "paid_anchor"] + P_FEATURES].merge(
@@ -588,7 +640,7 @@ def main():
     for f in P_FEATURES:
         d = float(np.max(np.abs(merged[f + "_sp"] - merged[f + "_syn"])))
         max_feat_diff = max(max_feat_diff, d)
-    assert max_tgt_diff < 1e-5 and max_paid_diff < 1e-5 and max_feat_diff < 1e-9, (
+    assert max_tgt_diff < 1e-6 and max_paid_diff < 1e-8 and max_feat_diff < 1e-9, (
         f"panel parity failed tgt={max_tgt_diff} paid={max_paid_diff} feat={max_feat_diff}")
     # forbidden feature check
     used_features = set(P_FEATURES) | set(C_FEATURES)
@@ -601,6 +653,7 @@ def main():
     test_frames = []
     fold_info = []
     model_diag = []
+    prediction_parity = {"glm_pay": 0.0, "gbm_pay": 0.0}
     for T in TEST_ANCHORS:
         train_mask = sp_train_all["anchor_q"] <= T - HORIZON_Q
         tr = sp_train_all[train_mask]
@@ -632,6 +685,12 @@ def main():
         syn_ytr = syn_tr["target"].to_numpy(float)
         syn_pred_glm, syn_info_glm = fit_predict_glm(syn_Xtr, syn_ytr, syn_Xte)
         syn_pred_gbm, syn_info_gbm = fit_predict_gbm(syn_Xtr, syn_ytr, syn_Xte)
+        pred_parity_glm = float(np.max(np.abs(preds["glm_pay"] - syn_pred_glm)))
+        pred_parity_gbm = float(np.max(np.abs(preds["gbm_pay"] - syn_pred_gbm)))
+        prediction_parity["glm_pay"] = max(prediction_parity["glm_pay"], pred_parity_glm)
+        prediction_parity["gbm_pay"] = max(prediction_parity["gbm_pay"], pred_parity_gbm)
+        assert pred_parity_glm < 1e-6 and pred_parity_gbm < 1e-6, (
+            f"prediction parity failed at T={T}: glm={pred_parity_glm} gbm={pred_parity_gbm}")
         te_out = te.copy()
         for a, p in preds.items():
             te_out[a] = p
@@ -647,6 +706,8 @@ def main():
             "train_anchors_q": sorted(int(x) for x in tr.anchor_q.unique()),
             "max_train_target_end_q": int(tr.anchor_q.max() + HORIZON_Q),
             "parity_max_target_diff": float(np.max(np.abs(te.target.to_numpy() - syn_te.target.to_numpy()))),
+            "prediction_parity_max_glm_pay_diff": pred_parity_glm,
+            "prediction_parity_max_gbm_pay_diff": pred_parity_gbm,
         })
         model_diag.append({"anchor_q": int(T), "splice": info,
                            "synthetic": {"glm_pay": syn_info_glm, "gbm_pay": syn_info_gbm}})
@@ -725,7 +786,7 @@ def main():
     win_boot = []
     # win rate bootstrap with same resampling scheme requires recompute weights; we can derive
     # from per-row win indicator separately below using a dedicated loop.
-    rng = np.random.default_rng(SEED + 7)
+    rng = np.random.default_rng(SEED)
     claim_codes, claim_uniques = pd.factorize(evaldf["claim_no"].to_numpy(), sort=True)
     anchor_codes, anchor_uniques = pd.factorize(evaldf["anchor_q"].to_numpy(), sort=True)
     n_claim, n_anchor = len(claim_uniques), len(anchor_uniques)
@@ -954,6 +1015,20 @@ def main():
             "panel_parity_max_target_diff": max_tgt_diff,
             "panel_parity_max_paid_diff": max_paid_diff,
             "panel_parity_max_payment_feature_diff": max_feat_diff,
+            "feature_event_time_assertion": {
+                "all_rows_le_anchor": True,
+                "checked_rows": int(len(sp) + len(syn)),
+                "splice_max_event_time_minus_anchor": sp_evt_diff,
+                "synthetic_max_event_time_minus_anchor": syn_evt_diff,
+                "max_event_time_minus_anchor": feature_event_time_diff,
+            },
+            "input_hashes_match_audit": True,
+            "audit_json": str(args.audit_json),
+            "audit_json_sha256": sha256(args.audit_json),
+            "input_sha256": input_hashes,
+            "prediction_parity_max_glm_pay_diff": float(prediction_parity["glm_pay"]),
+            "prediction_parity_max_gbm_pay_diff": float(prediction_parity["gbm_pay"]),
+            "prediction_parity_max_payment_only_diff": float(max(prediction_parity.values())),
             "test_row_count": int(len(evaldf)),
             "forbidden_features_used": [],
             "allocation_missing": alloc_missing,
@@ -961,8 +1036,8 @@ def main():
             "model_diagnostics": model_diag,
             "feature_columns_payment_only": P_FEATURES,
             "feature_columns_case_estimate": C_FEATURES,
-            "seeds": {"model": SEED, "bootstrap_two_way": SEED, "bootstrap_one_way": SEED + 1,
-                      "bootstrap_win": SEED + 7, "odp": SEED},
+            "seeds": {"model": SEED, "bootstrap_two_way": SEED, "bootstrap_one_way": SEED,
+                      "bootstrap_win": SEED, "odp": SEED},
             "constants": {"scale": SCALE, "horizon_quarters": HORIZON_Q,
                           "odp_sims": ODP_SIMS, "bootstrap_two_way": BOOT_TWO_WAY,
                           "bootstrap_one_way_claim": BOOT_ONE_WAY_CLAIM,
@@ -974,6 +1049,11 @@ def main():
             "python": platform.python_version(),
             "numpy": np.__version__, "pandas": pd.__version__,
             "scikit_learn": __import__("sklearn").__version__,
+            "chainladder": __import__("chainladder").__version__,
+            "rscript": _rscript_version(),
+            "gate_script_sha256": sha256(pathlib.Path(__file__).resolve()),
+            "audit_script_sha256": sha256(
+                pathlib.Path(__file__).resolve().parent / "claim_level_stage0_audit.py"),
             "inputs": {
                 "splice_csv": str(args.splice_csv), "splice_csv_sha256": sha256(args.splice_csv),
                 "claims_csv": str(args.claims_csv), "claims_csv_sha256": sha256(args.claims_csv),
@@ -1010,4 +1090,13 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001
+        out_path = _out_path_from_argv(sys.argv)
+        reason = f"assertion/invariance check failed: {type(exc).__name__}: {exc}"
+        if out_path is not None:
+            _write_untested(out_path, reason)
+        else:
+            print(f"UNTESTED: {reason}", file=sys.stderr)
+        sys.exit(2)
