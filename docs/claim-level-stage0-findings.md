@@ -34,12 +34,13 @@ predictions, ODP fits and allocations finite (no failures); all model/bootstrap/
 assertion, payment-prediction parity and a clean git tree.
 
 **Protocol-compliance correction.** The first execution (provenance revision `92e6ac8`, dirty
-tree) implemented three details differently from the frozen protocol: single-transaction
-`ocl_relative_change` used the current OCL instead of `OCL_previous = 0`, one-way bootstrap
-used seed `20261222` instead of `20261221`, and input-hash/feature-event-time assertions were
-missing. Commit `1b047c9` corrects the scripts to the frozen protocol without changing anchors,
-features, folds, models, baselines, metrics or gate; the clean rerun gives the numbers below and
-still fails the median gate (`REFUTED / No-go`).
+tree) diverged from the frozen protocol: single-transaction `ocl_relative_change` used the
+current OCL instead of `OCL_previous = 0`; one-way bootstrap used seed `20261222` and win-rate
+bootstrap `20261228` instead of `20261221`; target parity used `1e-5` rather than `< 1e-6`; and
+input-hash, computed feature-event-time, payment-prediction-parity and failed-assertion `UNTESTED`
+handling were missing. Commit `1b047c9` corrects the scripts to the frozen protocol without
+changing anchors, features, folds, models, baselines, metrics or gate; the clean rerun gives the
+numbers below and still fails the median gate (`REFUTED / No-go`).
 
 ---
 
@@ -147,10 +148,11 @@ Reading:
 ### 3.1 Per-anchor behaviour
 
 Zero reserve has lower median AE than `glm_ce` at all ten anchors and lower median AE than
-`gbm_ce` at all ten anchors (e.g. anchor T=12: zero 11,088, `glm_ce` 20,178, `gbm_ce` 12,710;
-at T=48: zero 15,579, `glm_ce` 47,898, `gbm_ce` 18,167). The pooled result is not driven by one
-anchor. The model's aggregate portfolio sums are better centred than zero/paid anchors (below),
-showing that mean/aggregate accuracy is not the same as claim-level median accuracy.
+`gbm_ce` at nine of ten anchors (exception T=36: `gbm_ce` 14,568 vs zero 14,596; e.g. anchor
+T=12: zero 11,088, `glm_ce` 20,178, `gbm_ce` 12,710; at T=48: zero 15,579, `glm_ce` 47,898,
+`gbm_ce` 18,167). The pooled result is not driven by one anchor. The model's aggregate portfolio
+sums are better centred than zero/paid anchors (below), showing that mean/aggregate accuracy is
+not the same as claim-level median accuracy.
 
 ---
 
@@ -198,7 +200,7 @@ vs sum actual 12-month paid), worst anchor, and accident-year cell medians over 
 | induced ODP allocated | 227.5% | 362.2% | 244.1% | 448.6% |
 
 Aggregate 12-month totals are much better centred by the claim models than by zero/paid anchors
-(portfolio median error ~12–14% vs 100%/50%). This does not rescue the pre-registered claim-level
+(portfolio median error 11–14% vs 100%/50%). This does not rescue the pre-registered claim-level
 median gate: claiming an aggregate success would be a post-outcome change of the metric, which the
 protocol forbids. The AY-cell statistics are descriptive only (71 cells; some early-anchor cells
 are tiny; no powered cell-level bar was pre-registered).
