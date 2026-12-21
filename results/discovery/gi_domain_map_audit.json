@@ -1,0 +1,98 @@
+{
+  "as_of": "2026-12-21",
+  "data_inspection_snapshot": {
+    "note": "Read-only temp inspection during discovery; raw data not committed.",
+    "packages_and_files": {
+      "SPLICE_1.1.2.tar.gz": {
+        "sha256": "95effc1e66e81d0c35a240ed9f63c90f511babfc851acb163bcb7cb1de62eaef",
+        "size": 2645567
+      },
+      "SynthETIC_1.1.2.tar.gz": {
+        "sha256": "8f8aa952bbc02b2ec7d7521d55e9a459f4575ca61093c255c8bbfac1ea273806",
+        "size": 4462098
+      },
+      "baggingReserve_0.2.0 data": {
+        "synthetic_claims": [
+          71117,
+          14
+        ],
+        "synthetic_claims_full": [
+          73705,
+          15
+        ],
+        "synthetic_payments": [
+          85506,
+          6
+        ],
+        "synthetic_payments_full": [
+          100614,
+          6
+        ]
+      },
+      "cascsim_0.4.tar.gz": {
+        "sha256": "4bf6d2058a58dda9e23aaeb0947c03af0a252b75fdd3f443bff206bf96cdce58",
+        "size": 171730
+      },
+      "chainladder-0.10.1-py3-none-any.whl": {
+        "sha256": "ca1181d80ef9df0668d0dec5d3d9442c03c07cba142d76a286cc3a9700922175",
+        "size": 2253761
+      },
+      "claimdata.RData": {
+        "cols": 15,
+        "rows": 10030,
+        "sha256": "e88dca5c4e31a1b1dd5316597c4f8be66bdf40c8c582b082cc3259aae70b4e45"
+      },
+      "clrd.csv": {
+        "cols": 14,
+        "rows": 42845,
+        "sha256": "5785a95d5d24943f601a9c46b83cb313ba5109a374331a71e28a86eb702d9eef",
+        "size": 3235366
+      },
+      "clrd2025.csv": {
+        "cols": 14,
+        "rows": 71650,
+        "sha256": "045f10559ec9ed2bb0b4e5f74f9d611e20723ce51c7192a30b0dabcb75111456",
+        "size": 5868245
+      },
+      "prism.csv": {
+        "cols": 19,
+        "rows": 34244,
+        "sha256": "b39c032f249fbb97f0ba64aa145ae19d400868a65eed76dd585e641799c55598",
+        "size": 4306791
+      },
+      "test_claim_dataset.rda": {
+        "cols": 7,
+        "rows": 3624,
+        "sha256": "566b86258e60480680b5d185a40bd4f2b433d633556bea0806bafc5fd2d3ce32"
+      },
+      "test_incurred_dataset_noInf.rda": {
+        "cols": 9,
+        "rows": 31250,
+        "sha256": "fa0245e9349ec450089ac1e8c86f09e4dd1a698a1a498f83a1c24561f28b6670"
+      },
+      "test_transaction_dataset.rda": {
+        "cols": 12,
+        "rows": 18983,
+        "sha256": "db2e9093da5aab6bf8fa0c0994f65e33411cae74f5a1042daeb08e2ddd26a5bb"
+      }
+    }
+  },
+  "doc": "docs/discovery-gi-domain-map.md",
+  "links": {
+    "checked": 12,
+    "missing": []
+  },
+  "ok": true,
+  "references": {
+    "duplicate_arxiv_ids": [],
+    "duplicate_dois": [],
+    "duplicate_keys": [],
+    "entries_without_identifier": [],
+    "missing_from_bib": [],
+    "required_keys_not_listed_in_7_1": [],
+    "required_new_keys": 37,
+    "section_7_1_keys": 37,
+    "total_entries": 74
+  },
+  "references_bib": "references.bib"
+}

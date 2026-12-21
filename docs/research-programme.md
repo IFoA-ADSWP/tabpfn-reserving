@@ -1,0 +1,94 @@
+# Reserving foundation-model research programme — consolidated record and next stage
+
+**Status:** current programme record, 21 December 2026. This records the evidence, the confirmed decisions from the programme review, and the next bounded Stage 0 work. It does not change the frozen macro record, the two-regime negative record, or any closed route. No TFM, TSFM, GPU, paid API or new data download has been run for the Stage 0 described here.
+
+## 1. Purpose and settled position
+
+The project moved from asking whether a general foundation model can replace Chain Ladder on a small loss triangle to asking what **data structure and task** would let a foundation model add information to classical reserving.
+
+The settled position is:
+
+- The frozen macro study (464 units from 257 CAS `clrd` loss triangles) is a negative measurement result. Closed repair routes remain closed.
+- The individual-claims Q1 pilot (public synthetic payment-only CAS file) is **REFUTED / No-go**.
+- The interval-scale route for Mack/ODP is closed: no level-consistent pass and degenerate Mack/ODP fits on the sign-unfiltered panel.
+- Stage 0 strict metadata credibility showed a partial point-accuracy signal over Chain Ladder and zero reserve on the sign-unfiltered panel, but mean error remained worse than zero reserve. It is a descriptive discovery, not a deployable method.
+- Stage 1 TabPFN-3.5 factor prior is **REFUTED / No-go**: +8.72 pp worse median error and −5.17 pp closer-than-CL rate than strict credibility; no better than its shuffled permutation control.
+- The TSFM audit found no empirical TSFM reserving study, and annual 6–10-point paths are far shorter than TSFM contexts (512–32,768). No TSFM test is justified on existing public data.
+- The GI domain/data map found the missing structure: claim-level event histories with case estimates, revisions, reporting/settlement delays and covariates. Public synthetic SPLICE/SYNTHETIC are the richest available testbeds; no verified public real claim-level case-estimate dataset was found.
+
+## 2. Discovery evidence map
+
+| Record | What it established | Path |
+|---|---|---|
+| Frozen macro measurement | 464 paired units / 257 triangles; point estimate loses to Chain Ladder; coverage 39.2/59.9/78.0/84.7% at 50/75/90/95 with one-sided upper tail; repair programme closed; stop rule | [`handoff-brief.md`](handoff-brief.md), [`paper/negative-measurement-study.md`](paper/negative-measurement-study.md), [`two-regime-negative-record.md`](two-regime-negative-record.md) |
+| Error atlas | Classical failure concentrates in observable unstable regime; frozen cohort is positive-future selected; broad sign-unfiltered panel has 1,742 units / 627 triangles, 66.1% negative futures; zero reserve beats Chain Ladder on the frozen cohort | [`discovery-error-atlas.md`](discovery-error-atlas.md), `results/discovery/error_atlas.json` |
+| Mechanism scan | Primary-source mechanisms for TFM-informed classical reserving; no TFM evidence at 6–33 rows; credibility/pooling/calendar/exposure mechanisms; closed routes excluded | [`discovery-mechanism-scan.md`](discovery-mechanism-scan.md) |
+| Feasibility audit | Actual `clrd` data inventory; no hidden covariates; whole-triangle holdout possible; power limited to whole-cohort paired rate; plan Stage 0 test | [`discovery-feasibility.md`](discovery-feasibility.md), `results/discovery-feasibility/audit.json` |
+| Sign-unfiltered baseline gate | Zero reserve and strict credibility are hard baselines; geometric CL worse; deterministic rules not robust; interval-scale tests fail width/coverage | [`discovery-unfiltered-baseline-gate.md`](discovery-unfiltered-baseline-gate.md), `results/discovery/unfiltered_baseline_gate.json` |
+| Strict credibility Stage 0 | Partial point signal over CL and zero on broad panel (median 93.8% vs 105.2% CL / 100% zero; win vs CL 60.1%); permutation weaker; mean error 326% worse than zero; passes signal bar with caveats | [`discovery-credibility-stage0.md`](discovery-credibility-stage0.md), `results/discovery/credibility_stage0_gate.json` |
+| Stage 1 TabPFN factor prior | REFUTED / No-go; median 102.5% vs strict credibility 93.8% (+8.72 pp); win vs CL 54.9% vs 60.1%; shuffled prior similar/better | [`discovery-tfm-prior-stage1.md`](discovery-tfm-prior-stage1.md), `results/discovery/tfm_prior_stage1.json` |
+| TSFM audit | No credible TSFM lever on existing public data; no empirical TSFM reserving study; long context mismatch; data-gated ideas only | [`discovery-tsfm-audit.md`](discovery-tsfm-audit.md) |
+| GI domain/data map | Claim-level case-estimate/event histories are the strongest missing structure; SPLICE/SYNTHETIC public synthetic testbeds; no public real claim-level case-estimate data; no immediate TFM/TSFM spend | [`discovery-gi-domain-map.md`](discovery-gi-domain-map.md), `results/discovery/gi_domain_map_audit.json` |
+
+## 3. Confirmed programme decisions (21 December 2026)
+
+### 3.1 Next focus
+
+**Claim-level event histories**:
+
+- **SPLICE primary** — transaction histories plus incurred/OCL case estimates and revisions.
+- **SYNTHETIC** — payment-only control, to test whether case-estimate history adds signal.
+- This is a new data/task regime, not a re-tune of closed Q1, R1/R2/R3/P2/P3/E2b/#23, configuration cells, paid column, widening, row expansion, speed, TabICL transfer, interval-scale or Stage 1 TFM routes.
+
+### 3.2 Stage 0 scope and compute
+
+- **CPU-only, zero spend**: no TFM/TSFM fits, no GPU rental, no paid APIs.
+- First a **read-only data/power audit**: schema, claim/event counts, time span, case-estimate revisions, open-claim censoring, covariates, usable valuation anchors, power by claim and valuation cluster.
+- Then a **cheap classical signal gate** on public SPLICE with SYNTHETIC control.
+- **Anchors are chosen during the audit and frozen before any outcome scoring or model comparison.** No post-outcome anchor or feature choice.
+- No raw data committed.
+
+### 3.3 Target and evaluation
+
+- **Primary target:** fixed **12-month future paid amount** for claims open at each rolling anchor.
+- **Secondary target:** ultimate-to-settlement payment, reported with censoring caveat.
+- **Primary evaluation unit:** claim-level; **portfolio/accident-year aggregate reserve** reported alongside with claim/period cluster inference.
+- **Primary metric:** claim-level **median absolute error** (robust to heavy tails); CRPS, pinball and coverage are secondary when simple residual distributions are built.
+- **Signal gate:** proceed only if a simple claim-level model using case-estimate history improves paired claim-level median absolute error over the stronger anchor baseline with a **claim/valuation-cluster 95% CI excluding zero**, and **mean and currency-weighted absolute error are no worse than the stronger anchor baseline**.
+- If the gate fails, close this claim-level route and do not start TFM/TSFM work on the existing public data.
+
+### 3.4 Stage 0 baselines
+
+On identical anchors, claims, folds and realised outcomes:
+
+- paid-to-date anchor;
+- latest case-estimate anchor (SPLICE);
+- zero reserve;
+- induced aggregate Chain Ladder, Mack and ODP bootstrap;
+- claim-level GLM and gradient-boosted tree models **with and without case-estimate history**.
+
+No TFM/TSFM model is fitted in Stage 0. A separate Stage 1 pre-registration and budget decision is required only if the Stage 0 signal gate passes.
+
+### 3.5 Conditional Stage 1 (not yet authorised)
+
+If Stage 0 passes, design one bounded Stage 1 test of a foundation-model prior or sequence model on the same SPLICE/SYNTHETIC claim-level regime, with rolling-origin claim/valuation clustering, sign/tail/mean guards, permutation controls and a new cost cap. TSFM sequence models remain conditional on sufficient sequence length and a classical/GBM baseline signal; no raw TFM replacement is proposed.
+
+## 4. Closed routes and stop rule
+
+Do not re-open:
+
+- frozen macro cohort rules/repairs: R1 UNRESOLVED, R2 failed, R3 REFUTED, P2 REFUTED, P3 REFUTED, E2b REFUTED, #23 UNRESOLVED null;
+- configuration cells (#22), paid-vs-incurred column, widening, row expansion (#25), speed, TabICL transfer;
+- individual-claims Q1 file/protocol (REFUTED / No-go);
+- Mack/ODP interval-scale route;
+- Stage 1 TabPFN factor-prior route on existing public data;
+- TSFM tests on the existing 6–10-point annual triangles or closed Q1 file.
+
+**Stop rule:** no TFM/TSFM/GPU/API spend until the claim-level Stage 0 signal gate clears its pre-declared bar; if it fails, the programme stops with the frozen record and discovery findings.
+
+## 5. Open unknowns
+
+- Synthetic-to-real generalisation of SPLICE/SYNTHETIC and whether case-estimate signal transfers to real insurer claim data.
+- Whether claim-level sequence lengths are sufficient for any TSFM after Stage 0.
+- No verified public real claim-level case-estimate dataset; a data partner remains a separate human task.
+- No public modern macro/calendar/inflation series matched to the `clrd` period; calendar prior work stays secondary.
