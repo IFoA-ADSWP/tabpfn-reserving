@@ -6,8 +6,8 @@ paid API, no spend, no raw data committed, no frozen paper/evidence/closed-route
 
 **Verdict: REFUTED / No-go (signal gate failed).** The pre-registered simple claim-estimate model
 (`glm_ce`) did **not** improve paired claim-level median absolute error over the stronger anchor
-baseline (zero reserve); the paired median-error difference was worse by **+16,134** with a
-two-way claim × valuation cluster bootstrap 95% CI **[13,359, 20,085]** (excludes zero in the wrong
+baseline (zero reserve); the paired median-error difference was worse by **+16,397** with a
+two-way claim × valuation cluster bootstrap 95% CI **[13,547, 20,194]** (excludes zero in the wrong
 direction). Mean and currency-weighted error guards passed, so the single failed condition is the
 median-improvement condition. Per the frozen protocol the claim-level route is recorded as a gate
 failure/no-go and is not re-tuned; no Stage 1 TFM/TSFM work is authorised.
@@ -26,9 +26,20 @@ python scripts/claim_level_stage0_gate.py \
   --out results/claim-level-stage0/gate_results.json
 ```
 
-Run provenance: protocol commit `92e6ac8`; Python 3.12, numpy 2.5.3, pandas 2.3.3,
-scikit-learn 1.6.1, chainladder 0.10.1; wall time 114.6 s; all model predictions, ODP fits and
-allocations finite (no failures); `gate_results.json` records input hashes matching the audit.
+Run provenance: protocol commit `92e6ac8`; protocol-compliance fix and clean gate run revision
+`1b047c9` (`dirty: false`); Python 3.12.2, numpy 2.5.3, pandas 2.3.3, scikit-learn 1.6.1,
+chainladder 0.10.1, Rscript 4.6.0 (temporary CSV extraction only); wall time 61.7 s; all model
+predictions, ODP fits and allocations finite (no failures); all model/bootstrap/ODP seeds
+`20261221`. `gate_results.json` records input hashes matching the audit, the feature-event-time
+assertion, payment-prediction parity and a clean git tree.
+
+**Protocol-compliance correction.** The first execution (provenance revision `92e6ac8`, dirty
+tree) implemented three details differently from the frozen protocol: single-transaction
+`ocl_relative_change` used the current OCL instead of `OCL_previous = 0`, one-way bootstrap
+used seed `20261222` instead of `20261221`, and input-hash/feature-event-time assertions were
+missing. Commit `1b047c9` corrects the scripts to the frozen protocol without changing anchors,
+features, folds, models, baselines, metrics or gate; the clean rerun gives the numbers below and
+still fails the median gate (`REFUTED / No-go`).
 
 ---
 
@@ -45,17 +56,23 @@ allocations finite (no failures); `gate_results.json` records input hashes match
 - **Evaluation rows:** **7,473 claim-anchor rows** across **2,876 unique claims**, **10 valuation
   anchors**, **10 accident years**; open-claim definition is anchor-observable (latest transaction
   at or before `T` has `OCL > 0`; verified equal to settlement after `T` on every row). Claim
-  cluster sizes: mean 2.60, max 10; 899 claims appear once.
+  cluster-size distribution: 899 claims appear once, 737 twice, 565 three times, 316 four times,
+  177 five times, 87 six times, 48 seven times, 29 eight times, 14 nine times, 4 ten times; mean
+  2.60, max 10. Target `log1p` claim ICC is 0.0; Kish design effect 1.0, effective rows 7,473
+  (planning only; 10 valuation clusters remain the coarse inference limit).
 - **Primary target:** constant-dollar payments in `(T, T+4]` quarters (**fixed 12 months**);
   90.2% of rows positive (729 zero rows); quartiles 0 / 5,593 / 13,434 / 42,623; p95 301,096; max
   3,360,077; pooled actual 12-month paid **457,695,607**.
 - **Secondary target:** ultimate-to-settlement future paid; all 3,624 claims settle inside the
   built-in portfolio (complete-history simulator; no right-censoring observed — caveat §6).
-- **Checks passed:** audit input hashes; 31,250/18,983 counts; SPLICE payment vs SYNTHETIC payment
-  parity; SPLICE vs SYNTHETIC target parity (max diff `7.7e-9`); payment-only feature matrix
-  parity between SPLICE and SYNTHETIC (max diff `0.0`); no forbidden feature (`claim_size`,
-  `setldel`, `no_payment`, future fields) used; identical test rows/folds/outcomes for every arm;
-  SPLICE payment-only vs SYNTHETIC payment-only predictions agree (max diff `4.1e-9`).
+- **Checks passed:** audit input hashes and gate input hashes match audit; 31,250/18,983 counts;
+  SPLICE payment vs SYNTHETIC payment parity; SPLICE vs SYNTHETIC target parity (max diff
+  `7.7e-9`); payment-only feature matrix parity between SPLICE and SYNTHETIC (max diff `1.1e-13`);
+  feature event time `<= anchor` on all 16,130 SPLICE+SYNTHETIC panel rows (max
+  `event_time - anchor = -0.0001` quarters); no forbidden feature (`claim_size`, `setldel`,
+  `no_payment`, future fields) used; identical test rows/folds/outcomes for every arm; SPLICE
+  payment-only vs SYNTHETIC payment-only predictions agree (recorded max diff `4.1e-9`; GLM
+  `1.3e-9`, GBM `4.1e-9`).
 
 ---
 
@@ -75,20 +92,20 @@ history):
 
 | Gate quantity | Estimate | 95% CI / comparison |
 |---|---:|---|
-| claim-level median AE | **29,568** | two-way CI 26,445–33,918 |
-| mean AE | **60,221** | two-way CI 53,339–67,959 |
-| currency-weighted AE | **98.3%** | two-way CI 95.6–101.3% |
-| paired Δmedian vs zero reserve | **+16,134** (worse) | two-way CI **[13,359, 20,085]**; one-way claim CI 15,227–17,117; one-way anchor CI 13,575–19,673 |
-| paired Δmean vs zero reserve | −1,025 | two-way CI −2,792 to +775 |
-| paired ΔCWAE vs zero reserve | −0.0167 (−1.7pp) | two-way CI −0.0443 to +0.0132 |
-| paired win rate vs zero reserve | 42.4% | two-way CI 40.4–44.4% |
+| claim-level median AE | **29,832** | two-way CI 26,644–34,189 |
+| mean AE | **60,191** | two-way CI 53,312–67,926 |
+| currency-weighted AE | **98.3%** | two-way CI 95.5–101.3% |
+| paired Δmedian vs zero reserve | **+16,397** (worse) | two-way CI **[13,547, 20,194]**; one-way claim CI 15,453–17,366; one-way anchor CI 13,877–19,893 |
+| paired Δmean vs zero reserve | −1,056 | two-way CI −2,822 to +759 |
+| paired ΔCWAE vs zero reserve | −0.0172 (−1.7pp) | two-way CI −0.0447 to +0.0129 |
+| paired win rate vs zero reserve | 42.5% | two-way CI 40.4–44.4% |
 
 **Gate conditions:**
 
 | Condition | Result |
 |---|---|
-| Median improvement with claim/valuation-cluster 95% CI excluding zero | **FAIL** — Δmedian is +16,134 (worse); CI [13,359, 20,085] excludes zero on the worse side |
-| Mean AE no worse than stronger anchor | PASS — 60,221 ≤ 61,247 |
+| Median improvement with claim/valuation-cluster 95% CI excluding zero | **FAIL** — Δmedian is +16,397 (worse); CI [13,547, 20,194] excludes zero on the worse side |
+| Mean AE no worse than stronger anchor | PASS — 60,191 ≤ 61,247 |
 | Currency-weighted AE no worse than stronger anchor | PASS — 98.3% ≤ 100.0% |
 
 **Verdict:** `REFUTED / No-go`. Gate passes only if all three conditions hold; one failed
@@ -105,9 +122,9 @@ one-way sensitivities agree in sign and significance of the failure.
 | paid-to-date anchor | 7,473 | 18,055 | 68,079 | 111.2% | 15,377–21,590 |
 | latest case-estimate anchor (OCL) | 7,473 | 21,880 | 88,974 | 145.3% | 19,077–25,087 |
 | `glm_pay` (payment-only GLM) | 7,473 | 39,267 | 66,202 | 108.1% | 33,739–44,878 |
-| **`glm_ce` (primary; payment + case estimate)** | 7,473 | 29,568 | 60,221 | 98.3% | 26,445–33,918 |
+| **`glm_ce` (primary; payment + case estimate)** | 7,473 | 29,832 | 60,191 | 98.3% | 26,644–34,189 |
 | `gbm_pay` (payment-only GBM) | 7,473 | 19,661 | 52,571 | 85.8% | 17,446–22,243 |
-| `gbm_ce` (payment + case estimate GBM) | 7,473 | 15,587 | 46,476 | **75.9%** | 14,182–17,325 |
+| `gbm_ce` (payment + case estimate GBM) | 7,473 | 15,505 | 46,520 | **76.0%** | 14,108–17,241 |
 | induced CL allocated to claims | 7,473 | 62,663 | 190,906 | 311.7% | 40,325–87,115 |
 | induced Mack allocated to claims | 7,473 | 62,663 | 190,906 | 311.7% | 40,325–87,115 |
 | induced ODP median allocated to claims | 7,473 | 62,632 | 189,015 | 308.6% | 40,347–86,901 |
@@ -118,7 +135,7 @@ Reading:
   Every claim-level model and anchor has higher pooled median AE. The primary `glm_ce` also has
   worse median AE than the paid-to-date and OCL anchors.
 - `gbm_ce` beats the paid-to-date and OCL anchors and beats zero reserve on **mean** and
-  **currency-weighted** error (46,476 vs 61,247; 75.9% vs 100%), but its **median** AE is 15,587
+  **currency-weighted** error (46,520 vs 61,247; 76.0% vs 100%), but its **median** AE is 15,505
   vs zero reserve 13,434, so it does not meet the pre-registered median gate either. It is a
   secondary descriptive arm and cannot be substituted for the pre-registered primary `glm_ce`.
 - `glm_ce` passes both tail/mean guards against zero reserve but fails the median condition that
@@ -130,8 +147,8 @@ Reading:
 ### 3.1 Per-anchor behaviour
 
 Zero reserve has lower median AE than `glm_ce` at all ten anchors and lower median AE than
-`gbm_ce` at all ten anchors (e.g. anchor T=12: zero 11,088, `glm_ce` 19,939, `gbm_ce` 13,159;
-at T=48: zero 15,579, `glm_ce` 47,619, `gbm_ce` 18,400). The pooled result is not driven by one
+`gbm_ce` at all ten anchors (e.g. anchor T=12: zero 11,088, `glm_ce` 20,178, `gbm_ce` 12,710;
+at T=48: zero 15,579, `glm_ce` 47,898, `gbm_ce` 18,167). The pooled result is not driven by one
 anchor. The model's aggregate portfolio sums are better centred than zero/paid anchors (below),
 showing that mean/aggregate accuracy is not the same as claim-level median accuracy.
 
@@ -144,8 +161,8 @@ the claim-level model:
 
 | Paired comparison | Δmedian AE | 95% CI (two-way) | Δmean AE | ΔCWAE | win rate |
 |---|---:|---:|---:|---:|---:|
-| `glm_ce` vs `glm_pay` | **−9,699** | −11,471 to −6,996 | −5,981 | −9.8pp | 67.3% |
-| `gbm_ce` vs `gbm_pay` | **−4,074** | −5,522 to −2,786 | −6,095 | −10.0pp | 60.0% |
+| `glm_ce` vs `glm_pay` | **−9,435** | −11,320 to −6,716 | −6,011 | −9.8pp | 67.4% |
+| `gbm_ce` vs `gbm_pay` | **−4,156** | −5,537 to −2,965 | −6,051 | −9.9pp | 59.8% |
 
 So case-estimate history carries genuine incremental information **relative to payment-only
 features** in this simulator, but the resulting absolute claim-level median error is still worse
@@ -173,8 +190,8 @@ vs sum actual 12-month paid), worst anchor, and accident-year cell medians over 
 | zero reserve | 100.0% | 100.0% | 100.0% | 100.0% |
 | paid-to-date anchor | 50.4% | 72.2% | 53.3% | 91.8% |
 | OCL anchor | 113.3% | 135.5% | 104.6% | 211.2% |
-| `glm_ce` | **13.4%** | 26.0% | 18.1% | 56.6% |
-| `gbm_ce` | **12.2%** | 21.5% | 16.3% | 47.2% |
+| `glm_ce` | **13.4%** | 26.0% | 18.0% | 56.1% |
+| `gbm_ce` | **13.2%** | 19.9% | 16.5% | 49.5% |
 | `glm_pay` | 13.9% | 25.8% | 20.4% | 60.9% |
 | `gbm_pay` | 11.1% | 20.6% | 13.5% | 53.5% |
 | induced CL allocated | 232.0% | 364.6% | 251.1% | 442.8% |
@@ -222,8 +239,8 @@ Secondary ultimate-to-settlement claim-level metrics (complete simulator; right-
 | Arm | median AE | mean AE | CWAE |
 |---|---:|---:|---:|
 | OCL anchor | **22,773** | 120,861 | **55.9%** |
-| `gbm_ce` | 70,557 | 166,632 | 77.1% |
-| `glm_ce` | 72,106 | 176,081 | 81.4% |
+| `gbm_ce` | 70,368 | 166,446 | 77.0% |
+| `glm_ce` | 71,995 | 176,126 | 81.5% |
 | `gbm_pay` | 76,817 | 168,022 | 77.7% |
 | `glm_pay` | 76,453 | 182,154 | 84.2% |
 | zero reserve | 116,367 | 216,210 | 100.0% |
@@ -241,7 +258,11 @@ not a gate condition. Caveats:
 - **SYNTHETIC is a mirror, not an independent replicate.** It has identical claims/payments to
   SPLICE with case estimates removed; it controls for payment-only signal, not external validity.
 - **Only 10 valuation anchors.** Valuation-cluster inference is coarse (two-way CI is much wider
-  than one-way claim CI: [13,359, 20,085] vs [15,227, 17,117]); the failure direction is unchanged.
+  than one-way claim CI: [13,547, 20,194] vs [15,453, 17,366]); the failure direction is unchanged.
+- **Scope of the negative.** The gate refutes the pre-registered simple model on this median-error
+  bar; it does not establish that no claim-level signal exists. Case-estimate history improves on
+  payment-only features descriptively, and the failure is specifically against zero reserve on
+  the frozen primary metric.
 - **No distributional claims.** No residual distributions were built in Stage 0; CRPS, pinball and
   coverage are **not built/not reported** (pre-registered point gate only).
 - **No post-outcome re-tuning.** Features, hyperparameters, anchors, folds, stronger-anchor rule
@@ -260,7 +281,8 @@ reserve); the claim/valuation-cluster 95% CI excludes zero on the worse side, wh
 mean/currency guards passed. Per the confirmed programme record and protocol, this closes the
 claim-level route on existing public synthetic SPLICE/SYNTHETIC data: **do not start TFM/TSFM
 work, do not re-tune anchors/features/models, do not buy GPU/API time on this route.** The negative
-result is recorded with the audit, protocol, script and JSON in this branch; no push/PR was done.
+result is recorded with the audit, protocol, scripts and JSON on this branch (PR #64 lands it on
+`main`); the clean protocol-compliant rerun at `1b047c9` leaves the verdict unchanged.
 
 Files added in this branch: `docs/claim-level-stage0-audit.md`,
 `docs/claim-level-stage0-protocol.md`, `docs/claim-level-stage0-findings.md`,

@@ -105,12 +105,14 @@ and [`claim-level-stage0-protocol.md`](claim-level-stage0-protocol.md) with resu
 - Stronger anchor baseline: **zero reserve**, median absolute error **13,434** (paid-to-date 18,055; latest
   OCL 21,880).
 - Pre-registered `glm_ce` (Tweedie GLM with payment + case-estimate history): median absolute error
-  **29,568** vs zero 13,434; paired Δ **+16,134**, two-way claim × valuation cluster 95% CI
-  **[13,359, 20,085]** (worse) -> primary gate **FAIL**.
-- Mean and currency-weighted guards passed; `gbm_ce` median 15,587 still worse than zero; aggregate
+  **29,832** vs zero 13,434; paired Δ **+16,397**, two-way claim × valuation cluster 95% CI
+  **[13,547, 20,194]** (worse) -> primary gate **FAIL**.
+- Mean and currency-weighted guards passed; `gbm_ce` median 15,505 still worse than zero; aggregate
   portfolio results were well-centred but do not move the pre-registered claim-level gate.
-- Case-estimate history adds descriptive signal vs payment-only models (`glm_ce` −9,699 median AE;
-  `gbm_ce` −4,074), but not enough to beat zero reserve on the primary median metric.
+- Case-estimate history adds descriptive signal vs payment-only models (`glm_ce` −9,435 median AE;
+  `gbm_ce` −4,156), but not enough to beat zero reserve on the primary median metric.
+- Clean protocol-compliant gate rerun at `1b047c9` after correcting implementation details to the
+  frozen protocol; anchors, features, folds, models and gate were unchanged and the verdict stands.
 - SYNTHETIC payment-only control matched SPLICE payment-only predictions; no TFM/TSFM/GPU/paid API was used.
 
 **Route closed.** Do not re-tune the Stage 0 protocol, anchors, features or models; do not escalate to

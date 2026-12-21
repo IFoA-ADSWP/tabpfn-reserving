@@ -102,7 +102,7 @@ claim data and is carried into the secondary target's caveat.
 | settlement delay (`setldel`, quarters) | median 7.40, p90 20.66, max 54.17 |
 | `claim_size` (constant dollars) | median 74,629, p95 574,430, max 3,918,824 |
 | payment count per claim | mean 5.24, median 4, min 1, max 29 |
-| total payments vs `claim_size` | max absolute discrepancy 9.0e-9 across claims (all claims paid in full) |
+| total payments vs `claim_size` | max absolute discrepancy 7.5e-9 across claims (all claims paid in full) |
 
 ### 2.3 Cross-dataset linkage and parity checks (all passed)
 
@@ -144,7 +144,8 @@ that this observable definition equals the full-history condition "settlement tr
 population; no claim is excluded for size, paid amount, tail or outcome.
 
 The primary test anchors, chosen during this audit from open-claim counts and follow-up
-availability **without any outcome scoring**, are the ten year-end quarters
+availability **without any model or arm outcome scoring** (descriptive target summaries were
+recorded but not used for selection), are the ten year-end quarters
 **T = 12, 16, 20, 24, 28, 32, 36, 40, 44, 48** (end of occurrence years 3–12). Quarters 4 and 8
 are available only as earlier training warm-up anchors: for a test anchor `T`, models may train
 only on earlier anchors `u` with `u + 4 <= T` (so every training target ends at or before `T`).
@@ -182,7 +183,7 @@ claims and below, with 1–43 open claims at T>=64. No anchor was selected by lo
   five times, 87 six times, 48 seven times, 29 eight times, 14 nine times, 4 ten times; mean
   **2.60**, max **10**.
 - **Valuation clusters:** 10 anchors, 432–865 rows each. **Accident-year clusters:** 10 accident
-  years (all represented; 292–320 unique claims per AY, 549–910 rows per AY). The
+  years (all represented; 194–320 unique claims per AY, 549–910 rows per AY). The
   anchor × accident-year grid has 71 populated cells (median 91 rows, max 265, min 1) because
   accident years only enter the population as they occur and early anchors have few mature AYs.
 - **Target distribution (primary):** 90.2% of rows have positive 12-month future payment (729 zero
